@@ -5,7 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ORDN — Login</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./ordn_config.js"></script>
+<script>
+const ORDN = { supabaseUrl: 'https://ftdlfuzmyltdgisaevlf.supabase.co', supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZGxmdXpteWx0ZGdpc2FldmxmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1Nzc2MDksImV4cCI6MjA5MjE1MzYwOX0.hXrxatR_r0aMBwMFHerqcsisk-GSPxGWoI5z28IciTI' };
+const { createClient } = supabase;
+const db = createClient(ORDN.supabaseUrl, ORDN.supabaseKey);
+async function getSession(){const{data:{session}}=await db.auth.getSession();return session;}
+async function getCurrentUser(){const s=await getSession();if(!s)return null;const{data:u}=await db.from('users').select('*,restaurants(*)').eq('id',s.user.id).single();return u;}
+async function requireAuth(r='./ordn_login_movil.html'){const s=await getSession();if(!s){window.location.href=r;return null;}return s;}
+async function signOut(){await db.auth.signOut();window.location.href='./ordn_login_movil.html';}
+function showToast(m,t='success'){const c={success:'#30D158',error:'#FF453A'};const el=document.createElement('div');el.style.cssText=`position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1C1C1E;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;border-left:4px solid ${c[t]||c.success};box-shadow:0 8px 32px rgba(0,0,0,0.4);z-index:9999;opacity:0;transition:opacity 0.2s;`;el.textContent=m;document.body.appendChild(el);requestAnimationFrame(()=>el.style.opacity='1');setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),200);},3000);}
+function formatMXN(a){return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(a||0);}
+</script>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
