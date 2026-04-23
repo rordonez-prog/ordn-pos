@@ -5,45 +5,16 @@
 <title>ORDN — Login</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// Config inline
-const ORDN = {
-  supabaseUrl: 'https://ftdlfuzmyltdgisaevlf.supabase.co',
-  supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZGxmdXpteWx0ZGdpc2FldmxmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1Nzc2MDksImV4cCI6MjA5MjE1MzYwOX0.hXrxatR_r0aMBwMFHerqcsisk-GSPxGWoI5z28IciTI'
-};
-const { createClient } = supabase;
-const db = createClient(ORDN.supabaseUrl, ORDN.supabaseKey);
-
-function formatMXN(amount) {
-  return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(amount || 0);
-}
-async function getSession() {
-  const { data: { session } } = await db.auth.getSession();
-  return session;
-}
-async function getCurrentUser() {
-  const session = await getSession();
-  if (!session) return null;
-  const { data: user } = await db.from('users').select('*, restaurants(*)').eq('id', session.user.id).single();
-  return user;
-}
-async function requireAuth(redirectTo = './ordn_login_web.html') {
-  const session = await getSession();
-  if (!session) { window.location.href = redirectTo; return null; }
-  return session;
-}
-async function signOut() {
-  await db.auth.signOut();
-  window.location.href = './ordn_login_web.html';
-}
-function showToast(message, type = 'success') {
-  const colors = { success: '#30D158', error: '#FF453A', warning: '#FFD60A', info: '#0A84FF' };
-  const toast = document.createElement('div');
-  toast.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1C1C1E;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;border-left:4px solid ${colors[type]||colors.info};box-shadow:0 8px 32px rgba(0,0,0,0.4);z-index:9999;opacity:0;transition:opacity 0.2s;max-width:320px;text-align:center;`;
-  toast.textContent = message;
-  document.body.appendChild(toast);
-  requestAnimationFrame(() => toast.style.opacity = '1');
-  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 200); }, 3000);
-}
+var db=supabase.createClient("https://ftdlfuzmyltdgisaevlf.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZGxmdXpteWx0ZGdpc2FldmxmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1Nzc2MDksImV4cCI6MjA5MjE1MzYwOX0.hXrxatR_r0aMBwMFHerqcsisk-GSPxGWoI5z28IciTI");
+async function getSession(){var r=await db.auth.getSession();return r.data.session;}
+async function getCurrentUser(){var s=await getSession();if(!s)return null;var r=await db.from("users").select("*,restaurants(*)").eq("id",s.user.id).single();return r.data;}
+async function requireAuth(u){u=u||"./ordn_login_web.html";var s=await getSession();if(!s){window.location.href=u;return null;}return s;}
+async function signOut(){await db.auth.signOut();window.location.href="./ordn_login_web.html";}
+function formatMXN(a){return new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"}).format(a||0);}
+function formatDate(d){if(!d)return "-";return new Intl.DateTimeFormat("es-MX",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(d));}
+function showToast(msg,type){var c={"success":"#30D158","error":"#FF453A","warning":"#FFD60A","info":"#0A84FF"};var t=document.createElement("div");t.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1C1C1E;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;border-left:4px solid "+(c[type]||c.success)+";box-shadow:0 8px 32px rgba(0,0,0,0.4);z-index:9999;opacity:0;transition:opacity 0.2s;max-width:320px;text-align:center;";t.textContent=msg;document.body.appendChild(t);requestAnimationFrame(function(){t.style.opacity="1";});setTimeout(function(){t.style.opacity="0";setTimeout(function(){t.remove();},200);},3000);}
+async function getRestaurantId(){var u=await getCurrentUser();return u?u.restaurant_id:null;}
+function subscribeToTable(table,rid,cb){return db.channel(table+"_ch").on("postgres_changes",{event:"*",schema:"public",table:table,filter:"restaurant_id=eq."+rid},cb).subscribe();}
 </script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
