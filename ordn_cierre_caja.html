@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ORDN — Cierre de Caja</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.12);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#48484A;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;--purple:#BF5AF2;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 18px 10px;border-bottom:1px solid var(--s2);flex-shrink:0;background:var(--s1);}
+.tb-back{display:flex;align-items:center;gap:4px;padding:7px 10px;border-radius:10px;background:var(--s2);border:none;color:var(--t2);font-size:13px;cursor:pointer;flex-shrink:0;}
+.tb-back:active{background:var(--s3);}
+.tb-center{flex:1;text-align:center;}
+.tb-title{font-size:15px;font-weight:700;}
+.tb-sub{font-size:11px;color:var(--t2);margin-top:1px;}
+.tb-hora{font-size:13px;font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums;flex-shrink:0;}
+
+/* TABS */
+.tabs-wrap{flex-shrink:0;background:var(--bg);border-bottom:1.5px solid var(--s2);}
+.tabs-scroll{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px 18px 0;}
+.tabs-scroll::-webkit-scrollbar{display:none;}
+.tab{padding:9px 16px;font-size:13px;font-weight:600;color:var(--t2);border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;white-space:nowrap;flex-shrink:0;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent2);}
+
+/* VISTAS */
+.view-content{flex:1;overflow:hidden;position:relative;}
+.vista{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;display:none;padding:18px 18px 130px;}
+.vista.on{display:block;}
+.vista::-webkit-scrollbar{display:none;}
+
+/* BLOQUE GENÉRICO */
+.block{margin-bottom:20px;}
+.block-title{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.block-title-line{flex:1;height:1px;background:var(--s2);}
+
+/* CARD INFO */
+.info-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;}
+.ic-row{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid var(--s2);}
+.ic-row:last-child{border-bottom:none;}
+.ic-row .lbl{font-size:13px;color:var(--t2);}
+.ic-row .val{font-size:13px;font-weight:600;}
+.ic-row.main .lbl{font-size:14px;font-weight:700;color:var(--text);}
+.ic-row.main .val{font-size:20px;font-weight:800;color:var(--accent);}
+.ic-row.green .val{color:var(--green);}
+.ic-row.red .val{color:var(--red);}
+.ic-row.yellow .val{color:var(--yellow);}
+
+/* TABLA DE PAGOS */
+.pagos-tabla{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;}
+.pt-header{display:flex;padding:9px 14px;background:var(--s2);}
+.pt-col{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;}
+.pt-col.c1{flex:1.8;}
+.pt-col.c2,.pt-col.c3,.pt-col.c4{flex:1;text-align:right;}
+.pt-row{display:flex;align-items:center;padding:11px 14px;border-bottom:1px solid var(--s2);}
+.pt-row:last-child{border-bottom:none;}
+.pt-row.total-row{background:rgba(255,134,96,.04);}
+.pt-cell{font-size:13px;}
+.pt-cell.c1{flex:1.8;display:flex;align-items:center;gap:8px;}
+.pt-cell.c2,.pt-cell.c3,.pt-cell.c4{flex:1;text-align:right;font-variant-numeric:tabular-nums;}
+.pt-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.pt-nombre{font-weight:500;}
+.pt-sub{font-size:10px;color:var(--t2);margin-top:1px;}
+.comm-badge{font-size:9px;padding:1px 6px;border-radius:5px;background:rgba(255,69,58,.1);color:var(--red);font-weight:700;}
+.neto-val{color:var(--green);font-weight:700;}
+.total-row .pt-nombre{font-weight:800;color:var(--text);}
+.total-row .neto-val{color:var(--accent);font-size:15px;font-weight:800;}
+
+/* CONTEO EFECTIVO */
+.denom-grid{display:flex;flex-direction:column;gap:5px;}
+.denom-sep-label{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;padding:6px 2px 2px;}
+.denom-row{background:var(--s1);border:1.5px solid var(--s2);border-radius:11px;padding:10px 12px;display:flex;align-items:center;gap:10px;}
+.dv{font-size:13px;font-weight:700;width:50px;flex-shrink:0;}
+.dv.b{color:var(--green);}
+.dv.m{color:var(--yellow);}
+.d-x{font-size:12px;color:var(--t3);}
+.d-input{flex:1;background:var(--s2);border:1px solid var(--s3);border-radius:8px;color:var(--text);font-size:16px;font-weight:700;padding:6px 10px;font-family:inherit;outline:none;text-align:center;max-width:72px;font-variant-numeric:tabular-nums;}
+.d-input:focus{border-color:var(--accent2);}
+.d-eq{font-size:12px;color:var(--t3);}
+.d-sub{font-size:13px;font-weight:700;color:var(--t2);min-width:68px;text-align:right;font-variant-numeric:tabular-nums;}
+
+.conteo-total{background:var(--s2);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.ct-lbl{font-size:13px;color:var(--t2);}
+.ct-diff{font-size:11px;font-weight:600;margin-top:2px;}
+.ct-val{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;}
+.diff-ok{color:var(--green);}
+.diff-over{color:var(--yellow);}
+.diff-short{color:var(--red);}
+
+/* DELIVERY */
+.delivery-cards{display:flex;flex-direction:column;gap:6px;}
+.del-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;}
+.del-logo{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:800;}
+.del-info{flex:1;}
+.del-nombre{font-size:14px;font-weight:600;}
+.del-trans{font-size:11px;color:var(--t2);margin-top:1px;}
+.del-nums{text-align:right;}
+.del-bruto{font-size:13px;color:var(--t2);}
+.del-comm{font-size:10px;color:var(--red);margin-top:1px;}
+.del-neto{font-size:15px;font-weight:800;color:var(--green);}
+
+/* PROPINAS */
+.propinas-resumen{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;margin-bottom:12px;}
+.pr-header{padding:12px 16px;background:rgba(48,209,88,.04);border-bottom:1px solid var(--s2);display:flex;justify-content:space-between;align-items:center;}
+.pr-total-lbl{font-size:12px;color:var(--t2);}
+.pr-total-val{font-size:20px;font-weight:800;color:var(--green);}
+
+.pr-split{display:flex;}
+.pr-split-item{flex:1;padding:11px 14px;text-align:center;border-right:1px solid var(--s2);}
+.pr-split-item:last-child{border-right:none;}
+.psi-lbl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.4px;}
+.psi-val{font-size:15px;font-weight:800;margin-top:3px;}
+.psi-net{font-size:10px;color:var(--t2);margin-top:1px;}
+
+/* Distribución por área */
+.areas-dist{display:flex;flex-direction:column;gap:6px;}
+.area-row{background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;}
+.area-row.editable{border-color:var(--s3);}
+.ar-color{width:10px;height:36px;border-radius:4px;flex-shrink:0;}
+.ar-info{flex:1;}
+.ar-nombre{font-size:14px;font-weight:600;}
+.ar-pct-lbl{font-size:11px;color:var(--t2);margin-top:2px;}
+.ar-pct-input{width:60px;height:34px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:15px;font-weight:700;padding:0 10px;font-family:inherit;outline:none;text-align:center;}
+.ar-pct-input:focus{border-color:var(--accent2);}
+.ar-monto{font-size:16px;font-weight:800;color:var(--green);min-width:70px;text-align:right;}
+
+.dist-total-bar{background:var(--s2);border-radius:12px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
+.dtb-lbl{font-size:12px;color:var(--t2);}
+.dtb-val{font-size:14px;font-weight:700;}
+.dtb-warn{font-size:11px;color:var(--red);margin-top:1px;}
+
+/* MESEROS */
+.meseros-list{display:flex;flex-direction:column;gap:6px;}
+.mesero-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px 14px;}
+.mc-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.mc-av{width:36px;height:36px;border-radius:10px;background:var(--ag);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--accent);flex-shrink:0;}
+.mc-nombre{font-size:14px;font-weight:700;}
+.mc-turno{font-size:11px;color:var(--t2);margin-top:1px;}
+.mc-total-prop{font-size:16px;font-weight:800;color:var(--green);margin-left:auto;}
+.mc-detalle{display:flex;flex-direction:column;gap:3px;}
+.mc-det-row{display:flex;justify-content:space-between;font-size:12px;}
+.mc-det-row .lbl{color:var(--t2);}
+.mc-det-row .val{font-weight:600;}
+/* Mesas del mesero */
+.mesas-mesero{margin-top:8px;border-top:1px solid var(--s2);padding-top:8px;display:flex;flex-direction:column;gap:3px;}
+.mesa-prop-row{display:flex;justify-content:space-between;font-size:11px;color:var(--t2);padding:1px 0;}
+.mesa-prop-row .m-num{font-weight:600;color:var(--text);}
+.mesa-prop-row .m-tip{font-weight:700;}
+.mesa-prop-row .m-tipo{font-size:10px;}
+
+/* RESUMEN FINAL */
+.resumen-final{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;}
+.rf-section{padding:4px 16px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--s2);}
+.rf-section-title{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;padding:10px 0 6px;}
+.rf-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.rf-row:last-child{border-bottom:none;}
+.rf-row .lbl{font-size:13px;color:var(--t2);}
+.rf-row .val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;}
+.rf-row .val.green{color:var(--green);}
+.rf-row .val.red{color:var(--red);}
+.rf-row .val.yellow{color:var(--yellow);}
+.rf-total{padding:14px 16px;background:rgba(255,134,96,.04);display:flex;justify-content:space-between;align-items:center;}
+.rf-total .lbl{font-size:15px;font-weight:700;}
+.rf-total .val{font-size:24px;font-weight:800;color:var(--accent);}
+
+/* PIN JEFE */
+.pin-block{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:16px;}
+.pin-title{font-size:14px;font-weight:700;margin-bottom:12px;}
+.pin-input-nombre{width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;margin-bottom:12px;}
+.pin-input-nombre:focus{border-color:var(--accent2);}
+.pin-input-nombre::placeholder{color:var(--t3);}
+.pin-dots{display:flex;gap:10px;justify-content:center;margin-bottom:12px;}
+.pd{width:14px;height:14px;border-radius:50%;border:2px solid var(--s4);background:transparent;transition:all .15s;}
+.pd.filled{background:var(--accent2);border-color:var(--accent2);}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.pb{padding:15px;background:var(--s2);border:1px solid var(--s3);border-radius:12px;color:var(--text);font-size:18px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;}
+.pb:active{transform:scale(.92);background:var(--s3);}
+.pb.del{font-size:13px;color:var(--t2);}
+
+/* FOOTER */
+.footer-fixed{position:fixed;bottom:0;left:0;right:0;padding:11px 18px 26px;border-top:1px solid var(--s2);background:var(--bg);z-index:100;}
+.footer-nums{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.fn-item{text-align:center;}
+.fn-lbl{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.4px;}
+.fn-val{font-size:15px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;}
+.fn-sep{width:1px;height:32px;background:var(--s2);}
+.btn-cerrar{width:100%;height:52px;border-radius:14px;border:none;background:linear-gradient(135deg,#FF453A,#C0392B);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 4px 18px rgba(255,69,58,.3);}
+.btn-cerrar:active{transform:scale(.97);}
+.btn-cerrar:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;}
+
+/* RETIROS DE EFECTIVO */
+.retiros-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+.retiro-row{background:var(--s1);border:1.5px solid rgba(255,69,58,.2);border-radius:12px;padding:11px 14px;display:flex;align-items:flex-start;gap:10px;}
+.retiro-ico{width:32px;height:32px;border-radius:9px;background:rgba(255,69,58,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.retiro-info{flex:1;}
+.retiro-monto{font-size:15px;font-weight:800;color:var(--red);}
+.retiro-motivo{font-size:12px;color:var(--t2);margin-top:2px;}
+.retiro-quien{font-size:11px;color:var(--t3);margin-top:1px;}
+.retiro-del{width:26px;height:26px;border-radius:7px;background:rgba(255,69,58,.1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.retiro-del:active{background:rgba(255,69,58,.25);}
+.btn-nuevo-retiro{width:100%;height:46px;border-radius:12px;background:rgba(255,69,58,.06);border:1.5px dashed rgba(255,69,58,.25);color:var(--red);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-nuevo-retiro:active{background:rgba(255,69,58,.12);}
+
+/* SHEET RETIRO */
+.retiro-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);z-index:250;display:none;align-items:flex-end;}
+.retiro-overlay.open{display:flex;animation:fadeIn .18s;}
+.retiro-sheet{background:var(--s1);border-radius:24px 24px 0 0;width:100%;padding:0 0 env(safe-area-inset-bottom,28px);animation:slideUp .22s ease;}
+.rs-handle{width:40px;height:4px;background:var(--s3);border-radius:2px;margin:14px auto 0;}
+.rs-header{padding:14px 20px 12px;border-bottom:1px solid var(--s2);}
+.rs-title{font-size:18px;font-weight:800;}
+.rs-sub{font-size:13px;color:var(--t2);margin-top:4px;}
+.rs-body{padding:16px 20px 0;}
+.rs-label{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.rs-monto-input{width:100%;height:54px;padding:0 16px;background:var(--s2);border:1.5px solid var(--s3);border-radius:13px;color:var(--text);font-size:22px;font-family:inherit;font-weight:800;outline:none;font-variant-numeric:tabular-nums;}
+.rs-monto-input:focus{border-color:var(--red);}
+.rs-monto-input::placeholder{color:var(--t3);font-size:15px;font-weight:400;}
+.rs-motivos{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;}
+.rs-mot{padding:7px 13px;border-radius:10px;background:var(--s2);border:1.5px solid var(--s3);color:var(--t2);font-size:12px;cursor:pointer;}
+.rs-mot:active{transform:scale(.93);}
+.rs-mot.on{background:rgba(255,69,58,.1);border-color:rgba(255,69,58,.3);color:var(--red);}
+.rs-textarea{width:100%;background:var(--s2);border:1.5px solid var(--s3);border-radius:13px;color:var(--text);font-size:14px;padding:12px 14px;font-family:inherit;outline:none;resize:none;margin-top:10px;}
+.rs-textarea:focus{border-color:var(--red);}
+.rs-textarea::placeholder{color:var(--t3);}
+.rs-btns{display:flex;gap:8px;padding:14px 20px 0;}
+.rs-btn{flex:1;height:50px;border-radius:14px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+.rs-btn.confirm{background:linear-gradient(135deg,#FF453A,#C0392B);border:none;color:#fff;box-shadow:0 4px 16px rgba(255,69,58,.3);}
+.rs-btn.confirm:active{transform:scale(.97);}
+@keyframes slideUp{from{transform:translateY(60px);opacity:.6}to{transform:translateY(0);opacity:1}}
+
+/* TICKET PROPINAS (print) */
+.ticket-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;}
+.ticket-overlay.open{display:flex;animation:fadeIn .2s;}
+.ticket-wrap{background:#fff;color:#000;border-radius:12px;width:100%;max-width:320px;max-height:85dvh;overflow-y:auto;padding:0;}
+.ticket-inner{padding:16px 18px;font-family:'Courier New',monospace;}
+.tkt-header{text-align:center;border-bottom:1px dashed #ccc;padding-bottom:10px;margin-bottom:10px;}
+.tkt-h1{font-size:15px;font-weight:700;letter-spacing:1px;}
+.tkt-h2{font-size:12px;margin-top:3px;color:#555;}
+.tkt-h3{font-size:11px;color:#888;margin-top:2px;}
+.tkt-section{margin-bottom:10px;}
+.tkt-sec-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555;border-bottom:1px solid #eee;padding-bottom:3px;margin-bottom:6px;}
+.tkt-row{display:flex;justify-content:space-between;font-size:11px;padding:2px 0;}
+.tkt-row .k{color:#555;}
+.tkt-row .v{font-weight:600;}
+.tkt-row .v.g{color:green;}
+.tkt-row .v.r{color:red;}
+.tkt-mesa-block{border:1px solid #ddd;border-radius:4px;padding:5px 7px;margin-bottom:5px;}
+.tkt-mesa-num{font-size:11px;font-weight:700;margin-bottom:3px;}
+.tkt-area-row{display:flex;justify-content:space-between;font-size:10px;padding:1px 0;color:#444;}
+.tkt-total-line{border-top:2px solid #000;margin-top:8px;padding-top:8px;}
+.tkt-total-row{display:flex;justify-content:space-between;font-size:13px;font-weight:700;padding:2px 0;}
+.tkt-footer{text-align:center;font-size:9px;color:#aaa;border-top:1px dashed #ccc;padding-top:8px;margin-top:8px;}
+.tkt-firma{margin-top:20px;border-top:1px solid #ccc;padding-top:8px;font-size:10px;color:#555;display:flex;justify-content:space-between;}
+.ticket-btns{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #eee;background:#f9f9f9;border-radius:0 0 12px 12px;}
+.tkt-btn{flex:1;height:42px;border-radius:9px;border:1px solid #ddd;background:#fff;color:#333;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+.tkt-btn.primary{background:#FF8660;border-color:#FF8660;color:#fff;}
+
+/* SUCCESS */
+.success-overlay{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;z-index:400;}
+.success-overlay.open{display:flex;animation:fadeIn .25s;}
+.success-icon{width:76px;height:76px;border-radius:22px;background:rgba(255,69,58,.1);border:2px solid var(--red);display:flex;align-items:center;justify-content:center;animation:popIn .35s .1s both;}
+.success-title{font-size:22px;font-weight:800;}
+.success-sub{font-size:13px;color:var(--t2);text-align:center;line-height:1.5;}
+.success-card{background:var(--s1);border:1px solid var(--s2);border-radius:14px;padding:16px 18px;width:100%;max-width:340px;}
+.sc-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.sc-row:last-child{border-bottom:none;}
+.sc-row .k{color:var(--t2);}
+.sc-row .v{font-weight:700;}
+.btns-fin{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;}
+.btn-imprimir{height:46px;border-radius:12px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btn-salir{height:50px;border-radius:13px;border:none;background:var(--s2);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+
+/* TOAST */
+.toast{position:fixed;top:74px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--s1);border:1px solid var(--s2);border-radius:13px;padding:10px 18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;z-index:600;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="tb-back" onclick="showToast('Volviendo al sistema')">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+  </button>
+  <div class="tb-center">
+    <div class="tb-title">Cierre de Caja</div>
+    <div class="tb-sub">Caja Principal · Carlos M. · Turno matutino</div>
+  </div>
+  <div class="tb-hora" id="horaEl">17:45</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs-scroll">
+    <button class="tab on"  onclick="setTab('pagos',this)">Pagos</button>
+    <button class="tab"     onclick="setTab('efectivo',this)">Efectivo</button>
+    <button class="tab"     onclick="setTab('delivery',this)">Delivery</button>
+    <button class="tab"     onclick="setTab('propinas',this)">Propinas</button>
+    <button class="tab"     onclick="setTab('resumen',this)">Resumen final</button>
+    <button class="tab"     onclick="setTab('autoriza',this)">Autorizacion</button>
+  </div>
+</div>
+
+<div class="view-content">
+
+  <!-- ══════ TAB PAGOS ══════ -->
+  <div class="vista on" id="tabPagos">
+
+    <div class="block">
+      <div class="block-title">Formas de pago del turno <div class="block-title-line"></div></div>
+      <div class="pagos-tabla">
+        <div class="pt-header">
+          <div class="pt-col c1">Forma</div>
+          <div class="pt-col c2">Bruto</div>
+          <div class="pt-col c3">Comision</div>
+          <div class="pt-col c4">Neto</div>
+        </div>
+        <!-- Efectivo -->
+        <div class="pt-row">
+          <div class="pt-cell c1">
+            <div class="pt-dot" style="background:var(--green)"></div>
+            <div><div class="pt-nombre">Efectivo</div><div class="pt-sub">24 trans.</div></div>
+          </div>
+          <div class="pt-cell c2">$8,200</div>
+          <div class="pt-cell c3">—</div>
+          <div class="pt-cell c4 neto-val">$8,200</div>
+        </div>
+        <!-- Credito Visa -->
+        <div class="pt-row">
+          <div class="pt-cell c1">
+            <div class="pt-dot" style="background:#FF8660"></div>
+            <div><div class="pt-nombre">Credito Visa</div><div class="pt-sub">14 trans. <span class="comm-badge">2.3%</span></div></div>
+          </div>
+          <div class="pt-cell c2">$5,400</div>
+          <div class="pt-cell c3" style="color:var(--red)">−$124</div>
+          <div class="pt-cell c4 neto-val">$5,276</div>
+        </div>
+        <!-- Credito Amex -->
+        <div class="pt-row">
+          <div class="pt-cell c1">
+            <div class="pt-dot" style="background:#0A84FF"></div>
+            <div><div class="pt-nombre">Amex</div><div class="pt-sub">4 trans. <span class="comm-badge">3.5%</span></div></div>
+          </div>
+          <div class="pt-cell c2">$1,400</div>
+          <div class="pt-cell c3" style="color:var(--red)">−$49</div>
+          <div class="pt-cell c4 neto-val">$1,351</div>
+        </div>
+        <!-- Debito -->
+        <div class="pt-row">
+          <div class="pt-cell c1">
+            <div class="pt-dot" style="background:var(--yellow)"></div>
+            <div><div class="pt-nombre">Debito</div><div class="pt-sub">8 trans. <span class="comm-badge">1.8%</span></div></div>
+          </div>
+          <div class="pt-cell c2">$1,050</div>
+          <div class="pt-cell c3" style="color:var(--red)">−$19</div>
+          <div class="pt-cell c4 neto-val">$1,031</div>
+        </div>
+        <!-- Transferencia -->
+        <div class="pt-row">
+          <div class="pt-cell c1">
+            <div class="pt-dot" style="background:var(--purple)"></div>
+            <div><div class="pt-nombre">Transferencia</div><div class="pt-sub">6 trans.</div></div>
+          </div>
+          <div class="pt-cell c2">$2,400</div>
+          <div class="pt-cell c3">—</div>
+          <div class="pt-cell c4 neto-val">$2,400</div>
+        </div>
+        <!-- TOTAL -->
+        <div class="pt-row total-row">
+          <div class="pt-cell c1">
+            <div class="pt-dot" style="background:var(--accent2)"></div>
+            <div class="pt-nombre">TOTAL</div>
+          </div>
+          <div class="pt-cell c2" style="font-weight:700">$18,450</div>
+          <div class="pt-cell c3" style="color:var(--red);font-weight:700">−$192</div>
+          <div class="pt-cell c4 neto-val">$18,258</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">Resumen <div class="block-title-line"></div></div>
+      <div class="info-card">
+        <div class="ic-row"><span class="lbl">Total bruto (sin descuentos)</span><span class="val">$18,450</span></div>
+        <div class="ic-row red"><span class="lbl">Total comisiones bancarias</span><span class="val">−$192</span></div>
+        <div class="ic-row green main"><span class="lbl">Ingreso neto del turno</span><span class="val">$18,258</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════ TAB EFECTIVO ══════ -->
+  <div class="vista" id="tabEfectivo">
+
+    <div class="block">
+      <div class="block-title">Efectivo esperado en caja <div class="block-title-line"></div></div>
+      <div class="info-card">
+        <div class="ic-row"><span class="lbl">Fondo de apertura</span><span class="val" style="color:var(--blue)">$2,000</span></div>
+        <div class="ic-row"><span class="lbl">Ventas cobradas en efectivo</span><span class="val">$8,200</span></div>
+        <div class="ic-row green main"><span class="lbl">Total esperado en caja</span><span class="val">$10,200</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">Cuenta el efectivo fisicamente <div class="block-title-line"></div></div>
+      <div class="denom-grid">
+        <div class="denom-sep-label">Billetes</div>
+        <div class="denom-row"><div class="dv b">$1,000</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="7" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e1000">$7,000</div></div>
+        <div class="denom-row"><div class="dv b">$500</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="5" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e500">$2,500</div></div>
+        <div class="denom-row"><div class="dv b">$200</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="2" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e200">$400</div></div>
+        <div class="denom-row"><div class="dv b">$100</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="2" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e100">$200</div></div>
+        <div class="denom-row"><div class="dv b">$50</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="1" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e50">$50</div></div>
+        <div class="denom-row"><div class="dv b">$20</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="2" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e20">$40</div></div>
+        <div class="denom-sep-label">Monedas</div>
+        <div class="denom-row"><div class="dv m">$10</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="1" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e10">$10</div></div>
+        <div class="denom-row"><div class="dv m">$5</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="0" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e5">$0</div></div>
+        <div class="denom-row"><div class="dv m">$2</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="0" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e2">$0</div></div>
+        <div class="denom-row"><div class="dv m">$1</div><div class="d-x">x</div><input class="d-input" type="number" inputmode="numeric" value="0" min="0" onchange="calcEfectivo()"><div class="d-eq">=</div><div class="d-sub" id="e1">$0</div></div>
+      </div>
+      <div class="conteo-total">
+        <div>
+          <div class="ct-lbl">Total contado</div>
+          <div class="ct-diff" id="diffEfLabel"></div>
+        </div>
+        <div class="ct-val" id="efTotalVal">$10,200</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">Retiros de efectivo <div class="block-title-line"></div></div>
+      <div style="background:rgba(255,214,10,.05);border:1px solid rgba(255,214,10,.15);border-radius:11px;padding:10px 14px;font-size:12px;color:var(--yellow);margin-bottom:12px;line-height:1.6;">
+        Todo el efectivo se queda como fondo de caja para el siguiente turno. Si necesitas retirar efectivo, registra el retiro aqui con justificacion. Queda documentado con tu nombre, hora y motivo.
+      </div>
+      <div class="retiros-list" id="retirosList">
+        <!-- Se agregan dinamicamente -->
+      </div>
+      <button class="btn-nuevo-retiro" onclick="abrirRetiroSheet()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Registrar retiro de efectivo
+      </button>
+    </div>
+
+    <div class="block">
+      <div class="block-title">Fondo de apertura para manana <div class="block-title-line"></div></div>
+      <div class="info-card">
+        <div class="ic-row"><span class="lbl">Efectivo contado en caja</span><span class="val" id="fondoEfContado">$10,200</span></div>
+        <div class="ic-row" id="retirosTotalRow" style="display:none;"><span class="lbl">Total retiros registrados</span><span class="val" style="color:var(--red)" id="retirosTotalVal">−$0</span></div>
+        <div class="ic-row main green"><span class="lbl">Fondo disponible manana</span><span class="val" id="fondoManana">$10,200</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════ TAB DELIVERY ══════ -->
+  <div class="vista" id="tabDelivery">
+
+    <div class="block">
+      <div class="block-title">Ventas por plataforma de delivery <div class="block-title-line"></div></div>
+      <div class="delivery-cards">
+        <div class="del-card">
+          <div class="del-logo" style="background:rgba(255,69,58,.1);color:#FF453A;">UE</div>
+          <div class="del-info">
+            <div class="del-nombre">Uber Eats</div>
+            <div class="del-trans">32 ordenes del turno</div>
+          </div>
+          <div class="del-nums">
+            <div class="del-bruto">Bruto: $4,800</div>
+            <div class="del-comm">Comision 30%: −$1,440</div>
+            <div class="del-neto">Neto: $3,360</div>
+          </div>
+        </div>
+        <div class="del-card">
+          <div class="del-logo" style="background:rgba(255,165,0,.1);color:#FF9F0A;">DD</div>
+          <div class="del-info">
+            <div class="del-nombre">Didi Food</div>
+            <div class="del-trans">18 ordenes del turno</div>
+          </div>
+          <div class="del-nums">
+            <div class="del-bruto">Bruto: $2,100</div>
+            <div class="del-comm">Comision 28%: −$588</div>
+            <div class="del-neto">Neto: $1,512</div>
+          </div>
+        </div>
+        <div class="del-card">
+          <div class="del-logo" style="background:rgba(255,69,58,.08);color:#FF6B35;">RP</div>
+          <div class="del-info">
+            <div class="del-nombre">Rappi</div>
+            <div class="del-trans">11 ordenes del turno</div>
+          </div>
+          <div class="del-nums">
+            <div class="del-bruto">Bruto: $1,650</div>
+            <div class="del-comm">Comision 30%: −$495</div>
+            <div class="del-neto">Neto: $1,155</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">Resumen delivery <div class="block-title-line"></div></div>
+      <div class="info-card">
+        <div class="ic-row"><span class="lbl">Total bruto delivery</span><span class="val">$8,550</span></div>
+        <div class="ic-row red"><span class="lbl">Total comisiones plataformas</span><span class="val">−$2,523</span></div>
+        <div class="ic-row"><span class="lbl">% promedio de comision</span><span class="val" style="color:var(--red)">29.5%</span></div>
+        <div class="ic-row green main"><span class="lbl">Neto delivery del turno</span><span class="val">$6,027</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">Nota importante <div class="block-title-line"></div></div>
+      <div style="background:rgba(255,214,10,.05);border:1px solid rgba(255,214,10,.15);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--yellow);line-height:1.6;">
+        El pago de las plataformas de delivery se liquida en deposito semanal o quincenal segun el contrato con cada plataforma. El sistema registra el ingreso esperado, no el deposito recibido.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════ TAB PROPINAS ══════ -->
+  <div class="vista" id="tabPropinas">
+
+    <!-- Resumen total -->
+    <div class="block">
+      <div class="block-title">Total de propinas del turno <div class="block-title-line"></div></div>
+      <div class="propinas-resumen">
+        <div class="pr-header">
+          <div class="pr-total-lbl">Total propinas generadas</div>
+          <div class="pr-total-val">$4,440</div>
+        </div>
+        <div class="pr-split">
+          <div class="pr-split-item">
+            <div class="psi-lbl">Efectivo</div>
+            <div class="psi-val" style="color:var(--green)">$3,200</div>
+            <div class="psi-net">Sin descuento</div>
+          </div>
+          <div class="pr-split-item">
+            <div class="psi-lbl">Tarjeta</div>
+            <div class="psi-val" style="color:var(--yellow)">$1,240</div>
+            <div class="psi-net">Bruto</div>
+          </div>
+          <div class="pr-split-item">
+            <div class="psi-lbl">Neto tarjeta</div>
+            <div class="psi-val" style="color:var(--accent)">$1,168</div>
+            <div class="psi-net">−6% comision</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Distribucion por area (configurable por admin) -->
+    <div class="block">
+      <div class="block-title">Distribucion por area <div class="block-title-line"></div></div>
+      <div style="background:rgba(10,132,255,.05);border:1px solid rgba(10,132,255,.15);border-radius:11px;padding:10px 13px;font-size:12px;color:var(--blue);margin-bottom:10px;">
+        Porcentajes configurados por el administrador. Ajusta si hay incidencia del turno.
+      </div>
+      <div class="areas-dist" id="areasDist">
+        <div class="area-row editable">
+          <div class="ar-color" style="background:#FF8660"></div>
+          <div class="ar-info">
+            <div class="ar-nombre">Meseros</div>
+            <div class="ar-pct-lbl">% del total de propinas</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="70" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoMeseros">$3,058</div>
+        </div>
+        <div class="area-row editable">
+          <div class="ar-color" style="background:#30D158"></div>
+          <div class="ar-info">
+            <div class="ar-nombre">Cocina</div>
+            <div class="ar-pct-lbl">% del total de propinas</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="15" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoCocina">$660</div>
+        </div>
+        <div class="area-row editable">
+          <div class="ar-color" style="background:#0A84FF"></div>
+          <div class="ar-info">
+            <div class="ar-nombre">Barra</div>
+            <div class="ar-pct-lbl">% del total de propinas</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="5" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoBarra">$220</div>
+        </div>
+        <div class="area-row editable">
+          <div class="ar-color" style="background:#FFD60A"></div>
+          <div class="ar-info">
+            <div class="ar-nombre">Caja</div>
+            <div class="ar-pct-lbl">% del total de propinas</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="0" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoCaja">$0</div>
+        </div>
+        <div class="area-row editable">
+          <div class="ar-color" style="background:#BF5AF2"></div>
+          <div class="ar-info">
+            <div class="ar-nombre">Hostess</div>
+            <div class="ar-pct-lbl">% del total de propinas</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="0" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoHostess">$0</div>
+        </div>
+        <div class="area-row editable">
+          <div class="ar-color" style="background:#FF9F0A"></div>
+          <div class="ar-info">
+            <div class="ar-nombre">Capitan</div>
+            <div class="ar-pct-lbl">% del total de propinas</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="5" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoCapitan">$220</div>
+        </div>
+        <div class="area-row editable">
+          <div class="ar-color" style="background:#64D2FF"></div>
+          <div class="ar-info">
+            <div class="ar-nombre">Garrotero</div>
+            <div class="ar-pct-lbl">% del total de propinas</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="5" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoGarrotero">$220</div>
+        </div>
+        <div class="area-row editable">
+          <div class="ar-color" style="background:#30D158"></div>
+          <div class="ar-info">
+            <div class="ar-nombre">Gerente</div>
+            <div class="ar-pct-lbl">% del total de propinas</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="0" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoGerente">$0</div>
+        </div>
+        <!-- 3 areas personalizables -->
+        <div class="area-row editable" style="border-color:rgba(255,255,255,.06)">
+          <div class="ar-color" style="background:var(--s4)"></div>
+          <div class="ar-info">
+            <input style="background:none;border:none;color:var(--text);font-size:14px;font-weight:600;width:100%;outline:none;padding:0;" type="text" placeholder="Area personalizada 1..." value="">
+            <div class="ar-pct-lbl">Area configurable por el admin</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="0" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoCustom1">$0</div>
+        </div>
+        <div class="area-row editable" style="border-color:rgba(255,255,255,.06)">
+          <div class="ar-color" style="background:var(--s4)"></div>
+          <div class="ar-info">
+            <input style="background:none;border:none;color:var(--text);font-size:14px;font-weight:600;width:100%;outline:none;padding:0;" type="text" placeholder="Area personalizada 2..." value="">
+            <div class="ar-pct-lbl">Area configurable por el admin</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="0" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoCustom2">$0</div>
+        </div>
+        <div class="area-row editable" style="border-color:rgba(255,255,255,.06)">
+          <div class="ar-color" style="background:var(--s4)"></div>
+          <div class="ar-info">
+            <input style="background:none;border:none;color:var(--text);font-size:14px;font-weight:600;width:100%;outline:none;padding:0;" type="text" placeholder="Area personalizada 3..." value="">
+            <div class="ar-pct-lbl">Area configurable por el admin</div>
+          </div>
+          <input class="ar-pct-input" type="number" value="0" min="0" max="100" onchange="calcDist()"> %
+          <div class="ar-monto" id="montoCustom3">$0</div>
+        </div>
+      </div>
+      <div class="dist-total-bar">
+        <div>
+          <div class="dtb-lbl">Total distribuido</div>
+          <div class="dtb-warn" id="distWarn"></div>
+        </div>
+        <div class="dtb-val" id="distTotal">100% — $4,368</div>
+      </div>
+    </div>
+
+    <!-- Por mesero + mesas -->
+    <div class="block">
+      <div class="block-title">Propinas por mesero (piso) <div class="block-title-line"></div></div>
+      <div class="meseros-list">
+
+        <div class="mesero-card">
+          <div class="mc-top">
+            <div class="mc-av">CM</div>
+            <div>
+              <div class="mc-nombre">Carlos Mendoza</div>
+              <div class="mc-turno">Matutino · 11 mesas atendidas</div>
+            </div>
+            <div class="mc-total-prop">$1,840</div>
+          </div>
+          <div class="mc-detalle">
+            <div class="mc-det-row"><span class="lbl">Propina en efectivo</span><span class="val" style="color:var(--green)">$1,320</span></div>
+            <div class="mc-det-row"><span class="lbl">Propina en tarjeta (bruto)</span><span class="val">$520</span></div>
+            <div class="mc-det-row"><span class="lbl">Propina tarjeta neto (−6%)</span><span class="val" style="color:var(--accent)">$489</span></div>
+          </div>
+          <div class="mesas-mesero">
+            <div class="mesa-prop-row"><span class="m-num">Mesa 2</span><span></span><span class="m-tip">$280</span><span class="m-tipo" style="color:var(--green)">efectivo</span></div>
+            <div class="mesa-prop-row"><span class="m-num">Mesa 5</span><span></span><span class="m-tip">$350</span><span class="m-tipo" style="color:var(--yellow)">tarjeta →$329</span></div>
+            <div class="mesa-prop-row"><span class="m-num">Mesa 7</span><span></span><span class="m-tip">$220</span><span class="m-tipo" style="color:var(--yellow)">tarjeta →$207</span></div>
+            <div class="mesa-prop-row"><span class="m-num">Mesa 9</span><span></span><span class="m-tip">$410</span><span class="m-tipo" style="color:var(--green)">efectivo</span></div>
+            <div class="mesa-prop-row"><span class="m-num">+7 mesas</span><span></span><span class="m-tip">$580</span><span class="m-tipo">mixto</span></div>
+          </div>
+        </div>
+
+        <div class="mesero-card">
+          <div class="mc-top">
+            <div class="mc-av">LR</div>
+            <div>
+              <div class="mc-nombre">Laura Reyes</div>
+              <div class="mc-turno">Matutino · 9 mesas atendidas</div>
+            </div>
+            <div class="mc-total-prop">$1,620</div>
+          </div>
+          <div class="mc-detalle">
+            <div class="mc-det-row"><span class="lbl">Propina en efectivo</span><span class="val" style="color:var(--green)">$1,100</span></div>
+            <div class="mc-det-row"><span class="lbl">Propina en tarjeta (bruto)</span><span class="val">$520</span></div>
+            <div class="mc-det-row"><span class="lbl">Propina tarjeta neto (−6%)</span><span class="val" style="color:var(--accent)">$489</span></div>
+          </div>
+          <div class="mesas-mesero">
+            <div class="mesa-prop-row"><span class="m-num">Mesa 3</span><span></span><span class="m-tip">$300</span><span class="m-tipo" style="color:var(--green)">efectivo</span></div>
+            <div class="mesa-prop-row"><span class="m-num">Mesa 6</span><span></span><span class="m-tip">$450</span><span class="m-tipo" style="color:var(--yellow)">tarjeta →$423</span></div>
+            <div class="mesa-prop-row"><span class="m-num">+7 mesas</span><span></span><span class="m-tip">$870</span><span class="m-tipo">mixto</span></div>
+          </div>
+        </div>
+
+        <div class="mesero-card">
+          <div class="mc-top">
+            <div class="mc-av">JG</div>
+            <div>
+              <div class="mc-nombre">Jorge Gutierrez</div>
+              <div class="mc-turno">Matutino · 7 mesas atendidas</div>
+            </div>
+            <div class="mc-total-prop">$980</div>
+          </div>
+          <div class="mc-detalle">
+            <div class="mc-det-row"><span class="lbl">Propina en efectivo</span><span class="val" style="color:var(--green)">$780</span></div>
+            <div class="mc-det-row"><span class="lbl">Propina en tarjeta (bruto)</span><span class="val">$200</span></div>
+            <div class="mc-det-row"><span class="lbl">Propina tarjeta neto (−6%)</span><span class="val" style="color:var(--accent)">$188</span></div>
+          </div>
+          <div class="mesas-mesero">
+            <div class="mesa-prop-row"><span class="m-num">Mesa 1</span><span></span><span class="m-tip">$180</span><span class="m-tipo" style="color:var(--green)">efectivo</span></div>
+            <div class="mesa-prop-row"><span class="m-num">Mesa 4</span><span></span><span class="m-tip">$200</span><span class="m-tipo" style="color:var(--yellow)">tarjeta →$188</span></div>
+            <div class="mesa-prop-row"><span class="m-num">+5 mesas</span><span></span><span class="m-tip">$600</span><span class="m-tipo">mixto</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="padding-bottom:8px;">
+      <button style="width:100%;height:48px;border-radius:13px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;" onclick="verTicketPropinas()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="9" width="12" height="9" rx="1"/><path d="M6 9V4h12v5M6 14H4a1 1 0 01-1-1V9a1 1 0 011-1h16a1 1 0 011 1v4a1 1 0 01-1 1h-2"/></svg>
+        Ver e imprimir ticket de propinas
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ══════ TAB RESUMEN FINAL ══════ -->
+  <div class="vista" id="tabResumen">
+
+    <div class="block">
+      <div class="block-title">Cierre del turno — totales definitivos <div class="block-title-line"></div></div>
+      <div class="resumen-final">
+
+        <div class="rf-section">
+          <div class="rf-section-title">Ventas en salon</div>
+          <div class="rf-row"><span class="lbl">Efectivo</span><span class="val green">$8,200</span></div>
+          <div class="rf-row"><span class="lbl">Tarjeta bruto</span><span class="val">$7,850</span></div>
+          <div class="rf-row"><span class="lbl">Comisiones bancarias</span><span class="val red">−$192</span></div>
+          <div class="rf-row"><span class="lbl">Tarjeta neto</span><span class="val green">$7,658</span></div>
+          <div class="rf-row"><span class="lbl">Transferencias</span><span class="val green">$2,400</span></div>
+        </div>
+
+        <div class="rf-section">
+          <div class="rf-section-title">Delivery</div>
+          <div class="rf-row"><span class="lbl">Uber Eats (bruto $4,800 −30%)</span><span class="val green">$3,360</span></div>
+          <div class="rf-row"><span class="lbl">Didi Food (bruto $2,100 −28%)</span><span class="val green">$1,512</span></div>
+          <div class="rf-row"><span class="lbl">Rappi (bruto $1,650 −30%)</span><span class="val green">$1,155</span></div>
+        </div>
+
+        <div class="rf-section">
+          <div class="rf-section-title">Propinas (NO son del local)</div>
+          <div class="rf-row"><span class="lbl">Propinas efectivo</span><span class="val yellow">$3,200</span></div>
+          <div class="rf-row"><span class="lbl">Propinas tarjeta neto (−6%)</span><span class="val yellow">$1,168</span></div>
+          <div class="rf-row"><span class="lbl">Total propinas</span><span class="val yellow">$4,368</span></div>
+          <div class="rf-row"><span class="lbl">Ya descontadas de totales</span><span class="val" style="color:var(--t2)">No se incluyen abajo</span></div>
+        </div>
+
+        <div class="rf-section">
+          <div class="rf-section-title">Efectivo en caja</div>
+          <div class="rf-row"><span class="lbl">Efectivo esperado</span><span class="val">$10,200</span></div>
+          <div class="rf-row"><span class="lbl">Efectivo contado</span><span class="val" id="rfEfectivo">$10,200</span></div>
+          <div class="rf-row"><span class="lbl">Diferencia</span><span class="val green" id="rfDiff">$0 — Cuadra</span></div>
+          <div class="rf-row"><span class="lbl">Retiros registrados</span><span class="val red" id="rfRetiros">Sin retiros</span></div>
+          <div class="rf-row"><span class="lbl">Fondo para manana</span><span class="val" style="color:var(--blue)" id="rfFondoMananaDef">$10,200</span></div>
+        </div>
+
+        <div class="rf-total">
+          <span class="lbl">Total neto del local (sin propinas)</span>
+          <span class="val">$24,285</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">Fondo para manana <div class="block-title-line"></div></div>
+      <div class="info-card">
+        <div class="ic-row green"><span class="lbl">Fondo de caja que queda para apertura</span><span class="val" id="rfFondoMan">$2,000</span></div>
+        <div class="ic-row"><span class="lbl">Efectivo a entregar a administracion</span><span class="val" id="rfRetiro">$8,200</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════ TAB AUTORIZACION ══════ -->
+  <div class="vista" id="tabAutoriza">
+
+    <div class="block">
+      <div class="block-title">Confirmacion del jefe de cajas <div class="block-title-line"></div></div>
+      <div class="pin-block">
+        <div class="pin-title">El jefe de cajas confirma el cierre</div>
+        <input class="pin-input-nombre" type="text" id="jefeNombre" placeholder="Nombre del jefe de cajas que autoriza">
+        <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">PIN de autorizacion</div>
+        <div class="pin-dots">
+          <div class="pd" id="pd0"></div>
+          <div class="pd" id="pd1"></div>
+          <div class="pd" id="pd2"></div>
+          <div class="pd" id="pd3"></div>
+        </div>
+        <div class="pin-grid">
+          <button class="pb" onclick="pinPress('1')">1</button>
+          <button class="pb" onclick="pinPress('2')">2</button>
+          <button class="pb" onclick="pinPress('3')">3</button>
+          <button class="pb" onclick="pinPress('4')">4</button>
+          <button class="pb" onclick="pinPress('5')">5</button>
+          <button class="pb" onclick="pinPress('6')">6</button>
+          <button class="pb" onclick="pinPress('7')">7</button>
+          <button class="pb" onclick="pinPress('8')">8</button>
+          <button class="pb" onclick="pinPress('9')">9</button>
+          <button class="pb" style="visibility:hidden"></button>
+          <button class="pb" onclick="pinPress('0')">0</button>
+          <button class="pb del" onclick="pinDel()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="13" y2="14"/><line x1="13" y1="9" x2="18" y2="14"/></svg>
+          </button>
+        </div>
+        <div style="font-size:11px;color:var(--t3);text-align:center;margin-top:10px;">PIN demo: 1234</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-title">Nota de cierre <div class="block-title-line"></div></div>
+      <textarea style="width:100%;background:var(--s1);border:1.5px solid var(--s2);border-radius:13px;color:var(--text);font-size:14px;padding:12px 14px;font-family:inherit;outline:none;resize:none;line-height:1.5;" rows="3" placeholder="Incidencias del turno, observaciones para el siguiente cajero..."></textarea>
+    </div>
+
+  </div>
+
+</div><!-- /view-content -->
+
+<!-- FOOTER FIJO -->
+<div class="footer-fixed">
+  <div class="footer-nums">
+    <div class="fn-item">
+      <div class="fn-lbl">Efectivo</div>
+      <div class="fn-val" style="color:var(--green)" id="fnEfectivo">$10,200</div>
+    </div>
+    <div class="fn-sep"></div>
+    <div class="fn-item">
+      <div class="fn-lbl">Tarjeta neto</div>
+      <div class="fn-val" style="color:var(--accent)" id="fnTarjeta">$7,658</div>
+    </div>
+    <div class="fn-sep"></div>
+    <div class="fn-item">
+      <div class="fn-lbl">Delivery neto</div>
+      <div class="fn-val" style="color:var(--blue)" id="fnDelivery">$6,027</div>
+    </div>
+    <div class="fn-sep"></div>
+    <div class="fn-item">
+      <div class="fn-lbl">Total neto</div>
+      <div class="fn-val" style="color:var(--text)">$24,285</div>
+    </div>
+  </div>
+  <button class="btn-cerrar" id="btnCerrar" onclick="cerrarCaja()" disabled>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+    Cerrar caja y terminar turno
+  </button>
+</div>
+
+<!-- SHEET RETIRO DE EFECTIVO -->
+<div class="retiro-overlay" id="retiroOverlay" onclick="if(event.target===this)cerrarRetiroSheet()">
+  <div class="retiro-sheet">
+    <div class="rs-handle"></div>
+    <div class="rs-header">
+      <div class="rs-title">Registrar retiro de efectivo</div>
+      <div class="rs-sub">Queda documentado con nombre, hora y motivo.</div>
+    </div>
+    <div class="rs-body">
+      <div class="rs-label">Monto a retirar</div>
+      <input class="rs-monto-input" type="number" inputmode="decimal" id="retiroMonto" placeholder="$0.00">
+      <div style="margin-top:14px;">
+        <div class="rs-label">Motivo del retiro</div>
+        <div class="rs-motivos">
+          <div class="rs-mot on" onclick="selMotivo(this)">Pago a proveedor</div>
+          <div class="rs-mot" onclick="selMotivo(this)">Compra de insumos</div>
+          <div class="rs-mot" onclick="selMotivo(this)">Deposito bancario</div>
+          <div class="rs-mot" onclick="selMotivo(this)">Pago de nomina</div>
+          <div class="rs-mot" onclick="selMotivo(this)">Gastos operativos</div>
+          <div class="rs-mot" onclick="selMotivo(this)">Autorizacion del dueno</div>
+          <div class="rs-mot" onclick="selMotivo(this)">Otro</div>
+        </div>
+        <textarea class="rs-textarea" id="retiroNota" rows="2" placeholder="Detalla el destino: proveedor, concepto, quien recibe el efectivo..."></textarea>
+      </div>
+    </div>
+    <div class="rs-btns">
+      <button class="rs-btn" onclick="cerrarRetiroSheet()">Cancelar</button>
+      <button class="rs-btn confirm" onclick="confirmarRetiro()">Registrar retiro</button>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+</div>
+
+<!-- TICKET PROPINAS --> id="ticketOverlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ticket-wrap">
+    <div class="ticket-inner">
+      <div class="tkt-header">
+        <div class="tkt-h1">ORDN POS</div>
+        <div class="tkt-h1" style="margin-top:4px;">RELACION DE PROPINAS</div>
+        <div class="tkt-h2">El Fogon · Turno Matutino</div>
+        <div class="tkt-h3">Viernes 17 de Abril, 2026 · 17:45</div>
+        <div class="tkt-h3">Caja Principal · Carlos Mendoza</div>
+      </div>
+
+      <div class="tkt-section">
+        <div class="tkt-sec-title">Resumen total</div>
+        <div class="tkt-row"><span class="k">Propinas efectivo</span><span class="v g">$3,200.00</span></div>
+        <div class="tkt-row"><span class="k">Propinas tarjeta bruto</span><span class="v">$1,240.00</span></div>
+        <div class="tkt-row"><span class="k">Comision tarjeta (6%)</span><span class="v r">−$72.00</span></div>
+        <div class="tkt-row"><span class="k">Propinas tarjeta neto</span><span class="v g">$1,168.00</span></div>
+        <div class="tkt-row" style="font-weight:700;border-top:1px solid #eee;margin-top:4px;padding-top:4px;"><span class="k">TOTAL A DISTRIBUIR</span><span class="v g">$4,368.00</span></div>
+      </div>
+
+      <div class="tkt-section">
+        <div class="tkt-sec-title">Distribucion por area</div>
+        <div class="tkt-row"><span class="k">Piso (meseros) 70%</span><span class="v">$3,058.00</span></div>
+        <div class="tkt-row"><span class="k">Cocina 20%</span><span class="v">$873.60</span></div>
+        <div class="tkt-row"><span class="k">Barra 10%</span><span class="v">$436.80</span></div>
+      </div>
+
+      <div class="tkt-section">
+        <div class="tkt-sec-title">Por mesero (piso)</div>
+
+        <div class="tkt-mesa-block">
+          <div class="tkt-mesa-num">Carlos Mendoza</div>
+          <div class="tkt-area-row"><span>Mesa 2 — Efectivo</span><span>$280.00</span></div>
+          <div class="tkt-area-row"><span>Mesa 5 — Tarjeta (neto $329)</span><span>$329.00</span></div>
+          <div class="tkt-area-row"><span>Mesa 7 — Tarjeta (neto $207)</span><span>$207.00</span></div>
+          <div class="tkt-area-row"><span>Mesa 9 — Efectivo</span><span>$410.00</span></div>
+          <div class="tkt-area-row"><span>+7 mesas</span><span>$580.00</span></div>
+          <div class="tkt-area-row" style="font-weight:700;border-top:1px solid #ddd;margin-top:3px;padding-top:3px;"><span>TOTAL</span><span>$1,806.00</span></div>
+        </div>
+
+        <div class="tkt-mesa-block">
+          <div class="tkt-mesa-num">Laura Reyes</div>
+          <div class="tkt-area-row"><span>Mesa 3 — Efectivo</span><span>$300.00</span></div>
+          <div class="tkt-area-row"><span>Mesa 6 — Tarjeta (neto $423)</span><span>$423.00</span></div>
+          <div class="tkt-area-row"><span>+7 mesas</span><span>$870.00</span></div>
+          <div class="tkt-area-row" style="font-weight:700;border-top:1px solid #ddd;margin-top:3px;padding-top:3px;"><span>TOTAL</span><span>$1,589.00</span></div>
+        </div>
+
+        <div class="tkt-mesa-block">
+          <div class="tkt-mesa-num">Jorge Gutierrez</div>
+          <div class="tkt-area-row"><span>Mesa 1 — Efectivo</span><span>$180.00</span></div>
+          <div class="tkt-area-row"><span>Mesa 4 — Tarjeta (neto $188)</span><span>$188.00</span></div>
+          <div class="tkt-area-row"><span>+5 mesas</span><span>$600.00</span></div>
+          <div class="tkt-area-row" style="font-weight:700;border-top:1px solid #ddd;margin-top:3px;padding-top:3px;"><span>TOTAL</span><span>$968.00</span></div>
+        </div>
+      </div>
+
+      <div class="tkt-total-line">
+        <div class="tkt-total-row"><span>TOTAL MESEROS</span><span>$3,058.00</span></div>
+        <div class="tkt-total-row"><span>COCINA</span><span>$873.60</span></div>
+        <div class="tkt-total-row"><span>BARRA</span><span>$436.80</span></div>
+      </div>
+
+      <div class="tkt-firma">
+        <span>Cajero: Carlos Mendoza</span>
+        <span>Jefe: _______________</span>
+      </div>
+
+      <div class="tkt-footer">
+        ORDN POS · Generado automaticamente<br>
+        Este ticket es el comprobante de distribucion de propinas
+      </div>
+    </div>
+    <div class="ticket-btns">
+      <button class="tkt-btn" onclick="document.getElementById('ticketOverlay').classList.remove('open')">Cerrar</button>
+      <button class="tkt-btn primary" onclick="showToast('Enviando a impresora...')">Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+  </div>
+  <div class="success-title">Caja cerrada</div>
+  <div class="success-sub" id="successSub">Turno terminado. Los datos quedan registrados.</div>
+  <div class="success-card">
+    <div class="sc-row"><span class="k">Cajero</span><span class="v">Carlos Mendoza</span></div>
+    <div class="sc-row"><span class="k">Apertura</span><span class="v">08:02 a.m.</span></div>
+    <div class="sc-row"><span class="k">Cierre</span><span class="v" id="scHora">17:45 p.m.</span></div>
+    <div class="sc-row"><span class="k">Total neto salon</span><span class="v" style="color:var(--accent)">$18,258</span></div>
+    <div class="sc-row"><span class="k">Total neto delivery</span><span class="v" style="color:var(--blue)">$6,027</span></div>
+    <div class="sc-row"><span class="k">Diferencia efectivo</span><span class="v" id="scDiffFinal" style="color:var(--green)">$0</span></div>
+    <div class="sc-row"><span class="k">Autorizo</span><span class="v" id="scJefe">—</span></div>
+  </div>
+  <div class="btns-fin">
+    <button class="btn-imprimir" onclick="showToast('Imprimiendo resumen de cierre...')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="9" width="12" height="9" rx="1"/><path d="M6 9V4h12v5M6 14H4a1 1 0 01-1-1V9a1 1 0 011-1h16a1 1 0 011 1v4a1 1 0 01-1 1h-2"/></svg>
+      Imprimir resumen de cierre
+    </button>
+    <button class="btn-salir" onclick="showToast('Hasta luego')">Salir del sistema</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+  <span id="toastTxt">Listo</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./ordn_config.js"></script>
+<script>
+const ESPERADO_EF = 10200;
+const FONDO_APT   = 2000;
+const TOTAL_PROP  = 4368; // neto despues de comisiones tarjeta
+let efContado = 10200;
+let pinVal = '';
+let pinOk  = false;
+
+// Denominaciones efectivo cierre
+const DENOMS = [
+  {id:'e1000',v:1000},{id:'e500',v:500},{id:'e200',v:200},
+  {id:'e100',v:100},{id:'e50',v:50},{id:'e20',v:20},
+  {id:'e10',v:10},{id:'e5',v:5},{id:'e2',v:2},{id:'e1',v:1}
+];
+
+// Reloj
+function tick(){
+  const n=new Date();
+  const h=String(n.getHours()).padStart(2,'0');
+  const m=String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('horaEl').textContent=h+':'+m;
+  document.getElementById('scHora').textContent=h+':'+m+' p.m.';
+}
+tick(); setInterval(tick,10000);
+
+// Tabs
+function setTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.vista').forEach(v=>v.classList.remove('on'));
+  const key='tab'+id.charAt(0).toUpperCase()+id.slice(1);
+  document.getElementById(key).classList.add('on');
+}
+
+// Efectivo — todo se queda de fondo, retiros son opcionales
+function calcEfectivo(){
+  const inputs=document.querySelectorAll('#tabEfectivo .d-input');
+  let total=0;
+  DENOMS.forEach((d,i)=>{
+    const c=parseInt(inputs[i]?.value)||0;
+    const s=c*d.v; total+=s;
+    const el=document.getElementById(d.id);
+    if(el) el.textContent='$'+s.toLocaleString();
+  });
+  efContado=total;
+  document.getElementById('efTotalVal').textContent='$'+total.toLocaleString();
+  const diff=total-ESPERADO_EF;
+  const lbl=document.getElementById('diffEfLabel');
+  const col=diff===0?'var(--green)':diff>0?'var(--yellow)':'var(--red)';
+  const txt=diff===0?'Cuadra exacto':diff>0?`Sobrante +$${diff.toLocaleString()}`:`Faltante -$${Math.abs(diff).toLocaleString()}`;
+  lbl.textContent=txt;
+  lbl.className='ct-diff '+(diff===0?'diff-ok':diff>0?'diff-over':'diff-short');
+  document.getElementById('efTotalVal').style.color=col;
+  // Fondo para manana = todo el efectivo contado menos retiros
+  actualizarFondoManana();
+  // Resumen final
+  document.getElementById('rfEfectivo').textContent='$'+total.toLocaleString();
+  document.getElementById('rfDiff').textContent=diff===0?'$0 — Cuadra exacto':diff>0?`+$${diff.toLocaleString()} sobrante`:`-$${Math.abs(diff).toLocaleString()} faltante`;
+  document.getElementById('rfDiff').style.color=col;
+  // Footer
+  document.getElementById('fnEfectivo').textContent='$'+total.toLocaleString();
+  document.getElementById('fnEfectivo').style.color=diff===0?'var(--green)':diff>0?'var(--yellow)':'var(--red)';
+  document.getElementById('fondoEfContado').textContent='$'+total.toLocaleString();
+}
+
+// ── RETIROS ──
+let retiros=[];
+
+function actualizarFondoManana(){
+  const totalRetiros=retiros.reduce((a,r)=>a+r.monto,0);
+  const fondo=efContado-totalRetiros;
+  document.getElementById('fondoManana').textContent='$'+fondo.toLocaleString();
+  document.getElementById('fondoEfContado').textContent='$'+efContado.toLocaleString();
+  const row=document.getElementById('retirosTotalRow');
+  if(totalRetiros>0){
+    row.style.display='flex';
+    document.getElementById('retirosTotalVal').textContent='−$'+totalRetiros.toLocaleString();
+  } else {
+    row.style.display='none';
+  }
+  // Sincronizar resumen final
+  const rfRet=document.getElementById('rfRetiros');
+  const rfFondo=document.getElementById('rfFondoMananaDef');
+  if(rfRet) rfRet.textContent=totalRetiros>0?'−$'+totalRetiros.toLocaleString():'Sin retiros';
+  if(rfFondo) rfFondo.textContent='$'+fondo.toLocaleString();
+}
+
+function abrirRetiroSheet(){
+  document.getElementById('retiroMonto').value='';
+  document.getElementById('retiroNota').value='';
+  document.querySelectorAll('.rs-mot').forEach((m,i)=>m.classList.toggle('on',i===0));
+  document.getElementById('retiroOverlay').classList.add('open');
+}
+
+function cerrarRetiroSheet(){
+  document.getElementById('retiroOverlay').classList.remove('open');
+}
+
+function selMotivo(el){
+  document.querySelectorAll('.rs-mot').forEach(m=>m.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function confirmarRetiro(){
+  const monto=parseFloat(document.getElementById('retiroMonto').value)||0;
+  if(monto<=0){showToast('Ingresa el monto del retiro');return;}
+  if(monto>efContado){showToast('El monto supera el efectivo en caja');return;}
+  const motivo=document.querySelector('.rs-mot.on')?.textContent||'Otro';
+  const nota=document.getElementById('retiroNota').value.trim();
+  const ahora=new Date();
+  const hora=String(ahora.getHours()).padStart(2,'0')+':'+String(ahora.getMinutes()).padStart(2,'0');
+  retiros.push({monto,motivo,nota,hora});
+  renderRetiros();
+  actualizarFondoManana();
+  cerrarRetiroSheet();
+  showToast(`Retiro de $${monto.toLocaleString()} registrado`);
+}
+
+function renderRetiros(){
+  const lista=document.getElementById('retirosList');
+  if(!lista) return;
+  lista.innerHTML=retiros.map((r,i)=>`
+    <div class="retiro-row">
+      <div class="retiro-ico">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6"/></svg>
+      </div>
+      <div class="retiro-info">
+        <div class="retiro-monto">−$${r.monto.toLocaleString()}</div>
+        <div class="retiro-motivo">${r.motivo}${r.nota?' — '+r.nota:''}</div>
+        <div class="retiro-quien">Registrado ${r.hora} · Carlos M.</div>
+      </div>
+      <button class="retiro-del" onclick="eliminarRetiro(${i})">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>`).join('');
+}
+
+function eliminarRetiro(i){
+  retiros.splice(i,1);
+  renderRetiros();
+  actualizarFondoManana();
+  showToast('Retiro eliminado');
+}
+
+// Distribucion propinas — 8 roles + 3 custom
+function calcDist(){
+  const inputs=document.querySelectorAll('#areasDist .ar-pct-input');
+  let total=0;
+  inputs.forEach(i=>total+=parseFloat(i.value)||0);
+  const ids=['montoMeseros','montoCocina','montoBarra','montoCaja','montoHostess','montoCapitan','montoGarrotero','montoGerente','montoCustom1','montoCustom2','montoCustom3'];
+  inputs.forEach((inp,i)=>{
+    const pct=parseFloat(inp.value)||0;
+    const monto=Math.round(TOTAL_PROP*pct/100);
+    if(ids[i]) document.getElementById(ids[i]).textContent='$'+monto.toLocaleString();
+  });
+  const warn=document.getElementById('distWarn');
+  const totalEl=document.getElementById('distTotal');
+  if(Math.round(total)===100){
+    totalEl.textContent='100% — $'+TOTAL_PROP.toLocaleString();
+    totalEl.style.color='var(--green)';
+    warn.textContent='';
+  } else if(total<100){
+    totalEl.textContent=total+'% — Faltan '+(100-total)+'%';
+    totalEl.style.color='var(--red)';
+    warn.textContent='Los porcentajes deben sumar 100%';
+  } else {
+    totalEl.textContent=total.toFixed(0)+'% — Excede en '+(total-100).toFixed(0)+'%';
+    totalEl.style.color='var(--red)';
+    warn.textContent='Los porcentajes superan el 100%';
+  }
+}
+
+// PIN
+function pinPress(d){
+  if(pinVal.length>=4) return;
+  pinVal+=d;
+  updPinDots();
+  if(pinVal.length===4){
+    setTimeout(()=>{
+      if(pinVal==='1234'){
+        pinOk=true;
+        showToast('PIN correcto — Cierre autorizado');
+        document.getElementById('btnCerrar').disabled=false;
+        document.querySelectorAll('.pd').forEach(p=>{p.style.background='var(--green)';p.style.borderColor='var(--green)';});
+      } else {
+        showToast('PIN incorrecto');
+        pinVal=''; pinOk=false;
+        updPinDots();
+      }
+    },300);
+  }
+}
+function pinDel(){ pinVal=pinVal.slice(0,-1); updPinDots(); }
+function updPinDots(){
+  for(let i=0;i<4;i++){
+    const el=document.getElementById('pd'+i);
+    if(!el) return;
+    el.classList.toggle('filled',i<pinVal.length);
+    el.style.background=''; el.style.borderColor='';
+  }
+}
+
+// Ticket propinas
+function verTicketPropinas(){ document.getElementById('ticketOverlay').classList.add('open'); }
+
+// Cerrar caja
+async function cerrarCaja(){
+  if(!pinOk){ showToast('Solicita autorizacion del jefe de cajas'); return; }
+  const jefe = document.getElementById('jefeNombre')?.value || 'Jefe de cajas';
+  const diff  = efContado - ESPERADO_EF;
+
+  // ── UPDATE en Supabase ──
+  try {
+    const cajaId = sessionStorage.getItem('ordn_caja_id');
+    const user   = await getCurrentUser();
+    if (cajaId && user) {
+      // Calcular totales del turno desde la BD
+      const hoy = new Date(); hoy.setHours(0,0,0,0);
+      const { data: ordenes } = await db
+        .from('orders')
+        .select('total, paid_at')
+        .eq('restaurant_id', user.restaurant_id)
+        .eq('status', 'paid')
+        .gte('paid_at', hoy.toISOString());
+
+      const totalVentas = (ordenes||[]).reduce((s,o) => s + (o.total||0), 0);
+
+      await db.from('cash_registers').update({
+        status:         'closed',
+        closed_at:      new Date().toISOString(),
+        closed_by:      user.id,
+        closed_by_name: jefe,
+        counted_cash:   efContado,
+        expected_cash:  ESPERADO_EF,
+        cash_difference: diff,
+        total_sales:    totalVentas,
+        total_orders:   ordenes?.length || 0,
+      }).eq('id', cajaId);
+
+      sessionStorage.removeItem('ordn_caja_id');
+      sessionStorage.removeItem('ordn_caja_nombre');
+    }
+  } catch(e) { console.warn('Cierre caja:', e.message); }
+
+  document.getElementById('scJefe').textContent = jefe;
+  document.getElementById('scDiffFinal').textContent = diff===0 ? '$0 — Cuadra exacto' : diff>0 ? `+$${diff.toLocaleString()}` : `-$${Math.abs(diff).toLocaleString()}`;
+  document.getElementById('scDiffFinal').style.color = diff===0 ? 'var(--green)' : diff>0 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('successSub').textContent =
+    diff===0 ? 'El efectivo cuadra exacto. Excelente turno.' :
+    diff>0   ? `Sobrante de $${diff.toLocaleString()} en efectivo.` :
+               `Faltante de $${Math.abs(diff).toLocaleString()} en efectivo. Queda registrado.`;
+  document.getElementById('successOverlay').classList.add('open');
+}
+
+// Toast
+let toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  document.getElementById('toastTxt').textContent=msg;
+  const t=document.getElementById('toastEl');
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// Init
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    await requireAuth('./ordn_login_web.html');
+    // Cargar datos reales del día
+    const user = await getCurrentUser();
+    if (user) {
+      const hoy = new Date(); hoy.setHours(0,0,0,0);
+      const man  = new Date(hoy); man.setDate(man.getDate()+1);
+      const { data: ordenes } = await db.from('orders')
+        .select('total, subtotal, tax')
+        .eq('restaurant_id', user.restaurant_id)
+        .eq('status', 'paid')
+        .gte('paid_at', hoy.toISOString())
+        .lt('paid_at', man.toISOString());
+
+      if (ordenes?.length) {
+        const vtas = ordenes.reduce((s,o)=>s+(o.total||0),0);
+        // Update display elements if they exist
+        const elVtas = document.getElementById('totalVentasHoy');
+        if (elVtas) elVtas.textContent = '$' + vtas.toLocaleString('es-MX', {minimumFractionDigits:2});
+        const elOrds = document.getElementById('totalOrdenesHoy');
+        if (elOrds) elOrds.textContent = ordenes.length;
+      }
+    }
+  } catch(e) {}
+  document.getElementById('btnCerrar').disabled = true;
+  calcEfectivo();
+  calcDist();
+});
+</script>
+</body>
+</html>

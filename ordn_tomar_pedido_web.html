@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORDN — Tomar Pedido Web</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.10);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#3A3A3C;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;
+  --sidebar:300px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;gap:12px;padding:0 24px;height:56px;background:var(--s1);border-bottom:1px solid var(--s2);flex-shrink:0;z-index:100;}
+.tb-back{display:flex;align-items:center;gap:6px;color:var(--t2);font-size:13px;cursor:pointer;padding:6px 10px;border-radius:8px;border:none;background:none;}
+.tb-back:hover{background:var(--s2);color:var(--text);}
+.tb-divider{width:1px;height:20px;background:var(--s2);}
+.tb-mesa{display:flex;align-items:center;gap:10px;}
+.mesa-badge{width:34px;height:34px;border-radius:9px;background:var(--ag);border:1.5px solid var(--accent2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--accent);}
+.mesa-nombre{font-size:15px;font-weight:700;}
+.mesa-sep{color:var(--s4);margin:0 4px;}
+.mesa-meta{font-size:12px;color:var(--t2);}
+.tb-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:9px;border:1px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;}
+.tb-btn:hover{background:var(--s2);color:var(--text);}
+.tb-btn.accent{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+.tb-timer{font-size:13px;font-weight:700;color:var(--t2);background:var(--s2);padding:6px 12px;border-radius:9px;font-variant-numeric:tabular-nums;}
+
+/* ── LAYOUT ── */
+.workspace{display:flex;flex:1;overflow:hidden;}
+
+/* Col 1: Categorías */
+.col-cats{width:156px;flex-shrink:0;border-right:1px solid var(--s2);overflow-y:auto;padding:10px 8px;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.cat-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:9px;border:none;background:none;color:var(--t2);font-size:13px;cursor:pointer;text-align:left;width:100%;}
+.cat-item:hover{background:var(--s2);color:var(--text);}
+.cat-item.active{background:var(--ag);color:var(--accent);font-weight:700;}
+.cat-count{font-size:10px;background:var(--s2);padding:2px 6px;border-radius:6px;color:var(--t3);}
+.cat-item.active .cat-count{background:rgba(255,134,96,.15);color:var(--accent);}
+.cat-sep{height:1px;background:var(--s2);margin:5px 0;}
+
+/* Col 2: Platillos */
+.col-items{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--s2);overflow:hidden;}
+.items-header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.search-wrap{flex:1;position:relative;}
+.search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--t2);pointer-events:none;}
+.search-input{width:100%;height:34px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;padding:0 10px 0 32px;font-family:inherit;outline:none;}
+.search-input:focus{border-color:var(--accent2);}
+.search-input::placeholder{color:var(--t2);}
+.view-toggle{display:flex;gap:2px;background:var(--s2);border-radius:8px;padding:3px;}
+.vt-btn{width:28px;height:28px;border-radius:6px;border:none;background:none;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.vt-btn.active{background:var(--s3);color:var(--text);}
+
+.items-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:12px 14px 14px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;align-content:start;}
+.items-grid.list-view{display:flex;flex-direction:column;gap:3px;padding:8px 12px;}
+.items-grid.list-view .item-card{flex-direction:row;align-items:center;min-height:auto;padding:10px 14px;border-radius:9px;gap:10px;}
+.items-grid.list-view .ic-info{flex:1;}
+.items-grid.list-view .ic-price{margin-top:0;white-space:nowrap;}
+.items-grid.list-view .ic-qty{bottom:auto;top:50%;right:12px;transform:translateY(-50%);}
+
+.item-card{background:var(--s1);border-radius:11px;border:1.5px solid var(--s2);padding:12px 10px;cursor:pointer;display:flex;flex-direction:column;gap:3px;position:relative;user-select:none;}
+.item-card:hover{border-color:var(--s3);background:#222224;}
+.item-card:active{transform:scale(.97);}
+.item-card.en-promo{border-color:rgba(255,134,96,.3);}
+.item-card.selected{border-color:var(--accent2);background:var(--ag);}
+.ic-badge{position:absolute;top:7px;right:7px;font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px;text-transform:uppercase;}
+.badge-pop{background:rgba(48,209,88,.12);color:var(--green);}
+.badge-promo{background:rgba(255,134,96,.12);color:var(--accent2);}
+.ic-qty{position:absolute;bottom:7px;right:7px;width:20px;height:20px;border-radius:6px;background:var(--accent2);color:#111;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;}
+.ic-qty.show{display:flex;}
+.ic-name{font-size:13px;font-weight:700;line-height:1.3;padding-right:22px;}
+.ic-desc{font-size:11px;color:var(--t2);line-height:1.3;margin-top:1px;}
+.ic-price{font-size:14px;font-weight:800;color:var(--accent);margin-top:auto;padding-top:4px;}
+
+/* Col 3: Comanda */
+.col-comanda{width:var(--sidebar);flex-shrink:0;display:flex;flex-direction:column;background:var(--s1);overflow:hidden;}
+.comanda-top{padding:12px 16px 10px;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.comanda-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.comanda-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.cmd-count{background:var(--accent2);color:#111;font-size:10px;font-weight:800;padding:2px 7px;border-radius:7px;}
+.comensal-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;}
+.comensal-tabs::-webkit-scrollbar{display:none;}
+.c-tab{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:7px;border:none;background:var(--s2);color:var(--t2);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;flex-shrink:0;}
+.c-tab.active{background:var(--accent2);color:#111;}
+.c-dot{width:6px;height:6px;border-radius:50%;}
+.comanda-lista{flex:1;overflow-y:auto;padding:6px 14px 0;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;height:160px;gap:8px;color:var(--t2);text-align:center;}
+.empty-state p{font-size:12px;line-height:1.6;}
+.cmd-row{display:flex;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid var(--s2);}
+.cmd-row:last-child{border-bottom:none;}
+.cmd-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.cmd-info{flex:1;min-width:0;}
+.cmd-nombre{font-size:13px;font-weight:600;}
+.cmd-mods{font-size:11px;color:var(--t2);margin-top:1px;line-height:1.35;}
+.cmd-ajustes{font-size:11px;color:#FF7B7B;margin-top:1px;}
+.cmd-nota{font-size:11px;color:var(--blue);margin-top:1px;font-style:italic;}
+.cmd-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+.cmd-precio{font-size:13px;font-weight:700;color:var(--t2);}
+.cmd-ctrl{display:flex;align-items:center;background:var(--s2);border-radius:7px;overflow:hidden;}
+.cmd-btn{width:22px;height:22px;border:none;background:none;color:var(--t2);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.cmd-btn:hover{background:var(--s3);color:var(--text);}
+.cmd-btn.del:hover{background:rgba(255,69,58,.2);color:var(--red);}
+.cmd-qty{font-size:12px;font-weight:700;width:20px;text-align:center;border-left:1px solid var(--s3);border-right:1px solid var(--s3);}
+.comanda-footer{padding:12px 16px 18px;border-top:1px solid var(--s2);background:var(--s1);flex-shrink:0;}
+.totales{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
+.total-label{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;}
+.total-monto{font-size:22px;font-weight:800;letter-spacing:-.5px;}
+.total-sub{font-size:11px;color:var(--t2);margin-bottom:10px;}
+.btn-cocina{width:100%;height:42px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent2),#E0603A);color:#fff;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 12px rgba(255,100,50,.25);margin-bottom:6px;}
+.btn-cocina:hover{opacity:.92;}
+.btn-cocina:disabled{opacity:.35;cursor:default;box-shadow:none;}
+.btn-cobrar{width:100%;height:36px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;}
+.btn-cobrar:hover{background:var(--s2);color:var(--text);}
+
+/* ══ PANEL MODIFICADORES (slide desde derecha) ══ */
+.mod-panel{position:fixed;top:56px;right:0;bottom:0;width:340px;background:var(--s1);border-left:1px solid var(--s2);transform:translateX(100%);transition:transform .22s ease;z-index:80;display:flex;flex-direction:column;overflow:hidden;}
+.mod-panel.open{transform:translateX(0);}
+
+.mp-header{padding:16px 20px 12px;border-bottom:1px solid var(--s2);flex-shrink:0;position:relative;}
+.mp-close{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:7px;border:none;background:var(--s2);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.mp-close:hover{background:var(--s3);}
+.mp-row1{display:flex;justify-content:space-between;align-items:flex-start;padding-right:34px;}
+.mp-title{font-size:17px;font-weight:800;line-height:1.25;}
+.mp-price-live{font-size:17px;font-weight:800;color:var(--accent);white-space:nowrap;}
+.mp-desc{font-size:12px;color:var(--t2);margin-top:4px;line-height:1.4;}
+
+.mp-body{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+
+/* Secciones */
+.mp-section{padding:14px 18px 0;}
+.mp-sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.mp-sec-label{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;}
+.badge-req{font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px;}
+.badge-oblig{background:rgba(255,69,58,.15);color:var(--red);}
+.badge-opc{background:rgba(48,209,88,.1);color:var(--green);}
+
+/* Radio */
+.opts-radio{display:flex;flex-direction:column;gap:4px;}
+.opt-radio{display:flex;align-items:center;padding:10px 12px;border-radius:10px;background:var(--s2);border:1.5px solid transparent;cursor:pointer;gap:10px;}
+.opt-radio:hover{background:var(--s3);}
+.opt-radio.sel{background:var(--ag);border-color:var(--accent2);}
+.opt-radio-ind{width:17px;height:17px;border-radius:50%;border:2px solid var(--s4);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.opt-radio.sel .opt-radio-ind{background:var(--accent2);border-color:var(--accent2);}
+.opt-radio-dot{width:7px;height:7px;border-radius:50%;background:#111;opacity:0;}
+.opt-radio.sel .opt-radio-dot{opacity:1;}
+.opt-name{flex:1;font-size:13px;}
+.opt-price{font-size:12px;color:var(--t2);}
+.opt-radio.sel .opt-price{color:var(--accent);}
+
+/* Checkbox */
+.opts-check{display:flex;flex-direction:column;gap:4px;}
+.opt-check{display:flex;align-items:center;padding:10px 12px;border-radius:10px;background:var(--s2);border:1.5px solid transparent;cursor:pointer;gap:10px;}
+.opt-check:hover{background:var(--s3);}
+.opt-check.sel{background:var(--ag);border-color:var(--accent2);}
+.opt-check-ind{width:17px;height:17px;border-radius:5px;border:2px solid var(--s4);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.opt-check.sel .opt-check-ind{background:var(--accent2);border-color:var(--accent2);}
+
+/* Ajustes de receta */
+.ajustes-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.ajuste-chip{padding:7px 12px;border-radius:8px;border:1.5px solid var(--s3);background:var(--s2);color:var(--t2);font-size:12px;font-weight:500;cursor:pointer;}
+.ajuste-chip:hover{background:var(--s3);}
+.ajuste-chip.sel{background:rgba(255,69,58,.1);border-color:rgba(255,69,58,.4);color:#FF7B7B;}
+
+/* Botones de promoción en panel */
+.promos-section{padding:12px 18px 0;}
+.promo-btns{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.promo-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-family:inherit;text-align:left;width:100%;}
+.promo-btn:hover{opacity:.85;}
+.promo-btn.tipo-2x1{background:rgba(48,209,88,.1);border:1.5px solid rgba(48,209,88,.3);}
+.promo-btn.tipo-3x2{background:rgba(10,132,255,.1);border:1.5px solid rgba(10,132,255,.3);}
+.promo-btn.activo{opacity:.45;cursor:default;}
+.promo-icon-sm{font-size:18px;flex-shrink:0;}
+.promo-info{flex:1;}
+.promo-nombre{font-size:12px;font-weight:700;color:var(--text);}
+.promo-detalle{font-size:11px;margin-top:1px;}
+.tipo-2x1 .promo-detalle{color:var(--green);}
+.tipo-3x2 .promo-detalle{color:var(--blue);}
+.promo-tag-sm{font-size:9px;font-weight:800;padding:1px 6px;border-radius:5px;background:rgba(48,209,88,.2);color:var(--green);white-space:nowrap;}
+
+/* Popup promo (centrado en web) */
+.promo-popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(12px);z-index:350;display:none;align-items:center;justify-content:center;}
+.promo-popup-overlay.open{display:flex;animation:fadeIn .2s;}
+.promo-popup{background:var(--s1);border-radius:20px;width:380px;padding:28px 24px 24px;border:1.5px solid rgba(48,209,88,.3);box-shadow:0 0 40px rgba(48,209,88,.15);animation:popIn .25s ease;}
+.pp-icon{width:56px;height:56px;border-radius:16px;background:rgba(48,209,88,.12);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:24px;}
+.pp-titulo{font-size:19px;font-weight:800;text-align:center;margin-bottom:5px;}
+.pp-desc{font-size:13px;color:var(--t2);text-align:center;line-height:1.5;margin-bottom:18px;}
+.pp-producto{background:rgba(48,209,88,.08);border:1.5px solid rgba(48,209,88,.25);border-radius:12px;padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.pp-prod-icon{font-size:22px;}
+.pp-prod-info{flex:1;}
+.pp-prod-nombre{font-size:14px;font-weight:700;}
+.pp-prod-precio{font-size:12px;color:var(--green);font-weight:600;margin-top:2px;}
+.pp-btns{display:flex;flex-direction:column;gap:7px;}
+.pp-btn-accept{width:100%;height:46px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--green),#25A244);color:#fff;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;}
+.pp-btn-accept:hover{opacity:.92;}
+.pp-btn-skip{width:100%;height:38px;border-radius:10px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;cursor:pointer;}
+.pp-btn-skip:hover{background:var(--s2);}
+
+/* Para quién */
+.c-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.c-chip{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:8px;border:1.5px solid var(--s3);background:var(--s2);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;}
+.c-chip.active{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+.c-chip:hover:not(.active){background:var(--s3);}
+.chip-dot{width:8px;height:8px;border-radius:50%;}
+
+/* Cantidad */
+.mp-qty-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 0;}
+.mp-qty-label{font-size:14px;font-weight:600;}
+.mp-qty-ctrl{display:flex;align-items:center;background:var(--s2);border-radius:10px;overflow:hidden;}
+.mqb{width:38px;height:38px;border:none;background:none;color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.mqb:hover{background:var(--s3);}
+.mqv{width:36px;height:38px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;border-left:1px solid var(--s3);border-right:1px solid var(--s3);}
+
+/* Nota */
+.mp-nota-wrap{padding:12px 18px 0;}
+.mp-nota-label{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;}
+.mp-nota{width:100%;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;padding:10px 12px;font-family:inherit;outline:none;resize:none;}
+.mp-nota:focus{border-color:var(--accent2);}
+.mp-nota::placeholder{color:var(--t2);}
+
+/* Alerta */
+.req-alert{margin:10px 18px 0;padding:8px 12px;border-radius:9px;background:rgba(255,69,58,.1);border:1px solid rgba(255,69,58,.3);font-size:11px;color:#FF7B7B;display:none;align-items:center;gap:6px;}
+.req-alert.show{display:flex;}
+
+/* Botón agregar */
+.mp-add{margin:14px 18px 20px;width:calc(100% - 36px);height:46px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--accent2),#E0603A);color:#fff;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 3px 14px rgba(255,100,50,.25);}
+.mp-add:hover{opacity:.92;}
+.mp-add:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;}
+.mp-add.shake{animation:shake .32s ease;}
+
+/* OVERLAYS */
+.cocina-overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(16px);z-index:400;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+.cocina-overlay.open{display:flex;animation:fadeIn .2s;}
+.cocina-check{width:76px;height:76px;border-radius:50%;background:rgba(48,209,88,.12);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;animation:popIn .35s .1s both;}
+.cocina-title{font-size:22px;font-weight:800;}
+.cocina-sub{font-size:13px;color:var(--t2);}
+.cocina-lista{background:var(--s1);border-radius:13px;padding:12px 16px;min-width:280px;max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;}
+.c-row{font-size:13px;padding:4px 0;border-bottom:1px solid var(--s2);}
+.c-row:last-child{border-bottom:none;}
+.c-row .cn{font-weight:700;}
+.c-row .cm{font-size:11px;color:var(--t2);margin-top:1px;}
+.c-row .ca{font-size:11px;color:#FF7B7B;margin-top:1px;}
+.btn-seguir{height:46px;padding:0 28px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--accent2),#E0603A);color:#fff;font-size:14px;font-weight:800;cursor:pointer;}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:300;display:none;align-items:center;justify-content:center;}
+.modal-bg.open{display:flex;animation:fadeIn .18s;}
+.modal{background:var(--s1);border:1px solid var(--s2);border-radius:16px;padding:22px;width:380px;box-shadow:0 24px 64px rgba(0,0,0,.6);animation:popIn .2s ease;}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:4px;}
+.modal p{font-size:13px;color:var(--t2);margin-bottom:14px;}
+.modal-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.mt-tag{padding:6px 12px;border-radius:8px;border:1.5px solid var(--s3);background:var(--s2);color:var(--t2);font-size:12px;cursor:pointer;}
+.mt-tag.on{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+.mt-tag:hover:not(.on){background:var(--s3);}
+.modal-textarea{width:100%;background:var(--s2);border:1.5px solid var(--s3);border-radius:10px;color:var(--text);font-size:13px;padding:10px 12px;font-family:inherit;outline:none;resize:none;}
+.modal-textarea:focus{border-color:var(--accent2);}
+.modal-btns{display:flex;gap:8px;margin-top:12px;}
+.mb-cancel{flex:1;height:40px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;cursor:pointer;}
+.mb-save{flex:2;height:40px;border-radius:9px;border:none;background:var(--accent2);color:#111;font-size:13px;font-weight:800;cursor:pointer;}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--s1);border:1px solid var(--s2);border-radius:11px;padding:9px 16px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.5);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="tb-back" onclick="showToast('← Mesas')">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Mesas
+  </button>
+  <div class="tb-divider"></div>
+  <div class="tb-mesa">
+    <div class="mesa-badge">M7</div>
+    <div class="mesa-nombre">Mesa 7</div>
+    <span class="mesa-sep">·</span><div class="mesa-meta">Salón principal</div>
+    <span class="mesa-sep">·</span><div class="mesa-meta">3 comensales</div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-timer" id="timer">00:04 min</div>
+    <button class="tb-btn accent" onclick="abrirNotaMesa()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Nota de mesa
+    </button>
+    <button class="tb-btn" onclick="showToast('Opciones')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+      Opciones
+    </button>
+  </div>
+</div>
+
+<div class="workspace">
+  <!-- CATEGORÍAS -->
+  <div class="col-cats">
+    <button class="cat-item active" onclick="filtrarCat('all',this)"><span>Todo</span><span class="cat-count">20</span></button>
+    <button class="cat-item" onclick="filtrarCat('popular',this)"><span>Populares</span><span class="cat-count">7</span></button>
+    <div class="cat-sep"></div>
+    <button class="cat-item" onclick="filtrarCat('entradas',this)"><span>Entradas</span><span class="cat-count">4</span></button>
+    <button class="cat-item" onclick="filtrarCat('principales',this)"><span>Principales</span><span class="cat-count">4</span></button>
+    <button class="cat-item" onclick="filtrarCat('pastas',this)"><span>Pastas</span><span class="cat-count">2</span></button>
+    <button class="cat-item" onclick="filtrarCat('postres',this)"><span>Postres</span><span class="cat-count">2</span></button>
+    <div class="cat-sep"></div>
+    <button class="cat-item" onclick="filtrarCat('bebidas',this)"><span>Bebidas</span><span class="cat-count">3</span></button>
+    <button class="cat-item" onclick="filtrarCat('vinos',this)"><span>Vinos</span><span class="cat-count">2</span></button>
+    <button class="cat-item" onclick="filtrarCat('cocktails',this)"><span>Cócteles</span><span class="cat-count">3</span></button>
+  </div>
+
+  <!-- PLATILLOS -->
+  <div class="col-items">
+    <div class="items-header">
+      <div class="search-wrap">
+        <svg class="search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="search-input" type="search" placeholder="Buscar platillo..." oninput="buscar(this.value)" autocomplete="off">
+      </div>
+      <div class="view-toggle">
+        <button class="vt-btn active" id="vtnG" onclick="setViewGrid()" title="Tarjetas">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="vt-btn" id="vtnL" onclick="setViewList()" title="Lista">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="items-grid" id="itemsGrid"></div>
+  </div>
+
+  <!-- COMANDA -->
+  <div class="col-comanda">
+    <div class="comanda-top">
+      <div class="comanda-title-row">
+        <div class="comanda-title">Comanda</div>
+        <div class="cmd-count" id="cmdCount">0</div>
+      </div>
+      <div class="comensal-tabs">
+        <button class="c-tab active" onclick="selComensal(0,this)">Todos</button>
+        <button class="c-tab" onclick="selComensal(1,this)"><span class="c-dot" style="background:#FF9F0A"></span>C1</button>
+        <button class="c-tab" onclick="selComensal(2,this)"><span class="c-dot" style="background:#30D158"></span>C2</button>
+        <button class="c-tab" onclick="selComensal(3,this)"><span class="c-dot" style="background:#0A84FF"></span>C3</button>
+      </div>
+    </div>
+    <div class="comanda-lista" id="comandaLista">
+      <div class="empty-state" id="emptyState">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".3"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <p>Selecciona platillos<br>del menú.</p>
+      </div>
+    </div>
+    <div class="comanda-footer">
+      <div class="totales">
+        <div class="total-label">Total comanda</div>
+        <div class="total-monto" id="totalMonto">$0</div>
+      </div>
+      <div class="total-sub" id="totalSub">0 platillos · Mesa 7</div>
+      <button class="btn-cocina" id="btnCocina" disabled onclick="enviarCocina()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Enviar a cocina
+      </button>
+      <button class="btn-cobrar" onclick="showToast('→ Cobro Mesa 7')">Ir a cobrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL MODIFICADORES -->
+<div class="mod-panel" id="modPanel">
+  <div class="mp-header">
+    <button class="mp-close" onclick="cerrarPanel()">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div id="mpHeaderContent"></div>
+  </div>
+  <div class="mp-body" id="mpBody"></div>
+</div>
+
+<!-- OVERLAY COCINA -->
+<div class="cocina-overlay" id="cocinaOverlay">
+  <div class="cocina-check"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg></div>
+  <div class="cocina-title">¡Enviado a cocina!</div>
+  <div class="cocina-sub" id="cocinaSub"></div>
+  <div class="cocina-lista" id="cocinaLista"></div>
+  <button class="btn-seguir" onclick="cerrarCocina()">Seguir tomando pedido</button>
+</div>
+
+<!-- MODAL NOTA MESA -->
+<div class="modal-bg" id="notaMesaModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <h3>Nota de Mesa 7</h3>
+    <p>Restricciones o avisos para cocina y servicio</p>
+    <div class="modal-tags">
+      <button class="mt-tag on" onclick="this.classList.toggle('on')"> Sin gluten</button>
+      <button class="mt-tag" onclick="this.classList.toggle('on')">Vegetariano</button>
+      <button class="mt-tag" onclick="this.classList.toggle('on')">Sin lácteos</button>
+      <button class="mt-tag" onclick="this.classList.toggle('on')">Sin picante</button>
+      <button class="mt-tag" onclick="this.classList.toggle('on')">Alergia mariscos</button>
+      <button class="mt-tag" onclick="this.classList.toggle('on')">Alergia nueces</button>
+    </div>
+    <textarea class="modal-textarea" rows="3" placeholder="Nota libre…">Sin gluten en toda la mesa</textarea>
+    <div class="modal-btns">
+      <button class="mb-cancel" onclick="document.getElementById('notaMesaModal').classList.remove('open')">Cancelar</button>
+      <button class="mb-save" onclick="document.getElementById('notaMesaModal').classList.remove('open');showToast(' Nota guardada')">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP PROMO DETECTADA -->
+<div class="promo-popup-overlay" id="promoPopupOverlay">
+  <div class="promo-popup">
+    <div class="pp-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg></div>
+    <div class="pp-titulo" id="ppTitulo">¡Promoción activada!</div>
+    <div class="pp-desc" id="ppDesc">Completaste la condición de la promo</div>
+    <div class="pp-producto">
+      <div class="pp-prod-icon" id="ppProdIcon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg></div>
+      <div class="pp-prod-info">
+        <div class="pp-prod-nombre" id="ppProdNombre">Producto gratis</div>
+        <div class="pp-prod-precio">¡GRATIS! · $0.00</div>
+      </div>
+    </div>
+    <div class="pp-btns">
+      <button class="pp-btn-accept" onclick="aceptarPromo()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+        Agregar gratis a la cuenta
+      </button>
+      <button class="pp-btn-skip" onclick="rechazarPromo()">El cliente no quiere · Omitir</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+  <span id="toastTxt">Listo</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./ordn_config.js"></script>
+<script>
+const COLORS=['#8E8E93','#FF9F0A','#30D158','#0A84FF','#BF5AF2','#FF453A'];
+
+const PROMOS=[
+  {id:'p1',tipo:'2x1',nombre:'2x1 Carajillo',emoji:'',color:'green',itemIds:[20],desc:'Paga 1 y lleva 2 Carajillos',horario:{inicio:'00:00',fin:'23:59'}},
+  {id:'p2',tipo:'2x1',nombre:'2x1 Guacamole',emoji:'',color:'green',itemIds:[2],desc:'Paga 1 y lleva 2 Guacamoles',horario:{inicio:'00:00',fin:'23:59'}},
+  {id:'p3',tipo:'3x2',nombre:'3x2 Margaritas',emoji:'',color:'blue',itemIds:[18],desc:'Pide 3 Margaritas y paga solo 2',horario:{inicio:'00:00',fin:'23:59'}},
+  {id:'p4',tipo:'combo',nombre:'3 Arracheras = Bebida gratis',emoji:'',color:'green',condicion:{itemIds:[7],qty:3},regalo:{itemId:13,nombre:'Agua natural',emoji:''},desc:'Pide 3 Arracheras y te regalamos una bebida',horario:{inicio:'00:00',fin:'23:59'}},
+  {id:'p5',tipo:'combo',nombre:'Filete + Vino = Postre gratis',emoji:'',color:'green',condicion:{itemIds:[5,16],qty:1,modo:'todos'},regalo:{itemId:12,nombre:'Flan napolitano',emoji:''},desc:'Pide Filete y copa de vino, el postre es cortesía',horario:{inicio:'00:00',fin:'23:59'}},
+];
+
+let comanda=[],catActual='all',comensalActual=0;
+let itemActual=null,shQty=1,shSel={},shAjustes=new Set(),vistaLista=false;
+let promosPendientes=[],promoActualIdx=0,promosAplicadas=new Set();
+  {id:1,name:'Ceviche de atún',price:180,cat:'entradas',desc:'Mango, aguacate, chile serrano',popular:true,grupos:[],ajustes:['Sin chile','Sin cebolla','Sin cilantro','Sin aguacate','Extra limón']},
+  {id:2,name:'Guacamole',price:120,cat:'entradas',desc:'Clásico, 2 personas',popular:true,promo:'2x1',grupos:[],ajustes:['Sin cebolla','Sin cilantro','Sin chile','Sin jitomate']},
+  {id:3,name:'Tostadas de tinga',price:140,cat:'entradas',desc:'3 piezas, crema, queso',grupos:[],ajustes:['Sin crema','Sin queso','Sin cebolla','Extra tinga']},
+  {id:4,name:'Sopa de lima',price:110,cat:'entradas',desc:'Receta yucateca tradicional',grupos:[],ajustes:['Sin pollo','Sin tortilla','Sin chile']},
+  {id:5,name:'Filete de Res',price:380,cat:'principales',desc:'Madurado 30d, salsa bordelesa',popular:true,
+   grupos:[
+     {id:'termino',label:'Término de la carne',tipo:'radio',req:true,opciones:[{label:'Rojo'},{label:'Medio rojo'},{label:'Término medio'},{label:'¾'},{label:'Bien cocido'}]},
+     {id:'salsa',label:'Salsa',tipo:'radio',req:false,opciones:[{label:'Bordelesa (incluida)'},{label:'Pimienta verde'},{label:'Mantequilla de hierbas'},{label:'Sin salsa'}]},
+     {id:'extras',label:'Extras',tipo:'check',req:false,opciones:[{label:'Extra salsa',precio:40},{label:'Papas fritas',precio:50},{label:'Ensalada verde',precio:60},{label:'Vegetales a la parrilla',precio:55}]},
+   ],ajustes:['Sin sal','Sin ajo','Sin cebolla','Bien dorado por fuera']},
+  {id:6,name:'Pesca del día',price:320,cat:'principales',desc:'Zarandeado, verduras a la parrilla',popular:true,
+   grupos:[
+     {id:'coccion',label:'Cocción',tipo:'radio',req:true,opciones:[{label:'Zarandeado'},{label:'A la plancha'},{label:'Al vapor'},{label:'Empapelado'}]},
+     {id:'extras',label:'Extras',tipo:'check',req:false,opciones:[{label:'Extra limón'},{label:'Salsa de mango',precio:35},{label:'Arroz extra',precio:30}]},
+   ],ajustes:['Sin espinas (fileteado)','Sin cebolla','Sin chile']},
+  {id:7,name:'Arrachera',price:290,cat:'principales',desc:'Adobada, guacamole, frijoles',
+   grupos:[
+     {id:'termino',label:'Término de la carne',tipo:'radio',req:true,opciones:[{label:'Rojo'},{label:'Medio rojo'},{label:'Término medio'},{label:'¾'},{label:'Bien cocido'}]},
+     {id:'tortilla',label:'Tortilla',tipo:'radio',req:false,opciones:[{label:'Maíz'},{label:'Harina'},{label:'Sin tortilla'}]},
+   ],ajustes:['Sin guacamole','Sin frijoles','Extra adobo']},
+  {id:8,name:'Pollo a la plancha',price:220,cat:'principales',desc:'Marinado de hierbas, puré',
+   grupos:[
+     {id:'coccion',label:'Cocción',tipo:'radio',req:true,opciones:[{label:'Jugoso'},{label:'Bien cocido'},{label:'Muy dorado'}]},
+     {id:'extras',label:'Guarnición extra',tipo:'check',req:false,opciones:[{label:'Puré extra',precio:30},{label:'Verduras a la parrilla',precio:40},{label:'Arroz',precio:25}]},
+   ],ajustes:['Sin puré','Sin hierbas','Extra limón']},
+  {id:9,name:'Risotto de hongos',price:260,cat:'pastas',desc:'Parmesano, trufa, hierbas',
+   grupos:[
+     {id:'proteina',label:'Proteína adicional',tipo:'radio',req:false,opciones:[{label:'Sin proteína extra'},{label:'Camarones',precio:80},{label:'Pollo',precio:50}]},
+   ],ajustes:['Sin parmesano','Sin trufa','Extra queso']},
+  {id:10,name:'Fettuccine Alfredo',price:210,cat:'pastas',desc:'Crema, parmesano, pimienta',
+   grupos:[
+     {id:'extras',label:'Extras',tipo:'check',req:false,opciones:[{label:'Camarones',precio:70},{label:'Pollo',precio:45},{label:'Hongos',precio:35},{label:'Extra queso',precio:25}]},
+   ],ajustes:['Sin pimienta','Salsa ligera','Extra salsa']},
+  {id:11,name:'Lava cake',price:130,cat:'postres',desc:'Chocolate amargo, helado vainilla',
+   grupos:[
+     {id:'helado',label:'Helado',tipo:'radio',req:false,opciones:[{label:'Vainilla (incluido)'},{label:'Chocolate'},{label:'Fresa'},{label:'Sin helado'}]},
+   ],ajustes:['Sin azúcar glass','Sin frutos rojos']},
+  {id:12,name:'Flan napolitano',price:90,cat:'postres',desc:'Receta de la casa',grupos:[],ajustes:['Sin crema','Extra caramelo']},
+  {id:13,name:'Agua natural',price:40,cat:'bebidas',desc:'1 litro, jarra',
+   grupos:[{id:'hielo',label:'Hielo',tipo:'radio',req:true,opciones:[{label:'Con hielo'},{label:'Sin hielo'},{label:'Solo hielo'}]}],ajustes:[]},
+  {id:14,name:'Limonada de menta',price:65,cat:'bebidas',desc:'Natural, sin azúcar opcional',popular:true,
+   grupos:[
+     {id:'azucar',label:'Azúcar',tipo:'radio',req:true,opciones:[{label:'Con azúcar'},{label:'Sin azúcar'},{label:'Con miel'}]},
+     {id:'servicio',label:'Servicio',tipo:'radio',req:true,opciones:[{label:'Con hielo'},{label:'Sin hielo'},{label:'Frozen (licuado)'}]},
+   ],ajustes:['Doble menta','Extra limón','Muy dulce','Muy ácida']},
+  {id:15,name:'Café americano',price:55,cat:'bebidas',desc:'Grano de Chiapas',
+   grupos:[
+     {id:'temp',label:'Temperatura',tipo:'radio',req:true,opciones:[{label:'Caliente'},{label:'Frío (iced)'}]},
+     {id:'leche',label:'Leche',tipo:'radio',req:false,opciones:[{label:'Solo (sin leche)'},{label:'Leche entera'},{label:'Almendra'},{label:'Avena',precio:10}]},
+     {id:'extras',label:'Extras',tipo:'check',req:false,opciones:[{label:'Shot extra',precio:15},{label:'Jarabe vainilla',precio:10},{label:'Azúcar extra'}]},
+   ],ajustes:[]},
+  {id:16,name:'L.A. Cetto Cab.',price:180,cat:'vinos',desc:'Copa · Valle de Guadalupe',
+   grupos:[
+     {id:'servicio',label:'Presentación',tipo:'radio',req:true,opciones:[{label:'Copa'},{label:'Media botella',precio:480},{label:'Botella completa',precio:880}]},
+     {id:'temp',label:'Temperatura',tipo:'radio',req:false,opciones:[{label:'A temperatura ambiente'},{label:'Ligeramente frío'}]},
+   ],ajustes:[]},
+  {id:17,name:'Monte Xanic Chard.',price:200,cat:'vinos',desc:'Copa · Baja California',
+   grupos:[
+     {id:'servicio',label:'Presentación',tipo:'radio',req:true,opciones:[{label:'Copa'},{label:'Media botella',precio:560},{label:'Botella completa',precio:980}]},
+   ],ajustes:[]},
+  {id:18,name:'Margarita clásica',price:130,cat:'cocktails',desc:'Blanco, triple sec, limón',popular:true,
+   grupos:[
+     {id:'hielo',label:'Servicio',tipo:'radio',req:true,opciones:[{label:'Con hielo'},{label:'Sin hielo (straight up)'},{label:'Frozen (licuada)'}]},
+     {id:'borde',label:'Borde del vaso',tipo:'radio',req:true,opciones:[{label:'Con sal'},{label:'Sin sal'},{label:'Chile en polvo'},{label:'Mitad sal mitad chile'}]},
+     {id:'tequila',label:'Tequila',tipo:'radio',req:false,opciones:[{label:'Blanco (incluido)'},{label:'Reposado',precio:20},{label:'Añejo',precio:40}]},
+   ],ajustes:['Extra limón','Muy dulce','Muy ácida','Doble tequila (+$65)']},
+  {id:19,name:'Mezcal Negroni',price:160,cat:'cocktails',desc:'Mezcal artesanal, Campari',
+   grupos:[
+     {id:'hielo',label:'Servicio',tipo:'radio',req:true,opciones:[{label:'En las rocas'},{label:'Straight up'},{label:'Con roca grande'}]},
+   ],ajustes:['Doble mezcal (+$60)','Poco amargo','Extra naranja']},
+  {id:20,name:'Carajillo',price:110,cat:'cocktails',desc:'Licor 43, café espresso',popular:true,promo:'2x1',
+   grupos:[
+     {id:'servicio',label:'Servicio',tipo:'radio',req:true,opciones:[{label:'Puesto (caliente)'},{label:'Frío (con hielo)'},{label:'Divorciado (separados)'}]},
+     {id:'cafe',label:'Café',tipo:'radio',req:false,opciones:[{label:'Espresso simple'},{label:'Espresso doble',precio:15}]},
+   ],ajustes:['Extra Licor 43 (+$25)','Extra café','Poco dulce','Muy dulce']},
+];
+
+let comanda=[],catActual='all',comensalActual=0;
+let itemActual=null,shQty=1,shSel={},shAjustes=new Set(),vistaLista=false;
+
+// MENÚ
+function renderMenu(items){
+  const g=document.getElementById('itemsGrid');
+  if(!items.length){g.innerHTML='<div style="padding:40px;text-align:center;color:var(--t2);font-size:13px;">Sin resultados</div>';return;}
+  g.innerHTML=items.map(item=>{
+    const qty=comanda.filter(c=>c.itemId===item.id).reduce((a,c)=>a+c.qty,0);
+    let badge=item.popular?'<span class="ic-badge badge-pop">Popular</span>':'';
+    if(item.promo) badge=`<span class="ic-badge badge-promo">${item.promo}</span>`;
+    const sel=itemActual&&itemActual.id===item.id?' selected':'';
+    if(vistaLista) return `<div class="item-card${item.promo?' en-promo':''}${sel}" onclick="abrirItem(${item.id})">${badge}<div class="ic-qty ${qty>0?'show':''}" id="iqty-${item.id}">${qty}</div><div class="ic-info"><div class="ic-name">${item.name}</div><div class="ic-desc">${item.desc}</div></div><div class="ic-price">$${item.price}</div></div>`;
+    return `<div class="item-card${item.promo?' en-promo':''}${sel}" onclick="abrirItem(${item.id})">${badge}<div class="ic-qty ${qty>0?'show':''}" id="iqty-${item.id}">${qty}</div><div class="ic-name">${item.name}</div><div class="ic-desc">${item.desc}</div><div class="ic-price">$${item.price}</div></div>`;
+  }).join('');
+}
+function filtrarCat(cat,btn){catActual=cat;document.querySelectorAll('.cat-item').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderMenu(cat==='all'?MENU:cat==='popular'?MENU.filter(i=>i.popular):MENU.filter(i=>i.cat===cat));}
+function buscar(q){if(!q){filtrarCat(catActual,document.querySelector('.cat-item.active'));return;}renderMenu(MENU.filter(i=>i.name.toLowerCase().includes(q.toLowerCase())||i.desc.toLowerCase().includes(q.toLowerCase())));}
+function setViewGrid(){vistaLista=false;document.getElementById('itemsGrid').classList.remove('list-view');document.getElementById('vtnG').classList.add('active');document.getElementById('vtnL').classList.remove('active');filtrarCat(catActual,document.querySelector('.cat-item.active'));}
+function setViewList(){vistaLista=true;document.getElementById('itemsGrid').classList.add('list-view');document.getElementById('vtnL').classList.add('active');document.getElementById('vtnG').classList.remove('active');filtrarCat(catActual,document.querySelector('.cat-item.active'));}
+
+// PANEL MODIFICADORES
+function abrirItem(id){
+  itemActual=MENU.find(i=>i.id===id);
+  if(!itemActual) return;
+  shQty=1;shAjustes=new Set();shSel={};
+  itemActual.grupos.forEach(g=>{shSel[g.id]=g.tipo==='check'?new Set():null;});
+  buildPanel();
+  document.getElementById('modPanel').classList.add('open');
+  document.getElementById('mpBody').scrollTop=0;
+  // Highlight card
+  document.querySelectorAll('.item-card').forEach(c=>c.classList.remove('selected'));
+  const card=[...document.querySelectorAll('.item-card')].find(c=>c.querySelector(`#iqty-${id}`));
+  if(card) card.classList.add('selected');
+}
+
+function buildPanel(){
+  const item=itemActual;
+  const precio=calcPrecio();
+  // Header
+  document.getElementById('mpHeaderContent').innerHTML=`
+    <div class="mp-row1">
+      <div class="mp-title">${item.name}</div>
+      <div class="mp-price-live" id="mpPrecio">$${precio}</div>
+    </div>
+    <div class="mp-desc">${item.desc}</div>`;
+
+  let body='';
+
+  // Para quién
+  body+=`<div class="mp-section">
+    <div class="mp-sec-head"><div class="mp-sec-label">¿Para quién?</div><span class="badge-req badge-opc">Opcional</span></div>
+    <div class="c-chips" id="mpComensales">
+      <button class="c-chip active" onclick="selComensal2(this,0)">Todos</button>
+      <button class="c-chip" onclick="selComensal2(this,1)"><span class="chip-dot" style="background:#FF9F0A"></span>C1</button>
+      <button class="c-chip" onclick="selComensal2(this,2)"><span class="chip-dot" style="background:#30D158"></span>C2</button>
+      <button class="c-chip" onclick="selComensal2(this,3)"><span class="chip-dot" style="background:#0A84FF"></span>C3</button>
+    </div>
+  </div>`;
+
+  // Grupos
+  item.grupos.forEach(g=>{
+    body+=`<div class="mp-section"><div class="mp-sec-head"><div class="mp-sec-label">${g.label}</div><span class="badge-req ${g.req?'badge-oblig':'badge-opc'}">${g.req?'Obligatorio':'Opcional'}</span></div>`;
+    if(g.tipo==='radio'){
+      body+=`<div class="opts-radio">`;
+      g.opciones.forEach((op,i)=>{
+        const sel=shSel[g.id]===i;
+        body+=`<div class="opt-radio ${sel?'sel':''}" onclick="selRadio('${g.id}',${i},this)">
+          <div class="opt-radio-ind"><div class="opt-radio-dot"></div></div>
+          <span class="opt-name">${op.label}</span>
+          <span class="opt-price">${op.precio?'+$'+op.precio:'—'}</span>
+        </div>`;
+      });
+      body+=`</div>`;
+    } else {
+      body+=`<div class="opts-check">`;
+      g.opciones.forEach((op,i)=>{
+        const sel=shSel[g.id]&&shSel[g.id].has(i);
+        body+=`<div class="opt-check ${sel?'sel':''}" onclick="togCheck('${g.id}',${i},this)">
+          <div class="opt-check-ind">${sel?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>':''}</div>
+          <span class="opt-name">${op.label}</span>
+          <span class="opt-price">${op.precio?'+$'+op.precio:'—'}</span>
+        </div>`;
+      });
+      body+=`</div>`;
+    }
+    body+=`</div>`;
+  });
+
+  // Ajustes de receta
+  if(item.ajustes&&item.ajustes.length){
+    body+=`<div class="mp-section"><div class="mp-sec-head"><div class="mp-sec-label">Ajustes de receta</div><span class="badge-req badge-opc">Opcional</span></div>
+    <div class="ajustes-chips">${item.ajustes.map((a,i)=>`<div class="ajuste-chip ${shAjustes.has(i)?'sel':''}" onclick="togAjuste(${i},this)">${a}</div>`).join('')}</div></div>`;
+  }
+
+  // Promociones disponibles para este producto
+  const promosItem=PROMOS.filter(p=>(p.tipo==='2x1'||p.tipo==='3x2')&&p.itemIds.includes(item.id));
+  if(promosItem.length){
+    body+=`<div class="promos-section"><div class="mp-sec-head"><div class="mp-sec-label">Promociones</div></div>
+    <div class="promo-btns">${promosItem.map(p=>{
+      const ya=promosAplicadas.has(p.id);
+      return `<button class="promo-btn tipo-${p.color==='blue'?'3x2':'2x1'} ${ya?'activo':''}" onclick="${ya?'':(`aplicarPromoManual('${p.id}')`)}">
+        <div class="promo-icon-sm">${p.emoji}</div>
+        <div class="promo-info"><div class="promo-nombre">${p.nombre}</div><div class="promo-detalle">${p.desc}</div></div>
+        ${ya?'<span class="promo-tag-sm">Aplicada</span>':''}
+      </button>`;
+    }).join('')}</div></div>`;
+  }
+
+  // Cantidad
+  body+=`<div class="mp-qty-row"><div class="mp-qty-label">Cantidad</div>
+    <div class="mp-qty-ctrl">
+      <button class="mqb" onclick="cambiarQty(-1)">−</button>
+      <div class="mqv" id="mpQty">${shQty}</div>
+      <button class="mqb" onclick="cambiarQty(1)">+</button>
+    </div>
+  </div>`;
+
+  // Nota
+  body+=`<div class="mp-nota-wrap"><div class="mp-nota-label">Nota para cocina</div>
+    <textarea class="mp-nota" id="mpNota" rows="2" placeholder="Alergia severa, instrucción especial…"></textarea></div>`;
+
+  // Alerta
+  body+=`<div class="req-alert" id="reqAlert"> Elige las opciones <strong>Obligatorias</strong> para continuar</div>`;
+
+  // Botón
+  body+=`<button class="mp-add" id="mpAddBtn" onclick="agregarComanda()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    <span id="mpAddTxt">Agregar · $${precio*shQty}</span>
+  </button>`;
+
+  document.getElementById('mpBody').innerHTML=body;
+  validarOblig();
+}
+
+function cerrarPanel(){
+  document.getElementById('modPanel').classList.remove('open');
+  document.querySelectorAll('.item-card').forEach(c=>c.classList.remove('selected'));
+  itemActual=null;
+}
+
+function selComensal2(el,idx){document.querySelectorAll('#mpComensales .c-chip').forEach(e=>e.classList.remove('active'));el.classList.add('active');}
+
+function selRadio(gid,idx,el){
+  shSel[gid]=idx;
+  el.closest('.opts-radio').querySelectorAll('.opt-radio').forEach((e,i)=>e.classList.toggle('sel',i===idx));
+  updPrecio();validarOblig();
+}
+
+function togCheck(gid,idx,el){
+  const s=shSel[gid];
+  if(s.has(idx)) s.delete(idx); else s.add(idx);
+  el.classList.toggle('sel',s.has(idx));
+  el.querySelector('.opt-check-ind').innerHTML=s.has(idx)?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>':'';
+  updPrecio();
+}
+
+function togAjuste(idx,el){if(shAjustes.has(idx))shAjustes.delete(idx);else shAjustes.add(idx);el.classList.toggle('sel',shAjustes.has(idx));}
+
+function cambiarQty(d){
+  shQty=Math.max(1,shQty+d);
+  const el=document.getElementById('mpQty');if(el)el.textContent=shQty;
+  updPrecio();
+}
+
+function calcPrecio(){
+  let p=itemActual.price;
+  itemActual.grupos.forEach(g=>{
+    if(g.tipo==='radio'){const idx=shSel[g.id];if(idx!==null&&idx!==undefined)p+=g.opciones[idx].precio||0;}
+    else{const s=shSel[g.id];if(s)s.forEach(i=>p+=g.opciones[i].precio||0);}
+  });
+  return p;
+}
+
+function updPrecio(){
+  const p=calcPrecio();
+  const h=document.getElementById('mpPrecio');const b=document.getElementById('mpAddTxt');
+  if(h)h.textContent='$'+p;if(b)b.textContent=`Agregar · $${p*shQty}`;
+}
+
+function validarOblig(){
+  const falt=itemActual.grupos.filter(g=>g.req&&(shSel[g.id]===null||shSel[g.id]===undefined));
+  const ok=falt.length===0;
+  const btn=document.getElementById('mpAddBtn');const alr=document.getElementById('reqAlert');
+  if(btn)btn.disabled=!ok;
+  if(alr)alr.classList.toggle('show',!ok&&itemActual.grupos.some(g=>g.req));
+}
+
+function agregarComanda(){
+  if(!itemActual)return;
+  const falt=itemActual.grupos.filter(g=>g.req&&(shSel[g.id]===null||shSel[g.id]===undefined));
+  if(falt.length){const btn=document.getElementById('mpAddBtn');if(btn){btn.classList.add('shake');setTimeout(()=>btn.classList.remove('shake'),400);}document.getElementById('reqAlert').classList.add('show');return;}
+  const selCom=document.querySelector('#mpComensales .c-chip.active');
+  const comIdx=[...document.querySelectorAll('#mpComensales .c-chip')].indexOf(selCom);
+  const modsArr=[];
+  itemActual.grupos.forEach(g=>{
+    if(g.tipo==='radio'){const idx=shSel[g.id];if(idx!==null&&idx!==undefined)modsArr.push(g.opciones[idx].label);}
+    else{const s=shSel[g.id];if(s)s.forEach(i=>modsArr.push(g.opciones[i].label));}
+  });
+  const ajustesArr=[];shAjustes.forEach(i=>ajustesArr.push(itemActual.ajustes[i]));
+  const nota=(document.getElementById('mpNota')?.value||'').trim();
+  comanda.push({itemId:itemActual.id,name:itemActual.name,price:calcPrecio(),comensal:comIdx,mods:modsArr.join(' · '),ajustes:ajustesArr.join(', '),nota,qty:shQty});
+  actualizarQtyCard(itemActual.id);
+  renderComanda();
+  showToast(`${itemActual.name} agregado`);
+  detectarPromos();
+}
+
+// ══ LÓGICA DE PROMOCIONES ══
+function aplicarPromoManual(promoId){
+  const promo=PROMOS.find(p=>p.id===promoId);
+  if(!promo||!itemActual) return;
+  if(promo.tipo==='2x1'){
+    shQty=2;const el=document.getElementById('mpQty');if(el)el.textContent=shQty;
+    updPrecio();promosAplicadas.add(promoId);buildPanel();
+    showToast(`2x1 aplicado — salen 2 ${itemActual.name}`);
+  } else if(promo.tipo==='3x2'){
+    shQty=3;const el=document.getElementById('mpQty');if(el)el.textContent=shQty;
+    updPrecio();promosAplicadas.add(promoId);buildPanel();
+    showToast(`3x2 aplicado — salen 3 ${itemActual.name}, pagas 2`);
+  }
+}
+
+function detectarPromos(){
+  const nuevas=[];
+  PROMOS.forEach(p=>{
+    if(p.tipo!=='combo'||promosAplicadas.has(p.id)) return;
+    const c=p.condicion;
+    let ok=false;
+    if(c.modo==='todos'){
+      ok=c.itemIds.every(id=>comanda.filter(r=>r.itemId===id).reduce((a,r)=>a+r.qty,0)>=c.qty);
+    } else {
+      ok=comanda.filter(r=>c.itemIds.includes(r.itemId)).reduce((a,r)=>a+r.qty,0)>=c.qty;
+    }
+    if(ok) nuevas.push(p);
+  });
+  if(nuevas.length){promosPendientes=nuevas;promoActualIdx=0;mostrarPromoPopup(nuevas[0]);}
+}
+
+function mostrarPromoPopup(promo){
+  const regalo=MENU.find(i=>i.id===promo.regalo.itemId);
+  document.getElementById('ppTitulo').textContent=promo.nombre;
+  document.getElementById('ppDesc').textContent=promo.desc;
+  // icono del producto regalo es SVG fijo
+  document.getElementById('ppProdNombre').textContent=promo.regalo.nombre+(regalo?` — ${regalo.desc}`:'');
+  document.getElementById('promoPopupOverlay').classList.add('open');
+}
+
+function aceptarPromo(){
+  const promo=promosPendientes[promoActualIdx];if(!promo)return;
+  const regalo=MENU.find(i=>i.id===promo.regalo.itemId);
+  if(regalo){
+    comanda.push({itemId:regalo.id,name:regalo.name,price:0,comensal:0,mods:' Cortesía — '+promo.nombre,ajustes:'',nota:'',qty:1,esRegalo:true});
+    actualizarQtyCard(regalo.id);renderComanda();
+  }
+  promosAplicadas.add(promo.id);
+  document.getElementById('promoPopupOverlay').classList.remove('open');
+  showToast(` ${promo.regalo.nombre} agregado a $0`);
+  promoActualIdx++;
+  if(promoActualIdx<promosPendientes.length) setTimeout(()=>mostrarPromoPopup(promosPendientes[promoActualIdx]),400);
+}
+
+function rechazarPromo(){
+  const promo=promosPendientes[promoActualIdx];
+  if(promo)promosAplicadas.add(promo.id);
+  document.getElementById('promoPopupOverlay').classList.remove('open');
+  promoActualIdx++;
+  if(promoActualIdx<promosPendientes.length) setTimeout(()=>mostrarPromoPopup(promosPendientes[promoActualIdx]),400);
+}
+
+// COMANDA
+function renderComanda(){
+  const lista=document.getElementById('comandaLista');
+  const empty=document.getElementById('emptyState');
+  const f=comensalActual===0?comanda:comanda.filter(c=>c.comensal===comensalActual);
+  lista.querySelectorAll('.cmd-row').forEach(el=>el.remove());
+  if(!f.length){empty.style.display='flex';actualizarTotales();return;}
+  empty.style.display='none';
+  f.forEach(item=>{
+    const ri=comanda.indexOf(item);
+    const color=COLORS[item.comensal%COLORS.length];
+    const el=document.createElement('div');el.className='cmd-row';
+    el.innerHTML=`<div class="cmd-dot" style="background:${color}"></div>
+      <div class="cmd-info">
+        <div class="cmd-nombre">${item.esRegalo?' ':''}<span style="${item.esRegalo?'color:var(--green)':''}">${item.name}</span></div>
+        ${item.mods?`<div class="cmd-mods">${item.mods}</div>`:''}
+        ${item.ajustes?`<div class="cmd-ajustes"> ${item.ajustes}</div>`:''}
+        ${item.nota?`<div class="cmd-nota"> ${item.nota}</div>`:''}
+      </div>
+      <div class="cmd-right">
+        <div class="cmd-precio" style="${item.esRegalo?'color:var(--green);font-weight:800':''}">${item.esRegalo?'GRATIS':'$'+item.price*item.qty}</div>
+        <div class="cmd-ctrl">
+          ${!item.esRegalo?`<button class="cmd-btn del" onclick="cambiarQtyCmd(${ri},-1)">−</button>`:''}
+          <span class="cmd-qty">${item.qty}</span>
+          ${!item.esRegalo?`<button class="cmd-btn" onclick="cambiarQtyCmd(${ri},1)">+</button>`:''}
+        </div>
+      </div>`;
+    lista.appendChild(el);
+  });
+  actualizarTotales();
+}
+
+function cambiarQtyCmd(idx,d){
+  const id=comanda[idx]?.itemId;
+  comanda[idx].qty=Math.max(0,comanda[idx].qty+d);
+  if(comanda[idx].qty===0)comanda.splice(idx,1);
+  renderComanda();if(id)actualizarQtyCard(id);
+  filtrarCat(catActual,document.querySelector('.cat-item.active'));
+}
+
+function actualizarTotales(){
+  const total=comanda.reduce((a,c)=>a+c.price*c.qty,0);
+  const count=comanda.reduce((a,c)=>a+c.qty,0);
+  document.getElementById('totalMonto').textContent='$'+total.toLocaleString();
+  document.getElementById('totalSub').textContent=`${count} platillo${count!==1?'s':''} · Mesa 7`;
+  document.getElementById('cmdCount').textContent=count;
+  document.getElementById('btnCocina').disabled=count===0;
+}
+
+function actualizarQtyCard(id){
+  const qty=comanda.filter(c=>c.itemId===id).reduce((a,c)=>a+c.qty,0);
+  const el=document.getElementById('iqty-'+id);
+  if(el){el.textContent=qty;el.classList.toggle('show',qty>0);}
+}
+
+function selComensal(idx,btn){comensalActual=idx;document.querySelectorAll('.c-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderComanda();}
+
+// ── Supabase state ──
+let _restaurantId=null, _mesaId=null, _orderId=null, _mesaNum=null;
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const session = await requireAuth('./ordn_login_web.html');
+    if (!session) return;
+    const user = await getCurrentUser();
+    if (!user) return;
+    _restaurantId = user.restaurant_id;
+    _mesaId  = sessionStorage.getItem('ordn_mesa_id');
+    _mesaNum = sessionStorage.getItem('ordn_mesa_num') || '7';
+    document.querySelectorAll('.mesa-label, #mesaLabel').forEach(el=>{ if(el) el.textContent='Mesa '+_mesaNum; });
+    await cargarMenuDB();
+  } catch(e) { console.warn('Init web:', e); renderMenu(MENU); }
+});
+
+async function cargarMenuDB() {
+  try {
+    const { data } = await db.from('products')
+      .select('id, name, description, price, is_active, categories(name)')
+      .eq('restaurant_id', _restaurantId).eq('is_active', true).order('name');
+    if (data?.length) {
+      renderMenu(data.map(p => ({ id:p.id, name:p.name, price:p.price||0,
+        cat:(p.categories?.name||'otros').toLowerCase().replace(/\s+/g,'-'),
+        desc:p.description||'', popular:false, grupos:[], ajustes:[] })));
+    } else { renderMenu(MENU); }
+  } catch(e) { renderMenu(MENU); }
+}
+
+async function enviarCocina(){
+  const count=comanda.reduce((a,c)=>a+c.qty,0);
+  const mesaLabel='Mesa '+(_mesaNum||'7');
+  document.getElementById('cocinaSub').textContent=`${mesaLabel} · ${count} platillo${count>1?'s':''}`;
+  document.getElementById('cocinaLista').innerHTML=comanda.map(c=>`<div class="c-row"><div class="cn">${c.esRegalo?' ':c.qty+'× '}${c.name}${c.esRegalo?' — <span style="color:var(--green)">GRATIS</span>':''}</div>${c.mods&&!c.esRegalo?`<div class="cm">${c.mods}</div>`:''}${c.ajustes?`<div class="ca"> ${c.ajustes}</div>`:''}${c.nota?`<div class="cm"> ${c.nota}</div>`:''}</div>`).join('');
+  document.getElementById('cocinaOverlay').classList.add('open');
+
+  if (_restaurantId && _mesaId) {
+    try {
+      const subtotal=comanda.reduce((a,c)=>a+(c.esRegalo?0:c.price*c.qty),0);
+      const iva=Math.round(subtotal*.16*100)/100, total=subtotal+iva;
+      if (!_orderId) {
+        const {data:orden,error}=await db.from('orders').insert({
+          restaurant_id:_restaurantId,table_id:_mesaId,status:'open',
+          subtotal,tax:iva,total,guests:parseInt(sessionStorage.getItem('ordn_comensales'))||1
+        }).select().single();
+        if (!error) { _orderId=orden.id; sessionStorage.setItem('ordn_order_id',_orderId); }
+      }
+      if (_orderId) {
+        await db.from('order_items').insert(
+          comanda.filter(c=>!c.esRegalo).map(c=>({
+            order_id:_orderId, product_id:typeof c.itemId==='string'?c.itemId:null,
+            name:c.name, quantity:c.qty, unit_price:c.price, subtotal:c.price*c.qty,
+            modifiers:c.mods||null, notes:c.nota||null
+          }))
+        );
+        await db.from('orders').update({subtotal,tax:iva,total}).eq('id',_orderId);
+      }
+    } catch(e) { console.warn('Supabase:', e.message); }
+  }
+}
+function cerrarCocina(){document.getElementById('cocinaOverlay').classList.remove('open');}
+function abrirNotaMesa(){document.getElementById('notaMesaModal').classList.add('open');}
+
+let toastTimer;
+function showToast(msg){clearTimeout(toastTimer);document.getElementById('toastTxt').textContent=msg;const t=document.getElementById('toast');t.classList.add('show');toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+
+let seg=0;
+setInterval(()=>{seg++;const m=String(Math.floor(seg/60)).padStart(2,'0'),s=String(seg%60).padStart(2,'0');const el=document.getElementById('timer');if(el)el.textContent=m+':'+s+' min';},1000);
+</script>
+</body>
+</html>

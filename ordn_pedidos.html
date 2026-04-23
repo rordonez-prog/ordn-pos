@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORDN — Pedidos a Proveedores</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.10);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#3A3A3C;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;--purple:#BF5AF2;
+  --orange:#FF9F0A;--teal:#5AC8FA;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;display:flex;height:100vh;}
+
+/* SIDEBAR */
+.sb{width:220px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--s2);display:flex;flex-direction:column;}
+.sb-hd{padding:18px 16px 14px;border-bottom:1px solid var(--s2);}
+.sb-back{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);cursor:pointer;margin-bottom:12px;}
+.sb-back:hover{color:var(--text);}
+.sb-title{font-size:16px;font-weight:800;}
+.sb-sub{font-size:11px;color:var(--t2);margin-top:2px;}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.sb-sec{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;padding:10px 8px 5px;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:2px;transition:all .12s;}
+.ni:hover{background:var(--s2);}
+.ni.on{background:var(--ag);}
+.ni.on .nil{color:var(--accent);font-weight:700;}
+.ni.on .nii{color:var(--accent2);}
+.nii{width:18px;height:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--t2);}
+.nil{font-size:13px;font-weight:500;color:var(--t2);}
+.nic{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:8px;background:var(--s2);color:var(--t2);}
+.ni.on .nic{background:rgba(255,134,96,.15);color:var(--accent);}
+.nic-pend{background:rgba(255,214,10,.15)!important;color:var(--yellow)!important;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{display:flex;align-items:center;gap:10px;padding:0 20px;height:54px;background:var(--s1);border-bottom:1px solid var(--s2);flex-shrink:0;}
+.tbt{font-size:15px;font-weight:700;flex:1;}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap;}
+.tb-btn:hover{background:var(--s2);color:var(--text);}
+.tb-btn.primary{background:linear-gradient(135deg,var(--accent2),#E0603A);border:none;color:#fff;font-weight:700;}
+
+/* SECCIONES */
+.sc{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.sc.on{display:flex;}
+
+/* FILTROS */
+.fbar{display:flex;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.sw{flex:1;position:relative;max-width:280px;}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t2);pointer-events:none;}
+.sinp{width:100%;height:34px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;padding:0 10px 0 30px;font-family:inherit;outline:none;}
+.sinp:focus{border-color:var(--accent2);}
+.sinp::placeholder{color:var(--t2);}
+.fchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.fchips::-webkit-scrollbar{display:none;}
+.fc{padding:5px 12px;border-radius:16px;background:var(--s2);border:1px solid var(--s3);color:var(--t2);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.fc.on{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+
+/* LISTA DE PEDIDOS */
+.pedidos-wrap{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:20px;display:flex;flex-direction:column;gap:8px;}
+.pedido-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .13s;}
+.pedido-card:hover{border-color:var(--s3);}
+.pedido-card.pend{border-color:rgba(255,214,10,.2);}
+.pedido-card.aprobado{border-color:rgba(48,209,88,.15);}
+.pedido-card.enviado{border-color:rgba(10,132,255,.15);}
+.pc-hd{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--s2);}
+.pc-num{font-size:12px;font-weight:800;color:var(--t2);flex-shrink:0;}
+.pc-prov{font-size:15px;font-weight:700;flex:1;}
+.pc-area-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:7px;flex-shrink:0;}
+.pc-status{font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;flex-shrink:0;}
+.st-pend{background:rgba(255,214,10,.1);color:var(--yellow);}
+.st-rev{background:rgba(255,134,96,.1);color:var(--accent);}
+.st-apro{background:rgba(48,209,88,.1);color:var(--green);}
+.st-env{background:rgba(10,132,255,.1);color:var(--blue);}
+.st-rec{background:rgba(191,90,242,.1);color:var(--purple);}
+.pc-body{padding:12px 16px;display:flex;gap:20px;align-items:center;}
+.pc-info{flex:1;}
+.pc-meta{display:flex;gap:16px;flex-wrap:wrap;}
+.pc-m{font-size:12px;color:var(--t2);display:flex;align-items:center;gap:4px;}
+.pc-items-preview{font-size:12px;color:var(--t2);margin-top:6px;}
+.pc-total{font-size:18px;font-weight:800;color:var(--accent);text-align:right;flex-shrink:0;}
+.pc-total-lbl{font-size:10px;color:var(--t2);margin-top:2px;text-align:right;}
+.pc-actions{display:flex;gap:7px;padding:10px 16px;border-top:1px solid var(--s2);}
+.pa-btn{flex:1;height:34px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .12s;}
+.pa-btn:hover{background:var(--s2);}
+.pa-btn.green{background:rgba(48,209,88,.1);border-color:rgba(48,209,88,.2);color:var(--green);}
+.pa-btn.blue{background:rgba(10,132,255,.1);border-color:rgba(10,132,255,.2);color:var(--blue);}
+.pa-btn.orange{background:rgba(255,159,10,.1);border-color:rgba(255,159,10,.2);color:var(--orange);}
+
+/* PANEL DETALLE PEDIDO */
+.det-wrap{display:flex;flex:1;overflow:hidden;}
+.det-list{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:20px;display:flex;flex-direction:column;gap:8px;}
+.det-panel{width:480px;flex-shrink:0;background:var(--s1);border-left:1px solid var(--s2);display:flex;flex-direction:column;overflow:hidden;transform:translateX(100%);transition:transform .22s ease;position:absolute;right:0;top:0;bottom:0;}
+.det-panel.open{transform:translateX(0);position:relative;}
+.dp-hd{padding:16px 18px 12px;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.dp-hd-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px;}
+.dp-close{width:28px;height:28px;border-radius:8px;border:none;background:var(--s2);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dp-close:hover{background:var(--s3);}
+.dp-title{font-size:16px;font-weight:800;flex:1;}
+.dp-sub{font-size:12px;color:var(--t2);}
+.dp-scroll{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:16px 18px;}
+.dp-sec{margin-bottom:18px;}
+.dp-sec-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.dp-lbl-line{flex:1;height:1px;background:var(--s2);}
+
+/* ITEMS DEL PEDIDO */
+.item-ped{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--s2);border-radius:11px;margin-bottom:6px;}
+.ip-nombre{flex:1;font-size:13px;font-weight:600;}
+.ip-cat{font-size:11px;color:var(--t2);margin-top:1px;}
+.ip-cant-wrap{display:flex;align-items:center;gap:6px;}
+.ip-btn{width:28px;height:28px;border-radius:7px;border:none;background:var(--s3);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ip-btn:active{background:var(--s4);}
+.ip-cant{width:50px;height:28px;background:var(--s1);border:1px solid var(--s3);border-radius:7px;color:var(--text);font-size:13px;font-weight:700;text-align:center;font-family:inherit;outline:none;}
+.ip-unidad{font-size:11px;color:var(--t2);width:28px;}
+.ip-precio{font-size:12px;color:var(--t2);width:60px;text-align:right;font-variant-numeric:tabular-nums;}
+.ip-del{width:24px;height:24px;border-radius:6px;border:none;background:rgba(255,69,58,.1);color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ip-del:active{background:rgba(255,69,58,.2);}
+.ip-libre{background:rgba(255,134,96,.06);border:1.5px dashed rgba(255,134,96,.2);}
+
+/* TOTAL PEDIDO */
+.total-ped{background:var(--s2);border-radius:11px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.tp-lbl{font-size:12px;color:var(--t2);}
+.tp-val{font-size:20px;font-weight:800;color:var(--accent);}
+
+/* ENVIO OPCIONES */
+.envio-opts{display:flex;flex-direction:column;gap:8px;}
+.envio-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--s2);border-radius:11px;}
+.er-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.er-info{flex:1;margin-left:10px;}
+.er-label{font-size:13px;font-weight:600;}
+.er-sub{font-size:11px;color:var(--t2);margin-top:1px;}
+.tsw{width:36px;height:20px;background:var(--s3);border-radius:10px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.tsw.on{background:var(--green);}
+.tk{position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left .2s;}
+.tsw.on .tk{left:18px;}
+
+/* APROBACION */
+.aprob-card{background:var(--s2);border-radius:11px;padding:12px 14px;margin-bottom:10px;}
+.ac-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.ac-row:last-child{border-bottom:none;}
+.ac-row .lbl{color:var(--t2);}
+.nota-admin{width:100%;padding:10px 12px;background:var(--s1);border:1.5px solid var(--s3);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;resize:none;line-height:1.5;}
+.nota-admin:focus{border-color:var(--accent2);}
+
+/* DP FOOTER */
+.dp-ft{padding:12px 18px;border-top:1px solid var(--s2);flex-shrink:0;display:flex;gap:8px;}
+.dp-btn{flex:1;height:40px;border-radius:10px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+.dp-btn.green{background:linear-gradient(135deg,var(--green),#25A244);border:none;color:#fff;}
+.dp-btn.red{background:linear-gradient(135deg,var(--red),#C0392B);border:none;color:#fff;}
+.dp-btn.blue{background:linear-gradient(135deg,var(--blue),#0060CC);border:none;color:#fff;}
+
+/* CATALOGO PROVEEDOR */
+.cat-prov{display:flex;flex-direction:column;gap:5px;}
+.cat-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--s2);border-radius:10px;cursor:pointer;transition:all .12s;}
+.cat-item:hover{background:var(--s3);}
+.cat-item.sel{background:var(--ag);border:1px solid var(--accent2);}
+.ci-nombre{flex:1;font-size:13px;font-weight:600;}
+.ci-cat{font-size:11px;color:var(--t2);margin-top:1px;}
+.ci-precio{font-size:12px;color:var(--accent);flex-shrink:0;}
+.ci-add{width:26px;height:26px;border-radius:7px;border:none;background:var(--s3);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* PROVEEDORES GRID */
+.prov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:20px;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.prov-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:16px;cursor:pointer;transition:all .13s;}
+.prov-card:hover{border-color:var(--s3);transform:translateY(-1px);}
+.pc2-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.pc2-ico{width:42px;height:42px;border-radius:12px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--t2);flex-shrink:0;}
+.pc2-nombre{font-size:14px;font-weight:700;}
+.pc2-area{font-size:11px;color:var(--t2);margin-top:2px;}
+.pc2-items{font-size:12px;color:var(--t2);margin-bottom:10px;}
+.pc2-contact{display:flex;flex-direction:column;gap:3px;}
+.pc2-c{font-size:11px;color:var(--t2);display:flex;align-items:center;gap:5px;}
+.pc2-c span{color:var(--text);}
+.pc2-footer{margin-top:10px;padding-top:10px;border-top:1px solid var(--s2);display:flex;justify-content:space-between;align-items:center;}
+.pc2-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;}
+
+/* NOTIFICACION WA */
+.wa-notif{background:rgba(37,211,102,.06);border:1.5px solid rgba(37,211,102,.2);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;}
+.wa-ico{width:32px;height:32px;border-radius:9px;background:rgba(37,211,102,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.wa-info{flex:1;}
+.wa-title{font-size:13px;font-weight:700;color:#25D366;}
+.wa-sub{font-size:11px;color:var(--t2);margin-top:2px;line-height:1.5;}
+
+/* MODAL */
+.mov-ov{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:200;}
+.mov-ov.on{display:flex;animation:fi .18s;}
+.modal{background:var(--s1);border:1px solid var(--s2);border-radius:16px;padding:22px;width:480px;max-height:85vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;box-shadow:0 24px 64px rgba(0,0,0,.6);animation:pi .2s ease;}
+.mt{font-size:16px;font-weight:800;margin-bottom:14px;}
+.mf{margin-bottom:10px;}
+.ml{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.mi{width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;}
+.mi:focus{border-color:var(--accent2);}
+.msel{width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;}
+.msel option{background:var(--s2);}
+.mta{width:100%;padding:10px 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;resize:none;line-height:1.5;}
+.m-btns{display:flex;gap:8px;margin-top:14px;}
+.mbt{flex:1;height:40px;border-radius:10px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+.mbt.pr{background:linear-gradient(135deg,var(--accent2),#E0603A);border:none;color:#fff;}
+.mbt.gr{background:linear-gradient(135deg,var(--green),#25A244);border:none;color:#fff;}
+
+/* SHEET ENVIO (overlay desde abajo) */
+.sheet-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);z-index:300;display:none;align-items:flex-end;}
+.sheet-ov.on{display:flex;animation:fi .18s;}
+.sheet{background:var(--s1);border-radius:24px 24px 0 0;width:100%;max-width:520px;margin:0 auto;padding:0 0 32px;animation:slideUp .22s ease;}
+.sh-handle{width:40px;height:4px;background:var(--s3);border-radius:2px;margin:14px auto 0;}
+.sh-header{padding:14px 22px 12px;border-bottom:1px solid var(--s2);}
+.sh-title{font-size:18px;font-weight:800;}
+.sh-sub{font-size:13px;color:var(--t2);margin-top:3px;}
+.sh-body{padding:16px 22px 0;}
+.sh-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.sh-opt{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--s2);border-radius:13px;cursor:pointer;transition:all .13s;}
+.sh-opt:active{background:var(--s3);}
+.sh-opt.disabled{opacity:.35;pointer-events:none;}
+.sh-opt-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sh-opt-info{flex:1;}
+.sh-opt-lbl{font-size:14px;font-weight:700;}
+.sh-opt-sub{font-size:12px;color:var(--t2);margin-top:2px;}
+.sh-arrow{color:var(--t3);}
+.sh-sep{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+@keyframes slideUp{from{transform:translateY(60px);opacity:.6}to{transform:translateY(0);opacity:1}}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--s1);border:1px solid var(--s2);border-radius:11px;padding:9px 16px;font-size:13px;font-weight:500;z-index:600;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes pi{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-hd">
+    <div class="sb-back" onclick="showToast('Inventario')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Inventario
+    </div>
+    <div class="sb-title">Pedidos</div>
+    <div class="sb-sub">Ordenes a proveedores</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Pedidos</div>
+    <div class="ni on" onclick="setSec('lista',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+      <div class="nil">Todos los pedidos</div><div class="nic">7</div>
+    </div>
+    <div class="ni" onclick="setSec('pendientes',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div class="nil">Pendientes de aprobar</div><div class="nic nic-pend">3</div>
+    </div>
+    <div class="ni" onclick="setSec('nuevo',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div class="nil">Levantar pedido</div>
+    </div>
+    <div class="sb-sec">Configuracion</div>
+    <div class="ni" onclick="setSec('proveedores',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <div class="nil">Proveedores</div><div class="nic">8</div>
+    </div>
+    <div class="ni" onclick="setSec('config',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+      <div class="nil">Notificaciones</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- LISTA DE PEDIDOS -->
+<div class="sc on" id="sec-lista">
+  <div class="topbar">
+    <div class="tbt">Todos los pedidos</div>
+    <button class="tb-btn primary" onclick="setSec('nuevo',document.querySelectorAll('.ni')[2])">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Levantar pedido
+    </button>
+  </div>
+  <div class="fbar">
+    <div class="sw"><svg class="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input class="sinp" placeholder="Buscar pedido o proveedor..."></div>
+    <div class="fchips">
+      <div class="fc on" onclick="filtrarPeds('todos',this)">Todos</div>
+      <div class="fc" onclick="filtrarPeds('pendiente',this)">Pendiente</div>
+      <div class="fc" onclick="filtrarPeds('revision',this)">En revision</div>
+      <div class="fc" onclick="filtrarPeds('aprobado',this)">Aprobado</div>
+      <div class="fc" onclick="filtrarPeds('enviado',this)">Enviado</div>
+      <div class="fc" onclick="filtrarPeds('recibido',this)">Recibido</div>
+    </div>
+  </div>
+  <div class="det-wrap">
+    <div class="det-list" id="pedidosList"></div>
+    <!-- Panel detalle -->
+    <div class="det-panel" id="detPanel">
+      <div class="dp-hd">
+        <div class="dp-hd-top">
+          <button class="dp-close" onclick="cerrarPanel()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          <div>
+            <div class="dp-title" id="dpTitle">Pedido #001</div>
+            <div class="dp-sub" id="dpSub">Distribuidora La Merced · Cocina</div>
+          </div>
+        </div>
+      </div>
+      <div class="dp-scroll" id="dpScroll"></div>
+      <div class="dp-ft" id="dpFt"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PENDIENTES -->
+<div class="sc" id="sec-pendientes">
+  <div class="topbar"><div class="tbt">Pendientes de aprobar</div></div>
+  <div class="pedidos-wrap" id="pendList"></div>
+</div>
+
+<!-- NUEVO PEDIDO -->
+<div class="sc" id="sec-nuevo">
+  <div class="topbar">
+    <div class="tbt">Levantar pedido</div>
+    <div style="font-size:12px;color:var(--t2)" id="npArea">Cocina · Carlos Mendoza</div>
+  </div>
+  <div style="display:flex;flex:1;overflow:hidden;">
+    <!-- Catalogo proveedor (izq) -->
+    <div style="flex:1;display:flex;flex-direction:column;border-right:1px solid var(--s2);overflow:hidden;">
+      <div style="padding:12px 18px;border-bottom:1px solid var(--s2);background:var(--bg);display:flex;gap:8px;align-items:center;flex-shrink:0;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Proveedor</div>
+          <select id="selProv" style="height:36px;padding:0 10px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" onchange="renderCatalogo()">
+            <option>Distribuidora La Merced</option>
+            <option>Carnicerias del Sur</option>
+            <option>Lacteos Lala</option>
+            <option>Bodegas de Licores SA</option>
+            <option>OXXO Mayoreo</option>
+            <option>Especias y Granos MX</option>
+            <option>Vinos y Cava</option>
+            <option>Empaque Ecologico</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Area</div>
+          <select style="height:36px;padding:0 10px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;">
+            <option>Cocina</option><option>Barra</option><option>Almacen</option>
+          </select>
+        </div>
+      </div>
+      <div style="padding:10px 18px;border-bottom:1px solid var(--s2);flex-shrink:0;">
+        <div style="position:relative;"><svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t2)" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input style="width:100%;height:34px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;padding:0 10px 0 30px;font-family:inherit;outline:none;" placeholder="Buscar en el catalogo..." oninput="filtrarCat(this.value)"></div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:12px 18px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;">
+        <div class="cat-prov" id="catProv"></div>
+        <!-- Item libre -->
+        <div style="margin-top:12px;border-top:1px solid var(--s2);padding-top:12px;">
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Agregar item que no esta en el catalogo</div>
+          <div style="display:flex;gap:7px;">
+            <input id="itemLibreNom" style="flex:1;height:36px;padding:0 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" placeholder="Nombre del producto">
+            <input id="itemLibreCant" type="number" style="width:70px;height:36px;padding:0 9px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" placeholder="Cant." min="1">
+            <input id="itemLibreU" style="width:60px;height:36px;padding:0 9px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" placeholder="kg">
+            <button onclick="agregarLibre()" style="height:36px;padding:0 14px;border-radius:9px;border:none;background:var(--accent2);color:#111;font-size:13px;font-weight:700;cursor:pointer;">Agregar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Pedido armado (der) -->
+    <div style="width:400px;flex-shrink:0;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="padding:14px 18px 10px;border-bottom:1px solid var(--s2);flex-shrink:0;">
+        <div style="font-size:14px;font-weight:700;">Pedido armado</div>
+        <div style="font-size:12px;color:var(--t2);margin-top:2px;" id="provNombrePed">Distribuidora La Merced</div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:12px 18px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;" id="pedidoArmado"></div>
+      <div style="padding:12px 18px;border-top:1px solid var(--s2);flex-shrink:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-size:13px;color:var(--t2);">Total estimado</span>
+          <span style="font-size:18px;font-weight:800;color:var(--accent)" id="totalPed">$0.00</span>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Notas para el admin</div>
+          <textarea style="width:100%;padding:9px 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;resize:none;line-height:1.5;" rows="2" placeholder="Urgencias, observaciones, preferencias de entrega..."></textarea>
+        </div>
+        <button onclick="enviarPedido()" style="width:100%;height:48px;border-radius:13px;border:none;background:linear-gradient(135deg,var(--accent2),#E0603A);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          Enviar al administrador
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROVEEDORES -->
+<div class="sc" id="sec-proveedores">
+  <div class="topbar"><div class="tbt">Proveedores</div>
+    <button class="tb-btn primary" onclick="document.getElementById('newProvModal').classList.add('on')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuevo proveedor
+    </button>
+  </div>
+  <div class="prov-grid" id="provGrid"></div>
+</div>
+
+<!-- CONFIG NOTIFICACIONES -->
+<div class="sc" id="sec-config">
+  <div class="topbar"><div class="tbt">Configuracion de notificaciones</div></div>
+  <div style="flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;">
+    <div style="max-width:520px;">
+      <div style="background:rgba(37,211,102,.05);border:1.5px solid rgba(37,211,102,.15);border-radius:14px;padding:14px 16px;margin-bottom:20px;">
+        <div style="font-size:14px;font-weight:700;color:#25D366;margin-bottom:6px;display:flex;align-items:center;gap:7px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          WhatsApp Business API
+        </div>
+        <div style="font-size:12px;color:var(--t2);line-height:1.6;">Conecta tu numero de WhatsApp Business para recibir notificaciones de pedidos y enviar ordenes de compra directamente a tus proveedores.</div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <input style="flex:1;height:36px;padding:0 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" placeholder="+52 55 1234 5678 (numero del restaurante)">
+          <button onclick="showToast('Numero guardado')" style="height:36px;padding:0 16px;border-radius:9px;border:none;background:#25D366;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Guardar</button>
+        </div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;">Cuando se levanta un pedido, notificar al admin por:</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:9px;background:rgba(37,211,102,.1);display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+            <div><div style="font-size:13px;font-weight:600;">WhatsApp</div><div style="font-size:11px;color:var(--t2);">Mensaje al numero del admin</div></div>
+          </div>
+          <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:9px;background:rgba(10,132,255,.1);display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+            <div><div style="font-size:13px;font-weight:600;">Notificacion en sistema</div><div style="font-size:11px;color:var(--t2);">Badge en el dashboard del admin</div></div>
+          </div>
+          <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,159,10,.1);display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+            <div><div style="font-size:13px;font-weight:600;">Email</div><div style="font-size:11px;color:var(--t2);">Correo al admin registrado</div></div>
+          </div>
+          <div class="tsw" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;">Al enviar orden de compra al proveedor, habilitar:</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:9px;background:rgba(48,209,88,.1);display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+            <div><div style="font-size:13px;font-weight:600;">Descargar Excel</div><div style="font-size:11px;color:var(--t2);">Genera orden de compra en .xlsx</div></div>
+          </div>
+          <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:9px;background:rgba(37,211,102,.1);display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+            <div><div style="font-size:13px;font-weight:600;">Enviar por WhatsApp</div><div style="font-size:11px;color:var(--t2);">Excel al WhatsApp del proveedor</div></div>
+          </div>
+          <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,159,10,.1);display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+            <div><div style="font-size:13px;font-weight:600;">Enviar por Email</div><div style="font-size:11px;color:var(--t2);">Excel al correo del proveedor</div></div>
+          </div>
+          <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- MODAL NUEVO PROVEEDOR -->
+<div class="mov-ov" id="newProvModal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal">
+    <div class="mt">Nuevo proveedor</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="mf"><div class="ml">Nombre empresa</div><input class="mi" placeholder="Ej: Distribuidora La Merced"></div>
+      <div class="mf"><div class="ml">Area que surte</div><select class="msel"><option>Cocina</option><option>Barra</option><option>Almacen</option><option>Mixto</option></select></div>
+      <div class="mf"><div class="ml">Contacto</div><input class="mi" placeholder="Nombre del vendedor"></div>
+      <div class="mf"><div class="ml">Telefono</div><input class="mi" placeholder="55 1234 5678"></div>
+      <div class="mf"><div class="ml">WhatsApp</div><input class="mi" placeholder="+52 55 1234 5678"></div>
+      <div class="mf"><div class="ml">Email</div><input class="mi" placeholder="ventas@proveedor.com"></div>
+    </div>
+    <div class="mf"><div class="ml">Dias de entrega</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+      ${['Lun','Mar','Mie','Jue','Vie','Sab','Dom'].map(d=>`<div onclick="this.classList.toggle('on')" style="padding:5px 12px;border-radius:9px;background:var(--s2);border:1.5px solid var(--s3);font-size:12px;cursor:pointer;color:var(--t2);">${d}</div>`).join('')}
+    </div></div>
+    <div class="mf"><div class="ml">Notas</div><textarea class="mta" rows="2" placeholder="Condiciones, descuentos, tiempo de entrega..."></textarea></div>
+    <div class="m-btns">
+      <button class="mbt" onclick="document.getElementById('newProvModal').classList.remove('on')">Cancelar</button>
+      <button class="mbt pr" onclick="showToast('Proveedor guardado');document.getElementById('newProvModal').classList.remove('on')">Guardar proveedor</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET ENVIO ORDEN -->
+<div class="sheet-ov" id="envioSheet" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-header">
+      <div class="sh-title">Enviar orden de compra</div>
+      <div class="sh-sub" id="shSub">Pedido #003 · Distribuidora La Merced</div>
+    </div>
+    <div class="sh-body">
+      <div class="sh-sep">Elige como enviar</div>
+      <div class="sh-opts">
+        <div class="sh-opt" onclick="enviarOrden('excel')">
+          <div class="sh-opt-ico" style="background:rgba(48,209,88,.1)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <div class="sh-opt-info">
+            <div class="sh-opt-lbl">Descargar Excel</div>
+            <div class="sh-opt-sub">Orden de compra en formato .xlsx</div>
+          </div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sh-opt" onclick="enviarOrden('whatsapp')">
+          <div class="sh-opt-ico" style="background:rgba(37,211,102,.1)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          </div>
+          <div class="sh-opt-info">
+            <div class="sh-opt-lbl">Enviar por WhatsApp</div>
+            <div class="sh-opt-sub" id="shWaNum">Al +52 55 9876 5432 (proveedor)</div>
+          </div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sh-opt" onclick="enviarOrden('email')">
+          <div class="sh-opt-ico" style="background:rgba(255,159,10,.1)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <div class="sh-opt-info">
+            <div class="sh-opt-lbl">Enviar por Email</div>
+            <div class="sh-opt-sub" id="shEmail">A ventas@lamerced.com</div>
+          </div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sh-opt" onclick="enviarOrden('todos')">
+          <div class="sh-opt-ico" style="background:var(--ag)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="sh-opt-info">
+            <div class="sh-opt-lbl" style="color:var(--accent)">Enviar por todos los medios</div>
+            <div class="sh-opt-sub">Excel + WhatsApp + Email al mismo tiempo</div>
+          </div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="tEl"></div>
+
+<script>
+/* ══ DATOS ══ */
+const PEDIDOS=[
+  {id:'P-007',prov:'Distribuidora La Merced',area:'Cocina',encargado:'Miguel Sanchez',fecha:'Hoy 11:42',status:'pendiente',items:8,total:3840,notas:'Urgente aguacates — se agotaron',mods:false},
+  {id:'P-006',prov:'Bodegas de Licores SA',area:'Barra',encargado:'Roberto Diaz',fecha:'Hoy 09:15',status:'pendiente',items:6,total:5200,notas:'Pedir extra de tequila para evento del sabado',mods:false},
+  {id:'P-005',prov:'Lacteos Lala',area:'Cocina',encargado:'Miguel Sanchez',fecha:'Ayer 16:30',status:'pendiente',items:4,total:980,notas:'',mods:false},
+  {id:'P-004',prov:'Carnicerias del Sur',area:'Cocina',encargado:'Miguel Sanchez',fecha:'Ayer 10:00',status:'revision',items:5,total:4200,notas:'Admin modifico cantidades',mods:true},
+  {id:'P-003',prov:'OXXO Mayoreo',area:'Barra',encargado:'Roberto Diaz',fecha:'Mar 15 Abr',status:'aprobado',items:10,total:1840,notas:'',mods:false},
+  {id:'P-002',prov:'Especias y Granos MX',area:'Cocina',encargado:'Miguel Sanchez',fecha:'Lun 14 Abr',status:'enviado',items:6,total:620,notas:'',mods:false},
+  {id:'P-001',prov:'Distribuidora La Merced',area:'Cocina',encargado:'Miguel Sanchez',fecha:'Vie 12 Abr',status:'recibido',items:12,total:4280,notas:'',mods:false},
+];
+const CATALOGO_PROV={
+  'Distribuidora La Merced':[
+    {n:'Aguacate Hass',cat:'Verduras',u:'pz',pu:17},{n:'Tomate saladet',cat:'Verduras',u:'kg',pu:30},
+    {n:'Limon persa',cat:'Citricos',u:'pz',pu:2.5},{n:'Cebolla blanca',cat:'Verduras',u:'kg',pu:22},
+    {n:'Ajo entero',cat:'Especias',u:'kg',pu:80},{n:'Chile serrano',cat:'Especias',u:'kg',pu:45},
+    {n:'Pechuga de pollo',cat:'Carnes',u:'kg',pu:82},{n:'Epazote',cat:'Hierbas',u:'manojo',pu:8},
+  ],
+  'Carnicerias del Sur':[
+    {n:'Filete de res',cat:'Carnes',u:'kg',pu:275},{n:'Arrachera',cat:'Carnes',u:'kg',pu:185},
+    {n:'Pechuga de pollo',cat:'Carnes',u:'kg',pu:80},{n:'Costilla de cerdo',cat:'Carnes',u:'kg',pu:120},
+    {n:'Chorizo',cat:'Embutidos',u:'kg',pu:95},
+  ],
+  'Bodegas de Licores SA':[
+    {n:'Tequila blanco 1800',cat:'Destilados',u:'bot',pu:380},{n:'Tequila reposado',cat:'Destilados',u:'bot',pu:340},
+    {n:'Mezcal artesanal',cat:'Destilados',u:'bot',pu:580},{n:'Ron Bacardi blanco',cat:'Destilados',u:'bot',pu:180},
+    {n:'Licor 43',cat:'Licores',u:'bot',pu:320},{n:'Triple sec Cointreau',cat:'Licores',u:'bot',pu:420},
+  ],
+};
+const PROVEEDORES=[
+  {n:'Distribuidora La Merced',ico:'LM',area:'Cocina',contacto:'Juan Perez',tel:'55 1234 5678',wa:'+52 55 1234 5678',email:'ventas@lamerced.com',pedidos:24,gasto:'$48,200',items:18},
+  {n:'Bodegas de Licores SA',ico:'BL',area:'Barra',contacto:'Carlos Ruiz',tel:'55 2345 6789',wa:'+52 55 2345 6789',email:'pedidos@bodegas.com',pedidos:12,gasto:'$62,400',items:14},
+  {n:'OXXO Mayoreo',ico:'OM',area:'Barra/Almacen',contacto:'Rep. zona',tel:'55 3456 7890',wa:'+52 55 3456 7890',email:'mayoreo@oxxo.com',pedidos:8,gasto:'$8,900',items:22},
+  {n:'Lacteos Lala',ico:'LL',area:'Cocina',contacto:'Maria Lopez',tel:'800 226 5252',wa:'+52 55 4567 8901',email:'ventaslala@lala.com.mx',pedidos:16,gasto:'$12,300',items:8},
+  {n:'Carnicerias del Sur',ico:'CS',area:'Cocina',contacto:'Roberto Gomez',tel:'55 5678 9012',wa:'+52 55 5678 9012',email:'pedidos@carniceriassur.com',pedidos:20,gasto:'$38,600',items:5},
+  {n:'Especias y Granos MX',ico:'EG',area:'Cocina/Almacen',contacto:'Ana Martinez',tel:'55 6789 0123',wa:'+52 55 6789 0123',email:'ventas@especiasmx.com',pedidos:6,gasto:'$4,200',items:30},
+  {n:'Vinos y Cava',ico:'VC',area:'Barra',contacto:'Diego Silva',tel:'55 7890 1234',wa:'+52 55 7890 1234',email:'info@vinosycava.com',pedidos:8,gasto:'$22,800',items:12},
+  {n:'Empaque Ecologico',ico:'EE',area:'Almacen',contacto:'Sofia Torres',tel:'55 8901 2345',wa:'+52 55 8901 2345',email:'ventas@empaqueeco.com',pedidos:4,gasto:'$3,600',items:15},
+];
+
+let pedidoItems=[], pedSeleccionado=null;
+
+/* ══ RENDER PEDIDOS ══ */
+function renderPedidos(lista,containerId){
+  const c=document.getElementById(containerId);
+  c.innerHTML=lista.map(p=>`
+    <div class="pedido-card ${p.status}" onclick="abrirPedido('${p.id}')">
+      <div class="pc-hd">
+        <div class="pc-num">${p.id}</div>
+        <div class="pc-prov">${p.prov}</div>
+        <div class="pc-area-badge" style="background:rgba(255,134,96,.1);color:var(--accent)">${p.area}</div>
+        <div class="pc-status st-${p.status==='revision'?'rev':p.status==='aprobado'?'apro':p.status==='enviado'?'env':p.status==='recibido'?'rec':'pend'}">${p.status==='pendiente'?'Pendiente de aprobacion':p.status==='revision'?'En revision admin':p.status==='aprobado'?'Aprobado':p.status==='enviado'?'Enviado al proveedor':'Recibido'}</div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-info">
+          <div class="pc-meta">
+            <div class="pc-m"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${p.encargado}</div>
+            <div class="pc-m"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${p.fecha}</div>
+            <div class="pc-m"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/></svg>${p.items} items</div>
+            ${p.mods?'<div class="pc-m" style="color:var(--yellow)"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/></svg>Modificado por admin</div>':''}
+          </div>
+          ${p.notas?`<div class="pc-items-preview">"${p.notas}"</div>`:''}
+        </div>
+        <div><div class="pc-total">$${p.total.toLocaleString()}</div><div class="pc-total-lbl">estimado</div></div>
+      </div>
+      ${p.status==='pendiente'?`
+      <div class="pc-actions">
+        <div class="pa-btn" onclick="event.stopPropagation();abrirPedido('${p.id}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/></svg>Revisar y editar</div>
+        <div class="pa-btn green" onclick="event.stopPropagation();aprobarPedido('${p.id}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>Aprobar</div>
+        <div class="pa-btn orange" onclick="event.stopPropagation();abrirEnvioSheet('${p.id}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Aprobar y enviar</div>
+      </div>`:p.status==='aprobado'?`
+      <div class="pc-actions">
+        <div class="pa-btn blue" onclick="event.stopPropagation();abrirEnvioSheet('${p.id}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Enviar orden de compra</div>
+      </div>`:''}
+    </div>`).join('');
+}
+
+/* ══ PANEL DETALLE PEDIDO ══ */
+function abrirPedido(id){
+  pedSeleccionado=PEDIDOS.find(p=>p.id===id);
+  const p=pedSeleccionado;
+  document.getElementById('dpTitle').textContent=`Pedido ${p.id}`;
+  document.getElementById('dpSub').textContent=`${p.prov} · ${p.area} · Levantado por ${p.encargado}`;
+  // Items demo
+  const itemsDemo=CATALOGO_PROV[p.prov]?.slice(0,p.items)||[];
+  const cantsDemo=[10,5,3,8,2,4,6,1,12,3,5,2];
+  document.getElementById('dpScroll').innerHTML=`
+    <div class="dp-sec"><div class="dp-sec-lbl">Resumen <div class="dp-lbl-line"></div></div>
+      <div class="aprob-card">
+        <div class="ac-row"><span class="lbl">Proveedor</span><span>${p.prov}</span></div>
+        <div class="ac-row"><span class="lbl">Area</span><span>${p.area}</span></div>
+        <div class="ac-row"><span class="lbl">Levanto el pedido</span><span>${p.encargado}</span></div>
+        <div class="ac-row"><span class="lbl">Fecha</span><span>${p.fecha}</span></div>
+        <div class="ac-row"><span class="lbl">Estado</span><span class="pc-status st-${p.status==='pendiente'?'pend':p.status==='revision'?'rev':p.status==='aprobado'?'apro':p.status==='enviado'?'env':'rec'}">${p.status}</span></div>
+      </div>
+      ${p.notas?`<div style="background:var(--ag);border:1px solid rgba(255,134,96,.2);border-radius:9px;padding:9px 12px;font-size:12px;color:var(--accent);margin-top:8px;">"${p.notas}"</div>`:''}
+    </div>
+    <div class="dp-sec"><div class="dp-sec-lbl">Items del pedido <div class="dp-lbl-line"></div></div>
+      ${itemsDemo.map((item,i)=>`
+        <div class="item-ped ${i>=p.items-2?'ip-libre':''}">
+          <div><div class="ip-nombre">${item.n}</div><div class="ip-cat">${item.cat}${i>=p.items-2?' · Item libre':''}</div></div>
+          <div class="ip-cant-wrap">
+            <button class="ip-btn" onclick="cambiarCant(this,-1)">−</button>
+            <input class="ip-cant" type="number" value="${cantsDemo[i]||1}" min="1">
+            <div class="ip-unidad">${item.u}</div>
+          </div>
+          <div class="ip-precio">$${((cantsDemo[i]||1)*item.pu).toFixed(0)}</div>
+          <button class="ip-del" onclick="this.closest('.item-ped').remove();calcTotalPanel()"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>`).join('')}
+    </div>
+    <div class="total-ped"><div class="tp-lbl">Total estimado del pedido</div><div class="tp-val" id="panelTotal">$${p.total.toLocaleString()}</div></div>
+    ${p.status==='pendiente'||p.status==='revision'?`
+    <div class="dp-sec"><div class="dp-sec-lbl">Nota del administrador <div class="dp-lbl-line"></div></div>
+      <textarea class="nota-admin" rows="2" placeholder="Agrega una nota para el encargado (visible para el)..."></textarea>
+    </div>
+    <div class="dp-sec"><div class="dp-sec-lbl">Notificar al levantar cambios <div class="dp-lbl-line"></div></div>
+      <div class="wa-notif">
+        <div class="wa-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+        <div class="wa-info">
+          <div class="wa-title">WhatsApp al encargado</div>
+          <div class="wa-sub">Al aprobar o modificar se enviara notificacion automatica a ${p.encargado}</div>
+        </div>
+      </div>
+    </div>`:''}
+    ${p.status==='aprobado'||p.status==='enviado'?`
+    <div class="dp-sec"><div class="dp-sec-lbl">Opciones de envio <div class="dp-lbl-line"></div></div>
+      <div class="envio-opts">
+        <div class="envio-row">
+          <div class="er-ico" style="background:rgba(48,209,88,.1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+          <div class="er-info"><div class="er-label">Descargar Excel</div><div class="er-sub">Orden de compra lista</div></div>
+          <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+        <div class="envio-row">
+          <div class="er-ico" style="background:rgba(37,211,102,.1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <div class="er-info"><div class="er-label">WhatsApp al proveedor</div><div class="er-sub">+52 55 1234 5678</div></div>
+          <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+        <div class="envio-row">
+          <div class="er-ico" style="background:rgba(255,159,10,.1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div class="er-info"><div class="er-label">Email al proveedor</div><div class="er-sub">ventas@lamerced.com</div></div>
+          <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+      </div>
+    </div>`:''}`;
+  // Footer botones segun estado
+  const ft=document.getElementById('dpFt');
+  if(p.status==='pendiente'||p.status==='revision'){
+    ft.innerHTML=`
+      <button class="dp-btn red" onclick="showToast('Pedido rechazado — notificando al encargado');cerrarPanel()">Rechazar</button>
+      <button class="dp-btn" onclick="showToast('Cambios guardados — encargado notificado');cerrarPanel()">Guardar cambios</button>
+      <button class="dp-btn green" onclick="aprobarPedido('${p.id}')">Aprobar pedido</button>`;
+  } else if(p.status==='aprobado'){
+    ft.innerHTML=`
+      <button class="dp-btn" onclick="cerrarPanel()">Cerrar</button>
+      <button class="dp-btn" style="border-color:rgba(10,132,255,.3);color:var(--blue)" onclick="abrirEnvioSheet('${p.id}')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin-right:4px"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        Enviar orden
+      </button>`;
+  } else {
+    ft.innerHTML=`<button class="dp-btn" onclick="cerrarPanel()">Cerrar</button>`;
+  }
+  document.getElementById('detPanel').classList.add('open');
+}
+function cerrarPanel(){document.getElementById('detPanel').classList.remove('open');}
+function cambiarCant(btn,delta){
+  const inp=btn.parentElement.querySelector('.ip-cant');
+  inp.value=Math.max(1,(parseInt(inp.value)||1)+delta);
+}
+function calcTotalPanel(){}
+
+/* ══ APROBAR PEDIDO ══ */
+function aprobarPedido(id){
+  showToast('Pedido aprobado — notificando al encargado por WhatsApp');
+  cerrarPanel();
+}
+
+/* ══ SHEET ENVIO ══ */
+function abrirEnvioSheet(id){
+  const p=PEDIDOS.find(x=>x.id===id);
+  document.getElementById('shSub').textContent=`${p.id} · ${p.prov}`;
+  document.getElementById('shWaNum').textContent=`Al WhatsApp del proveedor`;
+  document.getElementById('shEmail').textContent=`Al email del proveedor`;
+  document.getElementById('envioSheet').classList.add('on');
+}
+function enviarOrden(metodo){
+  const msgs={
+    excel:'Descargando orden de compra en Excel...',
+    whatsapp:'Enviando por WhatsApp al proveedor...',
+    email:'Enviando por email al proveedor...',
+    todos:'Descargando Excel y enviando por WhatsApp y Email...'
+  };
+  showToast(msgs[metodo]);
+  document.getElementById('envioSheet').classList.remove('on');
+}
+
+/* ══ CATALOGO NUEVO PEDIDO ══ */
+let catActual=[];
+function renderCatalogo(){
+  const prov=document.getElementById('selProv').value;
+  catActual=CATALOGO_PROV[prov]||[];
+  document.getElementById('provNombrePed').textContent=prov;
+  document.getElementById('catProv').innerHTML=catActual.map((item,i)=>`
+    <div class="cat-item" onclick="agregarItem(${i})">
+      <div><div class="ci-nombre">${item.n}</div><div class="ci-cat">${item.cat}</div></div>
+      <div class="ci-precio">$${item.pu}/${item.u}</div>
+      <button class="ci-add">+</button>
+    </div>`).join('');
+  pedidoItems=[];
+  renderPedidoArmado();
+}
+
+function filtrarCat(q){
+  const prov=document.getElementById('selProv').value;
+  const base=CATALOGO_PROV[prov]||[];
+  const filtrado=base.filter(i=>i.n.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('catProv').innerHTML=filtrado.map((item,i)=>`
+    <div class="cat-item" onclick="agregarItemObj(${JSON.stringify(item).replace(/"/g,"'")})">
+      <div><div class="ci-nombre">${item.n}</div><div class="ci-cat">${item.cat}</div></div>
+      <div class="ci-precio">$${item.pu}/${item.u}</div>
+      <button class="ci-add">+</button>
+    </div>`).join('');
+}
+
+function agregarItem(idx){
+  const item=catActual[idx];
+  if(!item) return;
+  const exists=pedidoItems.find(i=>i.n===item.n);
+  if(exists){exists.cant++;} else {pedidoItems.push({...item,cant:1,libre:false});}
+  renderPedidoArmado();
+  showToast(item.n+' agregado');
+}
+
+function agregarLibre(){
+  const nom=document.getElementById('itemLibreNom').value.trim();
+  const cant=parseFloat(document.getElementById('itemLibreCant').value)||1;
+  const u=document.getElementById('itemLibreU').value.trim()||'pz';
+  if(!nom){showToast('Escribe el nombre del producto');return;}
+  pedidoItems.push({n:nom,cat:'Item libre',u,cant,pu:0,libre:true});
+  renderPedidoArmado();
+  document.getElementById('itemLibreNom').value='';
+  document.getElementById('itemLibreCant').value='';
+  document.getElementById('itemLibreU').value='';
+  showToast(nom+' agregado al pedido');
+}
+
+function renderPedidoArmado(){
+  const wrap=document.getElementById('pedidoArmado');
+  if(!pedidoItems.length){
+    wrap.innerHTML='<div style="text-align:center;color:var(--t2);font-size:13px;padding:40px 20px;">Selecciona productos del catalogo o agrega items libres</div>';
+    document.getElementById('totalPed').textContent='$0.00';
+    return;
+  }
+  let total=0;
+  wrap.innerHTML=pedidoItems.map((item,i)=>{
+    const sub=item.cant*(item.pu||0);
+    total+=sub;
+    return `<div class="item-ped ${item.libre?'ip-libre':''}">
+      <div><div class="ip-nombre">${item.n}</div><div class="ip-cat">${item.cat}${item.libre?' · Item libre':''}</div></div>
+      <div class="ip-cant-wrap">
+        <button class="ip-btn" onclick="cambiarCantItem(${i},-1)">−</button>
+        <input class="ip-cant" type="number" value="${item.cant}" min="1" onchange="pedidoItems[${i}].cant=parseInt(this.value)||1;renderPedidoArmado()">
+        <div class="ip-unidad">${item.u}</div>
+      </div>
+      <div class="ip-precio">${item.pu?'$'+sub.toFixed(0):'—'}</div>
+      <button class="ip-del" onclick="pedidoItems.splice(${i},1);renderPedidoArmado()"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>`;}).join('');
+  document.getElementById('totalPed').textContent='$'+total.toLocaleString();
+}
+function cambiarCantItem(i,delta){
+  pedidoItems[i].cant=Math.max(1,(pedidoItems[i].cant||1)+delta);
+  renderPedidoArmado();
+}
+
+function enviarPedido(){
+  if(!pedidoItems.length){showToast('Agrega al menos un producto al pedido');return;}
+  showToast('Pedido enviado al administrador — notificado por WhatsApp y sistema');
+  pedidoItems=[];
+  renderPedidoArmado();
+  setTimeout(()=>setSec('lista',document.querySelector('.ni')),800);
+}
+
+/* ══ PROVEEDORES ══ */
+function renderProveedores(){
+  document.getElementById('provGrid').innerHTML=PROVEEDORES.map(p=>`
+    <div class="prov-card" onclick="showToast('Editando: ${p.n}')">
+      <div class="pc2-hd">
+        <div class="pc2-ico">${p.ico}</div>
+        <div><div class="pc2-nombre">${p.n}</div><div class="pc2-area">${p.area}</div></div>
+      </div>
+      <div class="pc2-items">${p.items} productos en catalogo</div>
+      <div class="pc2-contact">
+        <div class="pc2-c"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>${p.contacto}</span></div>
+        <div class="pc2-c"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.68A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.09A16 16 0 0013 13l.36-.35a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0120 15h.92z"/></svg><span>${p.tel}</span></div>
+        <div class="pc2-c"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg><span style="color:#25D366">${p.wa}</span></div>
+        <div class="pc2-c"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>${p.email}</span></div>
+      </div>
+      <div class="pc2-footer">
+        <span style="font-size:12px;color:var(--t2)">${p.pedidos} pedidos · ${p.gasto}</span>
+        <button onclick="event.stopPropagation();showToast('Editando catalogo de ${p.n}')" style="height:28px;padding:0 12px;border-radius:7px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:11px;cursor:pointer;font-family:inherit">Catalogo</button>
+      </div>
+    </div>`).join('');
+}
+
+function filtrarPeds(estado,btn){
+  document.querySelectorAll('.fchips .fc').forEach(f=>f.classList.remove('on'));
+  btn.classList.add('on');
+  const filtrados=estado==='todos'?PEDIDOS:PEDIDOS.filter(p=>p.status===estado);
+  renderPedidos(filtrados,'pedidosList');
+}
+
+function setSec(id,nav){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(nav) nav.classList.add('on');
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  cerrarPanel();
+}
+
+let tt;
+function showToast(msg){clearTimeout(tt);document.getElementById('tEl').textContent=msg;document.getElementById('tEl').classList.add('on');tt=setTimeout(()=>document.getElementById('tEl').classList.remove('on'),2400);}
+
+/* INIT */
+renderPedidos(PEDIDOS,'pedidosList');
+renderPedidos(PEDIDOS.filter(p=>p.status==='pendiente'),'pendList');
+renderProveedores();
+renderCatalogo();
+</script>
+</body>
+</html>

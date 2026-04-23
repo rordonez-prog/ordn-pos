@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORDN — Orden de Compra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FF8660;--accent2:#FFAB87;--ag:rgba(255,134,96,.10);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#3A3A3C;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;
+}
+html,body{height:100%;background:var(--bg);overflow:hidden;}
+body{color:var(--text);font-family:'DM Sans',system-ui,sans-serif;display:flex;height:100vh;}
+
+/* ── PANEL IZQUIERDO: CONFIG ── */
+.config-panel{width:360px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--s2);display:flex;flex-direction:column;overflow:hidden;}
+.cp-header{padding:18px 20px 14px;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.cp-back{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);cursor:pointer;margin-bottom:12px;}
+.cp-back:hover{color:var(--text);}
+.cp-title{font-size:16px;font-weight:700;}
+.cp-sub{font-size:11px;color:var(--t2);margin-top:2px;}
+
+/* Tabs config */
+.cp-tabs{display:flex;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.cp-tab{flex:1;padding:9px;font-size:12px;font-weight:600;color:var(--t2);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;font-family:'DM Sans',inherit;}
+.cp-tab.on{color:var(--accent);border-bottom-color:var(--accent);}
+
+.cp-body{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:16px 20px 20px;}
+.cp-body::-webkit-scrollbar{width:4px;}
+.cp-body::-webkit-scrollbar-track{background:transparent;}
+.cp-body::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px;}
+
+/* Plantillas guardadas */
+.plantillas-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.plantilla-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--s2);border-radius:11px;cursor:pointer;border:1.5px solid transparent;transition:all .12s;}
+.plantilla-item:hover{border-color:var(--s3);}
+.plantilla-item.active{border-color:var(--accent);background:var(--ag);}
+.pi-color{width:10px;height:36px;border-radius:4px;flex-shrink:0;}
+.pi-info{flex:1;}
+.pi-nombre{font-size:13px;font-weight:600;}
+.pi-tipo{font-size:11px;color:var(--t2);margin-top:1px;}
+.pi-del{width:24px;height:24px;border-radius:6px;border:none;background:rgba(255,69,58,.08);color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:0;transition:opacity .12s;}
+.plantilla-item:hover .pi-del{opacity:1;}
+.btn-new-plantilla{width:100%;height:36px;border-radius:9px;background:var(--ag);border:1.5px dashed var(--accent);color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',inherit;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:16px;}
+
+/* Campos config */
+.cf-section{margin-bottom:16px;}
+.cf-sec-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.cf-lbl-line{flex:1;height:1px;background:var(--s2);}
+.cf{margin-bottom:8px;}
+.cl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.ci{width:100%;height:36px;padding:0 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:'DM Sans',inherit;outline:none;transition:border-color .12s;}
+.ci:focus{border-color:var(--accent);}
+.ci::placeholder{color:var(--t2);}
+.cta{width:100%;padding:9px 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:'DM Sans',inherit;outline:none;resize:none;line-height:1.5;transition:border-color .12s;}
+.cta:focus{border-color:var(--accent);}
+.cta::placeholder{color:var(--t2);}
+.cr2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* Logo upload */
+.logo-drop{width:100%;height:80px;border:2px dashed var(--s3);border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:all .15s;background:var(--s2);}
+.logo-drop:hover{border-color:var(--accent);background:var(--ag);}
+.logo-drop.has-logo{border-style:solid;border-color:var(--accent);}
+.ld-ico{color:var(--t2);}
+.ld-txt{font-size:11px;color:var(--t2);}
+.ld-sub{font-size:10px;color:var(--t3);}
+
+/* Color acento plantilla */
+.color-opts{display:flex;gap:6px;flex-wrap:wrap;}
+.col-opt{width:28px;height:28px;border-radius:8px;cursor:pointer;border:2.5px solid transparent;transition:all .12s;}
+.col-opt.on{border-color:var(--text);transform:scale(1.15);}
+
+/* Toggle */
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;}
+.tog-lbl{font-size:13px;font-weight:500;}
+.tog-sub{font-size:11px;color:var(--t2);}
+.tsw{width:36px;height:20px;background:var(--s3);border-radius:10px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.tsw.on{background:var(--green);}
+.tk{position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left .2s;}
+.tsw.on .tk{left:18px;}
+
+/* Footer config */
+.cp-footer{padding:12px 20px;border-top:1px solid var(--s2);flex-shrink:0;display:flex;gap:8px;}
+.cp-save{flex:2;height:38px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--accent),#E0603A);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',inherit;}
+.cp-cancel{flex:1;height:38px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;cursor:pointer;font-family:'DM Sans',inherit;}
+
+/* ── PANEL DERECHO: PREVIEW ── */
+.preview-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#1A1A1C;}
+
+/* Topbar preview */
+.pv-topbar{display:flex;align-items:center;gap:10px;padding:0 20px;height:54px;background:var(--s1);border-bottom:1px solid var(--s2);flex-shrink:0;}
+.pv-tabs{display:flex;gap:4px;flex:1;}
+.pv-tab{padding:6px 16px;border-radius:8px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',inherit;transition:all .12s;}
+.pv-tab.on{background:var(--ag);border-color:var(--accent);color:var(--accent);}
+.send-btn{display:flex;align-items:center;gap:6px;padding:8px 18px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--accent),#E0603A);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',inherit;box-shadow:0 4px 14px rgba(255,134,96,.3);}
+
+/* Preview scroll */
+.pv-scroll{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:32px;display:flex;justify-content:center;align-items:flex-start;}
+.pv-scroll::-webkit-scrollbar{width:4px;}
+.pv-scroll::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px;}
+
+/* ══════════════════════════════════
+   EL DOCUMENTO — PDF PREVIEW
+══════════════════════════════════ */
+.doc-wrap{width:720px;flex-shrink:0;filter:drop-shadow(0 24px 48px rgba(0,0,0,.6));animation:docIn .3s ease;}
+@keyframes docIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.doc-pdf{background:#fff;border-radius:4px;overflow:hidden;font-family:'DM Sans',sans-serif;}
+
+/* Encabezado PDF — gradiente con logo */
+.doc-header{padding:40px 48px 32px;position:relative;overflow:hidden;}
+.doc-header::before{content:'';position:absolute;inset:0;background:var(--doc-accent,#FF8660);opacity:.07;}
+.doc-header::after{content:'';position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;background:var(--doc-accent,#FF8660);opacity:.06;}
+.dh-top{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:1;}
+.dh-logo-wrap{display:flex;align-items:center;gap:14px;}
+.dh-logo-box{width:64px;height:64px;border-radius:16px;background:var(--doc-accent,#FF8660);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;letter-spacing:-1px;flex-shrink:0;box-shadow:0 8px 24px rgba(255,134,96,.35);}
+.dh-rest-info{}
+.dh-rest-nombre{font-size:22px;font-weight:700;color:#111;font-family:'DM Serif Display',serif;letter-spacing:-.3px;}
+.dh-rest-dir{font-size:12px;color:#666;margin-top:3px;line-height:1.5;}
+.dh-doc-info{text-align:right;position:relative;z-index:1;}
+.dh-doc-title{font-size:28px;font-weight:300;color:var(--doc-accent,#FF8660);font-family:'DM Serif Display',serif;letter-spacing:-.5px;line-height:1;}
+.dh-doc-titulo-sub{font-size:11px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;}
+.dh-folio{font-size:13px;font-weight:700;color:#333;margin-top:8px;}
+.dh-folio span{color:var(--doc-accent,#FF8660);}
+
+/* Barra divisora decorativa */
+.doc-divider{height:3px;background:linear-gradient(90deg,var(--doc-accent,#FF8660),transparent);margin:0 48px;}
+
+/* Metadatos del pedido */
+.doc-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid #F0F0F0;margin:0 48px;}
+.dm-item{padding:18px 16px 14px;border-right:1px solid #F0F0F0;}
+.dm-item:last-child{border-right:none;}
+.dm-item:first-child{padding-left:0;}
+.dm-lbl{font-size:9px;font-weight:700;color:#AAA;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:5px;}
+.dm-val{font-size:13px;font-weight:600;color:#222;}
+.dm-val.accent{color:var(--doc-accent,#FF8660);}
+
+/* Info proveedor */
+.doc-prov{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 48px 16px;}
+.dp-label{font-size:9px;font-weight:700;color:#AAA;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px;}
+.dp-nombre{font-size:16px;font-weight:700;color:#111;}
+.dp-contact{font-size:12px;color:#666;margin-top:3px;line-height:1.6;}
+.dp-instrucciones{background:#FAFAFA;border-left:3px solid var(--doc-accent,#FF8660);border-radius:0 8px 8px 0;padding:12px 16px;max-width:260px;}
+.dp-inst-lbl{font-size:9px;font-weight:700;color:#AAA;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:5px;}
+.dp-inst-txt{font-size:12px;color:#444;line-height:1.6;}
+
+/* Tabla de productos */
+.doc-tabla{margin:0 48px 24px;}
+.dt-header{display:grid;grid-template-columns:2fr .6fr .9fr .9fr .9fr;gap:0;background:var(--doc-accent,#FF8660);border-radius:8px 8px 0 0;padding:0;}
+.dt-th{padding:10px 14px;font-size:9px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:1px;}
+.dt-th:last-child{text-align:right;}
+.dt-th:nth-child(n+2){text-align:center;}
+.dt-body{}
+.dt-row{display:grid;grid-template-columns:2fr .6fr .9fr .9fr .9fr;gap:0;border-bottom:1px solid #F5F5F5;transition:background .1s;}
+.dt-row:hover{background:#FAFAFA;}
+.dt-row:last-child{border-bottom:none;}
+.dt-row.libre{background:#FFFAF8;}
+.dt-td{padding:12px 14px;font-size:12px;color:#333;display:flex;align-items:center;}
+.dt-td.center{justify-content:center;}
+.dt-td.right{justify-content:flex-end;}
+.dt-prod-nombre{font-weight:600;color:#111;}
+.dt-prod-cat{font-size:10px;color:#AAA;margin-top:1px;}
+.dt-libre-tag{font-size:9px;font-weight:700;background:#FFF0EB;color:var(--doc-accent,#FF8660);padding:1px 6px;border-radius:4px;margin-left:6px;}
+.dt-cant-circle{width:28px;height:28px;border-radius:50%;background:var(--doc-accent-l,#FFF0EB);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--doc-accent,#FF8660);}
+.dt-precio{font-variant-numeric:tabular-nums;}
+.dt-subtotal{font-weight:700;color:#111;font-variant-numeric:tabular-nums;}
+.dt-footer{display:grid;grid-template-columns:2fr .6fr .9fr .9fr .9fr;gap:0;background:#F8F8F8;border-radius:0 0 8px 8px;}
+.df-empty{padding:14px;}
+.df-total-row{grid-column:4/6;display:flex;align-items:center;justify-content:flex-end;gap:20px;padding:14px 14px 14px 0;}
+.df-total-lbl{font-size:11px;font-weight:600;color:#666;}
+.df-total-val{font-size:18px;font-weight:700;color:var(--doc-accent,#FF8660);font-variant-numeric:tabular-nums;}
+
+/* Notas y firma */
+.doc-footer-section{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:0 48px 32px;margin-top:4px;}
+.dfs-notas{background:#FAFAFA;border-radius:8px;padding:16px;}
+.dfs-lbl{font-size:9px;font-weight:700;color:#AAA;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px;}
+.dfs-txt{font-size:12px;color:#444;line-height:1.7;}
+.dfs-firma{border:1px solid #EEE;border-radius:8px;padding:16px;}
+.dfs-firma-lines{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+.firma-line{border-bottom:1px solid #DDD;padding-bottom:4px;}
+.firma-lbl{font-size:9px;color:#BBB;margin-top:3px;}
+
+/* Pie del documento */
+.doc-pie{display:flex;align-items:center;justify-content:space-between;padding:14px 48px;border-top:2px solid var(--doc-accent,#FF8660);background:linear-gradient(135deg,#FAFAFA,#F5F5F5);}
+.dp-ordn{font-size:10px;color:#AAA;display:flex;align-items:center;gap:6px;}
+.dp-ordn strong{color:var(--doc-accent,#FF8660);}
+.dp-pagina{font-size:10px;color:#BBB;}
+
+/* ══════════════════════════════════
+   EXCEL PREVIEW
+══════════════════════════════════ */
+.doc-excel{background:#fff;border-radius:4px;overflow:hidden;font-family:'DM Sans',sans-serif;}
+
+/* Ribbon Excel simulado */
+.xl-ribbon{background:#1D6F42;padding:8px 16px;display:flex;align-items:center;gap:12px;}
+.xl-ribbon-title{color:#fff;font-size:12px;font-weight:600;flex:1;}
+.xl-tab{background:rgba(255,255,255,.15);color:#fff;font-size:10px;padding:3px 10px;border-radius:4px;}
+.xl-tab.on{background:#fff;color:#1D6F42;font-weight:700;}
+
+/* Barra formula */
+.xl-formula{background:#F0F0F0;padding:4px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #DDD;}
+.xl-cell-ref{font-size:11px;font-weight:700;color:#333;width:50px;flex-shrink:0;background:#fff;border:1px solid #CCC;padding:2px 6px;border-radius:2px;text-align:center;}
+.xl-fx{font-size:11px;color:#666;font-style:italic;flex:1;font-family:'Courier New',monospace;}
+
+/* Hoja Excel */
+.xl-sheet{overflow:hidden;}
+
+/* Row de numeros de columna */
+.xl-col-headers{display:flex;background:#F5F5F5;border-bottom:1px solid #DDD;}
+.xl-col-num{width:36px;flex-shrink:0;border-right:1px solid #DDD;}
+.xl-col-h{font-size:10px;font-weight:600;color:#666;text-align:center;padding:4px 2px;border-right:1px solid #DDD;background:#F5F5F5;}
+
+/* Filas */
+.xl-row{display:flex;border-bottom:1px solid #EEE;}
+.xl-row-num{width:36px;flex-shrink:0;font-size:10px;color:#999;text-align:center;padding:5px 2px;border-right:1px solid #DDD;background:#F5F5F5;}
+.xl-cell{padding:4px 8px;font-size:11px;color:#333;border-right:1px solid #EEE;overflow:hidden;white-space:nowrap;}
+
+/* Estilos especiales de celdas Excel */
+.xl-header-row .xl-cell{background:var(--xl-accent,#1D6F42);color:#fff;font-weight:700;font-size:11px;}
+.xl-title-row .xl-cell{background:var(--xl-accent-l,#E8F5E9);color:var(--xl-accent,#1D6F42);font-weight:700;font-size:12px;}
+.xl-meta-lbl{background:#F9F9F9;color:#888;font-size:10px;font-weight:600;}
+.xl-meta-val{color:#222;font-weight:500;}
+.xl-data-row:nth-child(even) .xl-cell{background:#FAFAFA;}
+.xl-data-row:hover .xl-cell{background:#EDF7ED;}
+.xl-total-row .xl-cell{background:var(--xl-accent,#1D6F42);color:#fff;font-weight:700;font-size:12px;}
+.xl-subtotal-row .xl-cell{background:var(--xl-accent-l,#E8F5E9);color:var(--xl-accent,#1D6F42);font-weight:600;}
+.xl-center{text-align:center;}
+.xl-right{text-align:right;}
+.xl-bold{font-weight:700;}
+
+/* ══════════════════════════════════
+   SHEET ENVIO
+══════════════════════════════════ */
+.sheet-ov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);z-index:300;display:none;align-items:flex-end;justify-content:center;}
+.sheet-ov.on{display:flex;animation:fadeIn .18s;}
+.sheet{background:var(--s1);border-radius:24px 24px 0 0;width:100%;max-width:540px;padding:0 0 env(safe-area-inset-bottom,28px);}
+.sh-handle{width:40px;height:4px;background:var(--s3);border-radius:2px;margin:14px auto 0;}
+.sh-hd{padding:14px 24px 12px;border-bottom:1px solid var(--s2);}
+.sh-title{font-size:18px;font-weight:700;}
+.sh-sub{font-size:13px;color:var(--t2);margin-top:3px;}
+.sh-body{padding:16px 24px 0;}
+.sh-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.sh-opt{display:flex;align-items:center;gap:12px;padding:14px;background:var(--s2);border-radius:13px;cursor:pointer;transition:all .13s;}
+.sh-opt:active{transform:scale(.97);}
+.sh-opt-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sh-opt-info{flex:1;}
+.sh-opt-lbl{font-size:14px;font-weight:700;}
+.sh-opt-sub{font-size:12px;color:var(--t2);margin-top:2px;}
+.sh-arrow{color:var(--t3);}
+.sh-sep{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.sh-all{background:linear-gradient(135deg,rgba(255,134,96,.15),rgba(255,134,96,.05));border:1.5px solid rgba(255,134,96,.3);}
+.sh-all .sh-opt-lbl{color:var(--accent);}
+
+/* TOAST */
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--s1);border:1px solid var(--s2);border-radius:12px;padding:10px 18px;font-size:13px;font-weight:600;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ════════ PANEL CONFIG ════════ -->
+<div class="config-panel">
+  <div class="cp-header">
+    <div class="cp-back" onclick="showToast('Volviendo a pedidos')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Pedidos
+    </div>
+    <div class="cp-title">Orden de compra</div>
+    <div class="cp-sub">Configura y previsualiza antes de enviar</div>
+  </div>
+
+  <div class="cp-tabs">
+    <button class="cp-tab on" onclick="setCpTab('plantillas',this)">Plantillas</button>
+    <button class="cp-tab" onclick="setCpTab('restaurante',this)">Restaurante</button>
+    <button class="cp-tab" onclick="setCpTab('pedido',this)">Pedido</button>
+  </div>
+
+  <!-- TAB: PLANTILLAS -->
+  <div class="cp-body" id="tab-plantillas">
+    <div class="cf-section">
+      <div class="cf-sec-lbl">Plantillas guardadas <div class="cf-lbl-line"></div></div>
+      <div class="plantillas-list" id="plantillasList"></div>
+      <button class="btn-new-plantilla" onclick="nuevaPlantilla()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Nueva plantilla
+      </button>
+    </div>
+    <div class="cf-section">
+      <div class="cf-sec-lbl">Plantilla activa <div class="cf-lbl-line"></div></div>
+      <div class="cf">
+        <div class="cl">Nombre de la plantilla</div>
+        <input class="ci" id="pNombre" value="Formal — Proveedores principales" oninput="updatePreview()">
+      </div>
+      <div class="cf">
+        <div class="cl">Color acento</div>
+        <div class="color-opts" id="colorOpts">
+          <div class="col-opt on" style="background:#FF8660" data-color="#FF8660" onclick="setColor(this)"></div>
+          <div class="col-opt" style="background:#0A84FF" data-color="#0A84FF" onclick="setColor(this)"></div>
+          <div class="col-opt" style="background:#30D158" data-color="#30D158" onclick="setColor(this)"></div>
+          <div class="col-opt" style="background:#BF5AF2" data-color="#BF5AF2" onclick="setColor(this)"></div>
+          <div class="col-opt" style="background:#FFD60A" data-color="#FFD60A" onclick="setColor(this)"></div>
+          <div class="col-opt" style="background:#FF453A" data-color="#FF453A" onclick="setColor(this)"></div>
+          <div class="col-opt" style="background:#1D6F42" data-color="#1D6F42" onclick="setColor(this)"></div>
+          <div class="col-opt" style="background:#111111" data-color="#111111" onclick="setColor(this)"></div>
+        </div>
+      </div>
+      <div class="cf">
+        <div class="cl">Estilo del documento</div>
+        <select class="ci" id="pEstilo" onchange="updatePreview()">
+          <option value="moderno">Moderno — cabecera con gradiente</option>
+          <option value="minimalista">Minimalista — lineas limpias</option>
+          <option value="ejecutivo">Ejecutivo — banda lateral</option>
+        </select>
+      </div>
+      <div class="tog-row">
+        <div><div class="tog-lbl">Mostrar precios unitarios</div></div>
+        <div class="tsw on" onclick="this.classList.toggle('on');updatePreview()"><div class="tk"></div></div>
+      </div>
+      <div class="tog-row">
+        <div><div class="tog-lbl">Mostrar seccion de firma</div></div>
+        <div class="tsw on" onclick="this.classList.toggle('on');updatePreview()"><div class="tk"></div></div>
+      </div>
+      <div class="tog-row">
+        <div><div class="tog-lbl">Mostrar notas del pedido</div></div>
+        <div class="tsw on" onclick="this.classList.toggle('on');updatePreview()"><div class="tk"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: RESTAURANTE -->
+  <div class="cp-body" id="tab-restaurante" style="display:none">
+    <div class="cf-section">
+      <div class="cf-sec-lbl">Identidad <div class="cf-lbl-line"></div></div>
+      <div class="cf">
+        <div class="cl">Logo del restaurante</div>
+        <div class="logo-drop" id="logoDrop" onclick="document.getElementById('logoFile').click()">
+          <svg class="ld-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <div class="ld-txt">Subir logo</div>
+          <div class="ld-sub">PNG, JPG — recomendado 200x200px</div>
+        </div>
+        <input type="file" id="logoFile" accept="image/*" style="display:none" onchange="cargarLogo(this)">
+      </div>
+      <div class="cf">
+        <div class="cl">Nombre del restaurante</div>
+        <input class="ci" id="rNombre" value="El Fogon Restaurante" oninput="updatePreview()">
+      </div>
+      <div class="cf">
+        <div class="cl">Direccion</div>
+        <input class="ci" id="rDir" value="Av. Insurgentes Sur 1457, Col. Insurgentes Mixcoac" oninput="updatePreview()">
+      </div>
+    </div>
+    <div class="cf-section">
+      <div class="cf-sec-lbl">Recepcion de mercancias <div class="cf-lbl-line"></div></div>
+      <div class="cf">
+        <div class="cl">Nombre de quien recibe</div>
+        <input class="ci" id="rRecibe" value="Miguel Sanchez — Jefe de cocina" oninput="updatePreview()">
+      </div>
+      <div class="cr2">
+        <div class="cf">
+          <div class="cl">Horario de recepcion</div>
+          <input class="ci" id="rHorario" value="07:00 — 10:00 hrs" oninput="updatePreview()">
+        </div>
+        <div class="cf">
+          <div class="cl">Telefono de contacto</div>
+          <input class="ci" id="rTel" value="55 1234 5678" oninput="updatePreview()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: PEDIDO -->
+  <div class="cp-body" id="tab-pedido" style="display:none">
+    <div class="cf-section">
+      <div class="cf-sec-lbl">Datos del pedido <div class="cf-lbl-line"></div></div>
+      <div class="cr2">
+        <div class="cf">
+          <div class="cl">Fecha de solicitud</div>
+          <input class="ci" id="pFechaSol" type="date" value="2026-04-18" oninput="updatePreview()">
+        </div>
+        <div class="cf">
+          <div class="cl">Fecha de entrega solicitada</div>
+          <input class="ci" id="pFechaEnt" type="date" value="2026-04-19" oninput="updatePreview()">
+        </div>
+      </div>
+      <div class="cf">
+        <div class="cl">Indicaciones especiales de entrega</div>
+        <textarea class="cta" id="pIndicaciones" rows="3" oninput="updatePreview()">Entregar en la puerta trasera de cocina. Traer factura fisica en el momento de la entrega. Confirmar pedido por WhatsApp 24 hrs antes.</textarea>
+      </div>
+      <div class="cf">
+        <div class="cl">Notas adicionales</div>
+        <textarea class="cta" id="pNotas" rows="2" oninput="updatePreview()">Urgente: aguacates se agotaron. Priorizar la entrega antes de las 9 AM.</textarea>
+      </div>
+    </div>
+    <div class="cf-section">
+      <div class="cf-sec-lbl">Condiciones <div class="cf-lbl-line"></div></div>
+      <div class="tog-row">
+        <div><div class="tog-lbl">Precios sujetos a confirmacion</div></div>
+        <div class="tsw" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+      </div>
+      <div class="tog-row">
+        <div><div class="tog-lbl">Solicitar acuse de recibido</div></div>
+        <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cp-footer">
+    <button class="cp-cancel" onclick="showToast('Cambios descartados')">Descartar</button>
+    <button class="cp-save" onclick="showToast('Plantilla guardada')">Guardar plantilla</button>
+  </div>
+</div>
+
+<!-- ════════ PANEL PREVIEW ════════ -->
+<div class="preview-panel">
+  <div class="pv-topbar">
+    <div class="pv-tabs">
+      <button class="pv-tab on" onclick="setDocTab('pdf',this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:inline;margin-right:5px;vertical-align:middle"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Preview PDF
+      </button>
+      <button class="pv-tab" onclick="setDocTab('excel',this)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:inline;margin-right:5px;vertical-align:middle"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        Preview Excel
+      </button>
+    </div>
+    <button class="send-btn" onclick="abrirEnvio()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      Enviar orden
+    </button>
+  </div>
+
+  <div class="pv-scroll">
+    <!-- PDF PREVIEW -->
+    <div id="pdfView" class="doc-wrap">
+      <div class="doc-pdf" id="docPdf">
+        <!-- Se renderiza via JS -->
+      </div>
+    </div>
+
+    <!-- EXCEL PREVIEW -->
+    <div id="xlView" class="doc-wrap" style="display:none">
+      <div class="doc-excel" id="docExcel">
+        <!-- Se renderiza via JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET ENVIO -->
+<div class="sheet-ov" id="envioSheet" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="sheet">
+    <div class="sh-handle"></div>
+    <div class="sh-hd">
+      <div class="sh-title">Enviar orden de compra</div>
+      <div class="sh-sub">Pedido P-007 · Distribuidora La Merced · $3,840</div>
+    </div>
+    <div class="sh-body">
+      <div class="sh-sep">Selecciona como enviar</div>
+      <div class="sh-opts">
+        <div class="sh-opt" onclick="enviar('pdf_wa')">
+          <div class="sh-opt-ico" style="background:rgba(37,211,102,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <div class="sh-opt-info"><div class="sh-opt-lbl">PDF por WhatsApp</div><div class="sh-opt-sub">Al +52 55 1234 5678 del proveedor</div></div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sh-opt" onclick="enviar('excel_wa')">
+          <div class="sh-opt-ico" style="background:rgba(37,211,102,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <div class="sh-opt-info"><div class="sh-opt-lbl">Excel por WhatsApp</div><div class="sh-opt-sub">Al +52 55 1234 5678 del proveedor</div></div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sh-opt" onclick="enviar('email')">
+          <div class="sh-opt-ico" style="background:rgba(255,159,10,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF9F0A" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div class="sh-opt-info"><div class="sh-opt-lbl">Email al proveedor</div><div class="sh-opt-sub">ventas@lamerced.com</div></div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sh-opt" onclick="enviar('descargar_pdf')">
+          <div class="sh-opt-ico" style="background:rgba(10,132,255,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A84FF" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+          <div class="sh-opt-info"><div class="sh-opt-lbl">Descargar PDF</div><div class="sh-opt-sub">Guardar en dispositivo</div></div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sh-opt" onclick="enviar('descargar_excel')">
+          <div class="sh-opt-ico" style="background:rgba(29,111,66,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D6F42" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg></div>
+          <div class="sh-opt-info"><div class="sh-opt-lbl">Descargar Excel</div><div class="sh-opt-sub">Guardar como .xlsx</div></div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sh-opt sh-all" onclick="enviar('todos')">
+          <div class="sh-opt-ico" style="background:var(--ag)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="sh-opt-info"><div class="sh-opt-lbl">Enviar por todos los medios</div><div class="sh-opt-sub">PDF + Excel via WhatsApp + Email al mismo tiempo</div></div>
+          <svg class="sh-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="tEl"></div>
+
+<script>
+/* ══ DATOS ══ */
+const PLANTILLAS = [
+  {id:1, nombre:'Formal — Proveedores principales', tipo:'Formal', color:'#FF8660', active:true},
+  {id:2, nombre:'Casual — Compras urgentes',        tipo:'Casual', color:'#0A84FF', active:false},
+  {id:3, nombre:'Ejecutivo — Vinos y licores',      tipo:'Ejecutivo', color:'#1D6F42', active:false},
+];
+
+const ITEMS_PEDIDO = [
+  {nombre:'Aguacate Hass',       cat:'Verduras',  cant:30,  u:'pz',   pu:17,   libre:false},
+  {nombre:'Pechuga de pollo',    cat:'Carnes',    cant:20,  u:'kg',   pu:82,   libre:false},
+  {nombre:'Filete de res',       cat:'Carnes',    cant:8,   u:'kg',   pu:275,  libre:false},
+  {nombre:'Limon persa',         cat:'Citricos',  cant:100, u:'pz',   pu:2.5,  libre:false},
+  {nombre:'Tomate saladet',      cat:'Verduras',  cant:10,  u:'kg',   pu:30,   libre:false},
+  {nombre:'Crema acida',         cat:'Lacteos',   cant:5,   u:'kg',   pu:52,   libre:false},
+  {nombre:'Queso panela',        cat:'Lacteos',   cant:4,   u:'kg',   pu:92,   libre:false},
+  {nombre:'Aceite de oliva',     cat:'Aceites',   cant:3,   u:'L',    pu:95,   libre:true},
+];
+
+let docColor = '#FF8660';
+let docView  = 'pdf';
+
+/* ══ PLANTILLAS LIST ══ */
+function renderPlantillas(){
+  document.getElementById('plantillasList').innerHTML = PLANTILLAS.map(p=>`
+    <div class="plantilla-item ${p.active?'active':''}" onclick="selPlantilla(${p.id})">
+      <div class="pi-color" style="background:${p.color}"></div>
+      <div class="pi-info">
+        <div class="pi-nombre">${p.nombre}</div>
+        <div class="pi-tipo">${p.tipo}</div>
+      </div>
+      <button class="pi-del" onclick="event.stopPropagation();showToast('Plantilla eliminada')">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>`).join('');
+}
+
+function selPlantilla(id){
+  PLANTILLAS.forEach(p => p.active = p.id === id);
+  const p = PLANTILLAS.find(x => x.id === id);
+  docColor = p.color;
+  // Actualizar color opts
+  document.querySelectorAll('.col-opt').forEach(el=>{
+    el.classList.toggle('on', el.dataset.color === p.color);
+  });
+  renderPlantillas();
+  updatePreview();
+  showToast('Plantilla: '+p.nombre);
+}
+
+function nuevaPlantilla(){
+  PLANTILLAS.push({id:Date.now(),nombre:'Nueva plantilla',tipo:'Custom',color:docColor,active:false});
+  renderPlantillas();
+  showToast('Plantilla creada — editala y guarda');
+}
+
+/* ══ COLOR ══ */
+function setColor(el){
+  document.querySelectorAll('.col-opt').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  docColor = el.dataset.color;
+  updatePreview();
+}
+
+/* ══ TABS CONFIG ══ */
+function setCpTab(id,btn){
+  document.querySelectorAll('.cp-tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  ['plantillas','restaurante','pedido'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display = t===id?'block':'none';
+  });
+}
+
+/* ══ TABS DOC ══ */
+function setDocTab(id,btn){
+  docView = id;
+  document.querySelectorAll('.pv-tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('pdfView').style.display  = id==='pdf'  ? 'block':'none';
+  document.getElementById('xlView').style.display   = id==='excel'? 'block':'none';
+  updatePreview();
+}
+
+/* ══ LOGO ══ */
+let logoDataURL = null;
+function cargarLogo(input){
+  if(!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    logoDataURL = e.target.result;
+    document.getElementById('logoDrop').innerHTML =
+      `<img src="${logoDataURL}" style="max-height:60px;max-width:160px;object-fit:contain">`;
+    document.getElementById('logoDrop').classList.add('has-logo');
+    updatePreview();
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+/* ══ HELPERS ══ */
+function v(id){ return document.getElementById(id)?.value || ''; }
+function hexToLight(hex){
+  // Calcula version clara del color para fondos
+  return hex+'18';
+}
+function formatDate(str){
+  if(!str) return '';
+  const d = new Date(str+'T12:00:00');
+  return d.toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+}
+function nf(n){ return '$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+/* ══ RENDER PDF ══ */
+function renderPDF(){
+  const col    = docColor;
+  const colL   = col+'15';
+  const nombre = v('rNombre') || 'El Fogon Restaurante';
+  const dir    = v('rDir')    || 'Direccion del restaurante';
+  const recibe = v('rRecibe') || 'Encargado de recepcion';
+  const horario= v('rHorario')|| '07:00 — 10:00 hrs';
+  const tel    = v('rTel')    || '';
+  const fSol   = formatDate(v('pFechaSol')) || '17 de abril de 2026';
+  const fEnt   = formatDate(v('pFechaEnt')) || '18 de abril de 2026';
+  const indica = v('pIndicaciones') || '';
+  const notas  = v('pNotas') || '';
+  const logoHTML = logoDataURL
+    ? `<img src="${logoDataURL}" style="width:64px;height:64px;border-radius:16px;object-fit:contain">`
+    : `<div class="dh-logo-box" style="background:${col}">${nombre.slice(0,2).toUpperCase()}</div>`;
+  const total  = ITEMS_PEDIDO.reduce((a,i)=>a+i.cant*i.pu, 0);
+  const inicialesColor = hexToLight(col);
+
+  const filas = ITEMS_PEDIDO.map((item,idx)=>`
+    <div class="dt-row ${item.libre?'libre':''}" style="${idx%2===1?'background:#FAFAFA':''}">
+      <div class="dt-td">
+        <div>
+          <div class="dt-prod-nombre">${item.nombre}${item.libre?'<span class="dt-libre-tag" style="background:'+colL+';color:'+col+'">Item libre</span>':''}</div>
+          <div class="dt-prod-cat">${item.cat}</div>
+        </div>
+      </div>
+      <div class="dt-td center">
+        <div class="dt-cant-circle" style="background:${colL};color:${col}">${item.cant}</div>
+      </div>
+      <div class="dt-td center" style="color:#888;font-size:11px;">${item.u}</div>
+      <div class="dt-td right dt-precio" style="color:#666;">${nf(item.pu)}</div>
+      <div class="dt-td right dt-subtotal">${nf(item.cant*item.pu)}</div>
+    </div>`).join('');
+
+  document.getElementById('docPdf').innerHTML = `
+    <div class="doc-header" style="--doc-accent:${col}">
+      <div class="dh-top">
+        <div class="dh-logo-wrap">
+          ${logoHTML}
+          <div class="dh-rest-info">
+            <div class="dh-rest-nombre">${nombre}</div>
+            <div class="dh-rest-dir">${dir}<br>Tel: ${tel}</div>
+          </div>
+        </div>
+        <div class="dh-doc-info">
+          <div class="dh-doc-title" style="color:${col}">Orden de<br>Compra</div>
+          <div class="dh-doc-titulo-sub">Purchase Order</div>
+          <div class="dh-folio">Folio <span style="color:${col}">#P-007</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="doc-divider" style="background:linear-gradient(90deg,${col},transparent)"></div>
+    <div class="doc-meta" style="margin:0 48px">
+      <div class="dm-item">
+        <div class="dm-lbl">Fecha solicitud</div>
+        <div class="dm-val">${fSol}</div>
+      </div>
+      <div class="dm-item">
+        <div class="dm-lbl">Fecha entrega</div>
+        <div class="dm-val accent" style="color:${col}">${fEnt}</div>
+      </div>
+      <div class="dm-item">
+        <div class="dm-lbl">Recibe</div>
+        <div class="dm-val">${recibe}</div>
+      </div>
+      <div class="dm-item">
+        <div class="dm-lbl">Horario</div>
+        <div class="dm-val">${horario}</div>
+      </div>
+    </div>
+    <div class="doc-prov">
+      <div>
+        <div class="dp-label">Proveedor</div>
+        <div class="dp-nombre">Distribuidora La Merced S.A.</div>
+        <div class="dp-contact">
+          Contacto: Juan Perez — Ejecutivo de ventas<br>
+          Tel: +52 55 1234 5678<br>
+          ventas@lamerced.com
+        </div>
+      </div>
+      ${indica?`<div class="dp-instrucciones" style="border-left-color:${col}">
+        <div class="dp-inst-lbl">Indicaciones de entrega</div>
+        <div class="dp-inst-txt">${indica}</div>
+      </div>`:''}
+    </div>
+    <div class="doc-tabla">
+      <div class="dt-header" style="background:${col}">
+        <div class="dt-th">Producto</div>
+        <div class="dt-th" style="text-align:center">Cant.</div>
+        <div class="dt-th" style="text-align:center">Unidad</div>
+        <div class="dt-th" style="text-align:right">P. Unit.</div>
+        <div class="dt-th" style="text-align:right">Subtotal</div>
+      </div>
+      <div class="dt-body">${filas}</div>
+      <div class="dt-footer">
+        <div class="df-empty" style="grid-column:1/4"></div>
+        <div class="df-total-row">
+          <div>
+            <div style="font-size:9px;color:#AAA;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Total estimado</div>
+            <div style="font-size:22px;font-weight:700;color:${col};font-variant-numeric:tabular-nums">${nf(total)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="doc-footer-section">
+      ${notas?`<div class="dfs-notas">
+        <div class="dfs-lbl">Notas del pedido</div>
+        <div class="dfs-txt">${notas}</div>
+      </div>`:'<div></div>'}
+      <div class="dfs-firma">
+        <div class="dfs-lbl">Acuse de recibido</div>
+        <div class="dfs-firma-lines">
+          <div class="firma-line"><div class="firma-lbl">Firma del proveedor</div></div>
+          <div class="firma-line"><div class="firma-lbl">Nombre y cargo</div></div>
+          <div class="firma-line"><div class="firma-lbl">Fecha y hora de entrega</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="doc-pie" style="border-top-color:${col}">
+      <div class="dp-ordn">
+        Generado por <strong style="color:${col}">ORDN POS</strong> · Sistema de gestion para restaurantes
+      </div>
+      <div class="dp-pagina">Pagina 1 de 1 · P-007</div>
+    </div>`;
+}
+
+/* ══ RENDER EXCEL ══ */
+function renderExcel(){
+  const col  = docColor;
+  const colL = col+'20';
+  const nombre = v('rNombre') || 'El Fogon Restaurante';
+  const fSol = v('pFechaSol') || '2026-04-18';
+  const fEnt = v('pFechaEnt') || '2026-04-19';
+  const total = ITEMS_PEDIDO.reduce((a,i)=>a+i.cant*i.pu, 0);
+
+  const colWidths = ['240px','60px','60px','90px','100px','110px'];
+  const headers   = ['Producto / Descripcion','Cantidad','Unidad','P. Unitario','Subtotal','Observaciones'];
+
+  const colHeadersHTML = `<div class="xl-col-headers">
+    <div class="xl-col-num" style="height:22px"></div>
+    ${['A','B','C','D','E','F','G'].map((l,i)=>`<div class="xl-col-h" style="width:${colWidths[i]||'80px'}">${l}</div>`).join('')}
+  </div>`;
+
+  function row(num, cells, cls=''){
+    return `<div class="xl-row ${cls}">
+      <div class="xl-row-num">${num}</div>
+      ${cells.map((c,i)=>`<div class="xl-cell ${c.cls||''}" style="width:${colWidths[i]||'80px'};${c.style||''}">${c.v}</div>`).join('')}
+    </div>`;
+  }
+
+  const filas_data = ITEMS_PEDIDO.map((item,i)=>
+    row(i+9,[
+      {v:`<b>${item.nombre}</b><br><span style="font-size:10px;color:#AAA">${item.cat}${item.libre?' — Item libre':''}</span>`,style:'line-height:1.4'},
+      {v:item.cant,cls:'xl-center xl-bold'},
+      {v:item.u,cls:'xl-center'},
+      {v:nf(item.pu),cls:'xl-right'},
+      {v:nf(item.cant*item.pu),cls:'xl-right xl-bold',style:`color:${col}`},
+      {v:item.libre?'Precio a confirmar':''},
+    ],'xl-data-row')
+  ).join('');
+
+  document.getElementById('docExcel').innerHTML = `
+    <div class="xl-ribbon" style="background:${col}">
+      <div class="xl-ribbon-title">ORDN POS — ${nombre} — Orden de Compra P-007.xlsx</div>
+      <div class="xl-tab on">Orden_P007</div>
+      <div class="xl-tab">Resumen</div>
+      <div class="xl-tab">Historial</div>
+    </div>
+    <div class="xl-formula">
+      <div class="xl-cell-ref">E${8+ITEMS_PEDIDO.length+1}</div>
+      <div class="xl-fx">=SUMA(E9:E${8+ITEMS_PEDIDO.length})</div>
+    </div>
+    <div class="xl-sheet">
+      ${colHeadersHTML}
+      ${row(1,[
+        {v:`<b style="font-size:14px;color:${col}">${nombre}</b>`,style:'border-bottom:none'},
+        {v:'',style:'border-bottom:none'},{v:'',style:'border-bottom:none'},
+        {v:'',style:'border-bottom:none'},{v:'',style:'border-bottom:none'},
+        {v:'',style:'border-bottom:none'},
+      ],'xl-title-row')}
+      ${row(2,[
+        {v:'ORDEN DE COMPRA',cls:'xl-bold',style:`color:${col};font-size:13px;letter-spacing:1px`},
+        {v:'',},{v:'',},{v:'',},{v:'Folio: P-007',cls:'xl-right xl-bold'},{v:'',},
+      ],'xl-title-row')}
+      ${row(3,[{v:''},{v:''},{v:''},{v:''},{v:''},{v:''}])}
+      ${row(4,[
+        {v:'Proveedor:',cls:'xl-meta-lbl'},{v:'Distribuidora La Merced',cls:'xl-meta-val xl-bold'},
+        {v:'',},{v:'Fecha solicitud:',cls:'xl-meta-lbl'},{v:fSol,cls:'xl-meta-val'},{v:'',}
+      ])}
+      ${row(5,[
+        {v:'Contacto:',cls:'xl-meta-lbl'},{v:'Juan Perez — +52 55 1234 5678',cls:'xl-meta-val'},
+        {v:'',},{v:'Fecha entrega:',cls:'xl-meta-lbl'},{v:`<b style="color:${col}">${fEnt}</b>`,cls:'xl-meta-val'},{v:'',}
+      ])}
+      ${row(6,[
+        {v:'Recibe:',cls:'xl-meta-lbl'},{v:v('rRecibe')||'Encargado',cls:'xl-meta-val'},
+        {v:'',},{v:'Horario:',cls:'xl-meta-lbl'},{v:v('rHorario')||'07:00-10:00',cls:'xl-meta-val'},{v:'',}
+      ])}
+      ${row(7,[{v:''},{v:''},{v:''},{v:''},{v:''},{v:''}])}
+      ${row(8,headers.map(h=>({v:h,cls:'xl-bold'})),'xl-header-row')}
+      ${filas_data}
+      ${row(8+ITEMS_PEDIDO.length+1,[
+        {v:'',},{v:'',},{v:'',},
+        {v:'TOTAL ESTIMADO',cls:'xl-bold xl-right'},
+        {v:`<b>${nf(total)}</b>`,cls:'xl-right',style:`font-size:13px;color:${col}`},
+        {v:'',}
+      ],'xl-total-row')}
+      ${row(8+ITEMS_PEDIDO.length+2,[
+        {v:`Indicaciones: ${v('pIndicaciones')||'Entregar en puerta trasera de cocina'}`,
+         style:'font-size:10px;color:#666;font-style:italic'},
+        {v:''},{v:''},{v:''},{v:''},{v:''}
+      ],'xl-subtotal-row')}
+      ${row(8+ITEMS_PEDIDO.length+3,[
+        {v:`Notas: ${v('pNotas')||''}`,style:'font-size:10px;color:#888;font-style:italic'},
+        {v:''},{v:''},{v:''},{v:''},{v:''},
+      ])}
+    </div>`;
+}
+
+/* ══ UPDATE ══ */
+function updatePreview(){
+  if(docView==='pdf')   renderPDF();
+  if(docView==='excel') renderExcel();
+}
+
+/* ══ ENVIO ══ */
+function abrirEnvio(){ document.getElementById('envioSheet').classList.add('on');}
+function enviar(tipo){
+  const msgs = {
+    pdf_wa:'PDF enviado por WhatsApp al proveedor',
+    excel_wa:'Excel enviado por WhatsApp al proveedor',
+    email:'Orden enviada por email al proveedor',
+    descargar_pdf:'Descargando PDF...',
+    descargar_excel:'Descargando Excel...',
+    todos:'Enviando PDF + Excel por WhatsApp y Email...'
+  };
+  showToast(msgs[tipo]||'Enviando...');
+  document.getElementById('envioSheet').classList.remove('on');
+}
+
+/* ══ TOAST ══ */
+let tt;
+function showToast(msg){
+  clearTimeout(tt);
+  document.getElementById('tEl').textContent=msg;
+  document.getElementById('tEl').classList.add('on');
+  tt=setTimeout(()=>document.getElementById('tEl').classList.remove('on'),2400);
+}
+
+/* ══ INIT ══ */
+renderPlantillas();
+renderPDF();
+
+// Live update en todos los inputs
+document.querySelectorAll('.ci,.cta').forEach(el=>{
+  el.addEventListener('input', updatePreview);
+});
+</script>
+</body>
+</html>

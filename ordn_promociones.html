@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Promociones — ORDN POS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,171,135,.09);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#48484A;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--purple:#BF5AF2;--blue:#0A84FF;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;height:100vh;display:flex;overflow:hidden;}
+svg{display:block;flex-shrink:0;}
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--s3);display:flex;flex-direction:column;}
+.sb-top{padding:16px 14px 13px;border-bottom:1px solid var(--s3);display:flex;align-items:center;gap:10px;}
+.sb-logo{width:30px;height:30px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--accent),var(--accent2));flex-shrink:0;}
+.sb-logo img{width:100%;height:100%;object-fit:cover;}
+.sb-name{font-size:13px;font-weight:700;}.sb-rest{font-size:10px;color:var(--t2);}
+.sb-scroll{flex:1;overflow-y:auto;padding:8px;}.sb-scroll::-webkit-scrollbar{width:0;}
+.nav{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:9px;cursor:pointer;transition:all .15s;color:var(--t2);font-size:12px;font-weight:500;border:none;background:none;width:100%;text-align:left;font-family:inherit;}
+.nav:hover{background:var(--s2);color:var(--text);}.nav.on{background:var(--ag);color:var(--accent);}
+.nav-ico{width:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-sec{font-size:9px;font-weight:600;color:var(--t3);letter-spacing:.7px;text-transform:uppercase;padding:10px 10px 4px;}
+.sb-bottom{padding:8px;border-top:1px solid var(--s3);}
+.u-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;cursor:pointer;}
+.u-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#1a0800;flex-shrink:0;}
+.u-name{font-size:11px;font-weight:600;}.u-role{font-size:10px;color:var(--t2);}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{height:52px;flex-shrink:0;background:var(--s1);border-bottom:1px solid var(--s3);display:flex;align-items:center;padding:0 20px;gap:12px;}
+.tb-title{font-size:14px;font-weight:700;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:7px;}
+.tbtn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.tbtn-g{background:var(--s2);color:var(--t2);}.tbtn-g:hover{background:var(--s3);color:var(--text);}
+.tbtn-p{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a0800;font-weight:700;}.tbtn-p:hover{opacity:.9;}
+.tabs-bar{display:flex;padding:0 20px;background:var(--s1);border-bottom:1px solid var(--s3);}
+.tab{padding:11px 14px;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;border:none;background:none;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent2);font-weight:600;}
+.content{flex:1;overflow-y:auto;padding:20px;}
+.content::-webkit-scrollbar{width:4px;}.content::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px;}
+.tab-sec{display:none;}.tab-sec.on{display:block;}
+/* PROMO CARDS */
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-bottom:20px;}
+.pc{background:var(--s1);border:1px solid var(--s3);border-radius:14px;overflow:hidden;transition:border .2s;}
+.pc:hover{border-color:var(--s4);}
+.pc.activa{border-color:rgba(48,209,88,.22);}
+.pc.pausada{opacity:.6;}
+.pc-h{padding:14px 14px 10px;display:flex;align-items:flex-start;gap:10px;}
+.pc-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.pc-inf{flex:1;}.pc-n{font-size:13px;font-weight:700;}.pc-tp{font-size:10px;color:var(--t2);margin-top:1px;}
+.badge{padding:2px 7px;border-radius:5px;font-size:9px;font-weight:700;flex-shrink:0;}
+.b-act{background:rgba(48,209,88,.12);color:var(--green);}
+.b-prog{background:rgba(10,132,255,.1);color:var(--blue);}
+.b-pau{background:rgba(255,214,10,.1);color:var(--yellow);}
+.pc-b{padding:0 14px 10px;}
+.pc-desc{font-size:11px;color:var(--t2);line-height:1.5;margin-bottom:8px;}
+.pc-hor{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--t2);padding:7px 9px;background:var(--s2);border-radius:7px;margin-bottom:8px;}
+.pc-rules{margin-bottom:8px;}
+.rule-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:600;margin:2px 2px 0 0;}
+.rp-cond{background:rgba(10,132,255,.1);color:var(--blue);}
+.rp-ben{background:rgba(48,209,88,.1);color:var(--green);}
+.pc-stats{display:flex;gap:14px;}
+.pcs-val{font-size:14px;font-weight:700;}.pcs-lbl{font-size:10px;color:var(--t2);}
+.pc-act{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--s3);}
+.pca{flex:1;padding:7px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.pca-e{background:var(--s2);color:var(--t2);}.pca-e:hover{background:var(--s3);color:var(--text);}
+.pca-t{background:rgba(48,209,88,.1);color:var(--green);}
+.pca-t.p{background:rgba(255,214,10,.1);color:var(--yellow);}
+.pca-del{background:rgba(255,69,58,.08);color:var(--red);}
+/* CALENDAR */
+.cal-wrap{background:var(--s1);border:1px solid var(--s3);border-radius:14px;overflow:auto;margin-bottom:16px;}
+.cal-grid{display:grid;grid-template-columns:52px repeat(7,1fr);min-width:600px;}
+.cal-h{padding:9px 6px;text-align:center;font-size:10px;font-weight:600;color:var(--t2);border-right:1px solid var(--s3);border-bottom:1px solid var(--s3);}
+.cal-h:last-child{border-right:none;}
+.cal-t{padding:5px 7px;font-size:9px;color:var(--t3);display:flex;align-items:center;border-right:1px solid var(--s3);border-bottom:1px solid var(--s3);}
+.cal-c{border-right:1px solid var(--s3);border-bottom:1px solid var(--s3);min-height:30px;position:relative;}
+.cal-c:last-child{border-right:none;}
+.cal-blk{position:absolute;inset:2px;border-radius:4px;display:flex;align-items:center;padding:0 5px;font-size:8px;font-weight:600;overflow:hidden;white-space:nowrap;}
+/* FORM */
+.fc{background:var(--s1);border:1px solid var(--s3);border-radius:12px;padding:18px;margin-bottom:12px;}
+.fc-tit{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.4px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.fr.s{grid-template-columns:1fr;}
+.fl{display:flex;flex-direction:column;gap:4px;}
+.fl label{font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.3px;}
+.fi,.fs,.ft{background:var(--s2);border:1px solid var(--s3);border-radius:7px;padding:8px 11px;color:var(--text);font-size:12px;font-family:inherit;outline:none;transition:border .15s;width:100%;}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--accent2);}
+.ft{resize:vertical;min-height:52px;}
+.fs option{background:#1C1C1E;}
+/* REGLAS */
+.rules-wrap{background:var(--s2);border-radius:10px;padding:14px;margin-bottom:10px;}
+.rules-title{font-size:11px;font-weight:600;color:var(--t2);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.rule-block{background:var(--s1);border:1px solid var(--s3);border-radius:9px;padding:12px;margin-bottom:8px;position:relative;}
+.rule-block:last-child{margin-bottom:0;}
+.rb-type{font-size:11px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.rb-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:6px;}
+.rb-del{position:absolute;top:10px;right:10px;background:none;border:none;color:var(--t3);cursor:pointer;font-size:16px;line-height:1;padding:2px;}
+.rb-del:hover{color:var(--red);}
+.add-rule-btn{width:100%;padding:8px;border-radius:8px;background:none;border:1px dashed var(--s3);color:var(--t2);font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;}
+.add-rule-btn:hover{border-color:var(--accent2);color:var(--accent);}
+/* DIAS/TOGGLES */
+.dias{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.dc{padding:6px 11px;border-radius:7px;font-size:11px;font-weight:600;background:var(--s2);color:var(--t2);cursor:pointer;border:1.5px solid var(--s3);transition:all .15s;user-select:none;}
+.dc.on{background:var(--ag);color:var(--accent);border-color:var(--accent2);}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--s3);}
+.tlbl{font-size:12px;font-weight:500;}.tsub{font-size:10px;color:var(--t2);margin-top:1px;}
+.tsw{width:38px;height:22px;border-radius:11px;background:var(--s3);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.tsw.on{background:var(--green);}
+.tk{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.tsw.on .tk{left:19px;}
+/* TIPO CHIPS */
+.tcs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.tch{padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--s3);background:var(--s2);color:var(--t2);transition:all .15s;}
+.tch.on{background:var(--ag);color:var(--accent);border-color:var(--accent2);}
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.ov.open{opacity:1;pointer-events:all;}
+.mb{background:var(--s1);border-radius:18px;padding:24px;width:640px;max-width:92vw;max-height:88vh;overflow-y:auto;border:1px solid var(--s3);}
+.mb::-webkit-scrollbar{width:4px;}.mb::-webkit-scrollbar-thumb{background:var(--s3);}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.mt{font-size:15px;font-weight:700;}
+.mc{background:none;border:none;color:var(--t2);font-size:22px;cursor:pointer;line-height:1;}
+/* EMPTY */
+.es{text-align:center;padding:50px 20px;}
+.es-ic{font-size:44px;margin-bottom:14px;}.es-t{font-size:15px;font-weight:700;margin-bottom:5px;}.es-s{font-size:12px;color:var(--t2);}
+/* TIPOS GRID */
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:9px;}
+.tr{display:flex;align-items:center;gap:11px;padding:13px;background:var(--s1);border:1px solid var(--s3);border-radius:11px;cursor:pointer;transition:all .15s;}
+.tr:hover{border-color:var(--accent2);}
+.ti{font-size:22px;width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tn{font-size:12px;font-weight:700;}.ts{font-size:10px;color:var(--t2);margin-top:2px;}
+/* TOAST */
+#tp{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--s1);color:#fff;padding:10px 18px;border-radius:11px;font-size:12px;font-weight:500;border-left:4px solid var(--green);box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;}
+#tp.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sb-top">
+    <div class="sb-logo"><img src="./Or_DN.PNG" alt="ORDN"></div>
+    <div><div class="sb-name">ORDN</div><div class="sb-rest" id="sbR">...</div></div>
+  </div>
+  <div class="sb-scroll">
+    <div class="sb-sec">Operación</div>
+    <button class="nav" onclick="location.href='./ordn_dashboard.html'"><span class="nav-ico"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1.2" stroke="#8E8E93" stroke-width="1.3"/><rect x="8" y="1" width="5" height="5" rx="1.2" stroke="#8E8E93" stroke-width="1.3"/><rect x="1" y="8" width="5" height="5" rx="1.2" stroke="#8E8E93" stroke-width="1.3"/><rect x="8" y="8" width="5" height="5" rx="1.2" stroke="#8E8E93" stroke-width="1.3"/></svg></span>Dashboard</button>
+    <button class="nav" onclick="location.href='./ordn_productos.html'"><span class="nav-ico"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1.5 3.5h11l-.9 6H2.4l-.9-6z" stroke="#8E8E93" stroke-width="1.3" stroke-linejoin="round"/></svg></span>Productos</button>
+    <div class="sb-sec">Marketing</div>
+    <button class="nav on"><span class="nav-ico"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.3 2.7L11.5 4l-2.3 2.2.5 3.3L7 8l-2.7 1.5.5-3.3L2.5 4l3.2-.3z" stroke="#FFAB87" stroke-width="1.3" stroke-linejoin="round"/></svg></span>Promociones</button>
+  </div>
+  <div class="sb-bottom">
+    <div class="u-row"><div class="u-av" id="uAv">?</div><div><div class="u-name" id="uN">...</div><div class="u-role" id="uR">—</div></div></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <span class="tb-title">Promociones</span>
+    <div class="tb-right">
+      <button class="tbtn tbtn-g" onclick="setTab('cal',document.querySelectorAll('.tab')[1])">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="9" rx="1.5" stroke="#8E8E93" stroke-width="1.2"/><path d="M1 5h10M4 1v2M8 1v2" stroke="#8E8E93" stroke-width="1.2" stroke-linecap="round"/></svg> Calendario
+      </button>
+      <button class="tbtn tbtn-p" onclick="abrirModal()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1.5v9M1.5 6h9" stroke="#1a0800" stroke-width="1.7" stroke-linecap="round"/></svg> Nueva promoción
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab on" onclick="setTab('act',this)">Activas</button>
+    <button class="tab" onclick="setTab('cal',this)">Calendario</button>
+    <button class="tab" onclick="setTab('tipos',this)">Tipos de promo</button>
+  </div>
+
+  <div class="content">
+    <div class="tab-sec on" id="tab-act">
+      <div class="pg" id="promoGrid"></div>
+      <div class="es" id="esEmpty" style="display:none"><div class="es-ic">🎯</div><div class="es-t">Sin promociones aún</div><div class="es-s">Crea tu primera promo para empezar</div></div>
+    </div>
+
+    <div class="tab-sec" id="tab-cal">
+      <div style="font-size:12px;color:var(--t2);margin-bottom:12px;">Vista semanal — qué promo corre en qué día y hora</div>
+      <div class="cal-wrap">
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+
+    <div class="tab-sec" id="tab-tipos">
+      <div style="font-size:12px;color:var(--t2);margin-bottom:14px;">Elige el tipo de promo para abrir el formulario con los campos correctos</div>
+      <div class="tg">
+        <div class="tr" onclick="abrirModal('happyhour')"><div class="ti" style="background:rgba(191,90,242,.12)">🍹</div><div><div class="tn">Happy Hour</div><div class="ts">Descuento automático por horario</div></div></div>
+        <div class="tr" onclick="abrirModal('condicional')"><div class="ti" style="background:rgba(255,134,96,.12)">🔗</div><div><div class="tn">Promo condicional</div><div class="ts">Se activa al comprar ciertos productos</div></div></div>
+        <div class="tr" onclick="abrirModal('2x1')"><div class="ti" style="background:rgba(10,132,255,.1)">2️⃣</div><div><div class="tn">2x1</div><div class="ts">Compra 2, paga 1</div></div></div>
+        <div class="tr" onclick="abrirModal('3x2')"><div class="ti" style="background:rgba(48,209,88,.1)">3️⃣</div><div><div class="tn">3x2</div><div class="ts">Compra 3, paga 2</div></div></div>
+        <div class="tr" onclick="abrirModal('descuento')"><div class="ti" style="background:rgba(255,214,10,.1)">💰</div><div><div class="tn">Descuento %</div><div class="ts">Porcentaje sobre producto o total</div></div></div>
+        <div class="tr" onclick="abrirModal('combo')"><div class="ti" style="background:rgba(48,209,88,.08)">🎁</div><div><div class="tn">Combo regalo</div><div class="ts">Producto gratis al cumplir condición</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="ov" id="modalOv">
+<div class="mb">
+  <div class="mh"><span class="mt">Nueva Promoción</span><button class="mc" onclick="cerrarModal()">×</button></div>
+
+  <!-- Tipo -->
+  <div class="fc">
+    <div class="fc-tit">Tipo de promoción</div>
+    <div class="tcs" id="tipoChips">
+      <div class="tch on" onclick="selTipo(this,'happyhour')" data-t="happyhour">Happy Hour</div>
+      <div class="tch" onclick="selTipo(this,'condicional')" data-t="condicional">Condicional</div>
+      <div class="tch" onclick="selTipo(this,'2x1')" data-t="2x1">2x1</div>
+      <div class="tch" onclick="selTipo(this,'3x2')" data-t="3x2">3x2</div>
+      <div class="tch" onclick="selTipo(this,'descuento')" data-t="descuento">Descuento %</div>
+      <div class="tch" onclick="selTipo(this,'combo')" data-t="combo">Combo regalo</div>
+    </div>
+  </div>
+
+  <!-- Info -->
+  <div class="fc">
+    <div class="fc-tit">Información general</div>
+    <div class="fr s"><div class="fl"><label>Nombre de la promoción</label><input class="fi" id="fN" type="text" placeholder="Ej: Happy Hour Cocteles · Cerveza con alimento"></div></div>
+    <div class="fr">
+      <div class="fl"><label>Beneficio</label><input class="fi" id="fB" type="text" placeholder="Ej: 2x1, 50% off, Cerveza gratis"></div>
+      <div class="fl"><label>Consumo mínimo (opc.)</label><input class="fi" id="fMin" type="number" placeholder="$0" min="0"></div>
+    </div>
+    <div class="fr s"><div class="fl"><label>Descripción para el mesero</label><textarea class="ft" id="fD" placeholder="Instrucciones al mesero sobre cómo aplicar esta promo..."></textarea></div></div>
+  </div>
+
+  <!-- REGLAS DE ACTIVACIÓN -->
+  <div class="fc" id="fcReglas">
+    <div class="fc-tit">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 3h8M2 6h6M2 9h4" stroke="#FFAB87" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Reglas de activación (condiciones)
+    </div>
+    <div style="font-size:11px;color:var(--t2);margin-bottom:12px;">Define qué debe pasar en el pedido para que la promo se active automáticamente</div>
+
+    <div id="reglasContainer"></div>
+
+    <button class="add-rule-btn" onclick="agregarRegla()">
+      + Agregar condición
+    </button>
+
+    <!-- Separador "ENTONCES" -->
+    <div style="margin:14px 0 8px;display:flex;align-items:center;gap:8px;">
+      <div style="flex:1;height:1px;background:var(--s3);"></div>
+      <span style="font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.5px;">ENTONCES (beneficio)</span>
+      <div style="flex:1;height:1px;background:var(--s3);"></div>
+    </div>
+
+    <div id="beneficiosContainer"></div>
+    <button class="add-rule-btn" onclick="agregarBeneficio()">+ Agregar beneficio</button>
+
+    <!-- Ejemplo en vivo -->
+    <div style="margin-top:14px;padding:12px;background:var(--bg);border-radius:8px;border:1px solid var(--s3);">
+      <div style="font-size:10px;font-weight:600;color:var(--t2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;">Vista previa de la regla</div>
+      <div id="reglaPrev" style="font-size:12px;color:var(--text);line-height:1.6;">
+        Configura las condiciones y beneficios arriba para ver la vista previa
+      </div>
+    </div>
+  </div>
+
+  <!-- HORARIO -->
+  <div class="fc">
+    <div class="fc-tit">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="#FFAB87" stroke-width="1.2"/><path d="M6 3.5V6l1.5 1.5" stroke="#FFAB87" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Horario de activación
+    </div>
+    <div style="font-size:10px;color:var(--t2);margin-bottom:8px;">Días activos</div>
+    <div class="dias" id="diasGrid">
+      <div class="dc on" data-d="1">Lun</div><div class="dc on" data-d="2">Mar</div>
+      <div class="dc on" data-d="3">Mié</div><div class="dc on" data-d="4">Jue</div>
+      <div class="dc on" data-d="5">Vie</div><div class="dc" data-d="6">Sáb</div>
+      <div class="dc" data-d="0">Dom</div>
+      <div class="dc" data-d="all" style="color:var(--accent);border-color:rgba(255,171,135,.3)" onclick="selTodos()">Todos</div>
+    </div>
+    <div class="fr">
+      <div class="fl"><label>Hora inicio</label><input class="fi" id="fHi" type="time" value="17:00"></div>
+      <div class="fl"><label>Hora fin</label><input class="fi" id="fHf" type="time" value="19:00"></div>
+    </div>
+    <div class="fr">
+      <div class="fl"><label>Fecha inicio</label><input class="fi" id="fFi" type="date"></div>
+      <div class="fl"><label>Fecha fin (opcional)</label><input class="fi" id="fFf" type="date"></div>
+    </div>
+    <div class="trow">
+      <div><div class="tlbl">Sin fecha de vencimiento</div><div class="tsub">Corre indefinidamente</div></div>
+      <div class="tsw on" id="swFin" onclick="this.classList.toggle('on');document.getElementById('fFf').disabled=this.classList.contains('on')"><div class="tk"></div></div>
+    </div>
+    <div class="trow">
+      <div><div class="tlbl">Activación automática en horario</div><div class="tsub">Se activa sola sin intervención manual</div></div>
+      <div class="tsw on" id="swAuto" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+    </div>
+    <div class="trow">
+      <div><div class="tlbl">Visible para el mesero al tomar pedido</div><div class="tsub">Aparece como sugerencia en la pantalla de pedido</div></div>
+      <div class="tsw on" id="swVis" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:9px;">
+    <button class="tbtn tbtn-g" style="flex:1;justify-content:center;padding:11px" onclick="guardar('programada')">Guardar borrador</button>
+    <button class="tbtn tbtn-p" style="flex:2;justify-content:center;padding:11px" onclick="guardar('activa')">Activar ahora</button>
+  </div>
+</div>
+</div>
+
+<div id="tp"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./ordn_config.js"></script>
+<script>
+let rid = null, tipoSel = 'happyhour';
+let reglas = [], beneficios = [];
+
+// Catálogos de ejemplo (se cargan desde BD en producción)
+const CAT_PRODUCTOS = [
+  {id:'p1', nombre:'Cerveza XX Lager', cat:'Bebidas'},
+  {id:'p2', nombre:'Cerveza Corona', cat:'Bebidas'},
+  {id:'p3', nombre:'Margarita Clásica', cat:'Cocteles'},
+  {id:'p4', nombre:'Destilado Tequila', cat:'Destilados'},
+  {id:'p5', nombre:'Destilado Mezcal', cat:'Destilados'},
+  {id:'p6', nombre:'Tostadas de Tinga', cat:'Entradas'},
+  {id:'p7', nombre:'Tacos Pastor', cat:'Principales'},
+  {id:'p8', nombre:'Filete de Res', cat:'Principales'},
+  {id:'p9', nombre:'Postre / Flan', cat:'Postres'},
+];
+
+const CAT_CATEGORIAS = [...new Set(CAT_PRODUCTOS.map(p=>p.cat))];
+
+// Datos demo
+let PROMOS = [
+  {
+    id:'pr1', nombre:'Happy Hour Cocteles', tipo:'happyhour', estado:'activa',
+    desc:'50% en todos los cocteles de barra',
+    reglas:[{tipo:'ninguna'}],
+    beneficios:[{tipo:'descuento_pct', valor:50, sobre:'categoria', sobre_val:'Cocteles'}],
+    dias:[1,2,3,4,5], hi:'17:00', hf:'19:00', usosHoy:14, ventas:4200,
+    color:'#BF5AF2', icon:'🍹'
+  },
+  {
+    id:'pr2', nombre:'Cerveza con alimento — 2x1', tipo:'condicional', estado:'activa',
+    desc:'Al comprar cualquier alimento, el cliente puede pedir cervezas 2x1',
+    reglas:[{tipo:'compra_categoria', categoria:'Principales', cantidad:1, op:'>='}],
+    beneficios:[{tipo:'2x1', sobre:'categoria', sobre_val:'Bebidas'}],
+    dias:[0,1,2,3,4,5,6], hi:'12:00', hf:'23:00', usosHoy:8, ventas:2100,
+    color:'#FF8660', icon:'🍺'
+  },
+  {
+    id:'pr3', nombre:'2 Tostadas = Cerveza gratis', tipo:'condicional', estado:'activa',
+    desc:'Al pedir 2 tostadas, se regala 1 cerveza gratis',
+    reglas:[{tipo:'compra_producto', producto:'Tostadas de Tinga', cantidad:2, op:'>='}],
+    beneficios:[{tipo:'regalo', producto:'Cerveza XX Lager', cantidad:1}],
+    dias:[0,1,2,3,4,5,6], hi:'12:00', hf:'23:00', usosHoy:5, ventas:800,
+    color:'#30D158', icon:'🌮'
+  },
+  {
+    id:'pr4', nombre:'3x2 Destilados con alimento', tipo:'condicional', estado:'programada',
+    desc:'Compra un plato fuerte y tus destilados van 3x2',
+    reglas:[
+      {tipo:'compra_categoria', categoria:'Principales', cantidad:1, op:'>='},
+      {tipo:'compra_categoria', categoria:'Destilados', cantidad:3, op:'>='}
+    ],
+    beneficios:[{tipo:'3x2', sobre:'categoria', sobre_val:'Destilados'}],
+    dias:[5,6], hi:'19:00', hf:'23:00', usosHoy:0, ventas:0,
+    color:'#0A84FF', icon:'🥃'
+  },
+];
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const session = await requireAuth('./ordn_login_web.html');
+    if (!session) return;
+    const user = await getCurrentUser();
+    if (!user) return;
+    rid = user.restaurant_id;
+    document.getElementById('sbR').textContent = '@'+(user.restaurants?.slug||'restaurante');
+    document.getElementById('uN').textContent = user.full_name||user.email;
+    document.getElementById('uR').textContent = user.role==='owner'?'Administrador':user.role;
+    document.getElementById('uAv').textContent = (user.full_name||user.email).split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  } catch(e) {}
+  document.getElementById('fFi').value = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('.dc[data-d]:not([data-d="all"])').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+  renderPromos();
+  renderCal();
+});
+
+// ── RENDER PROMOS ──
+function renderPromos(){
+  const g = document.getElementById('promoGrid');
+  const e = document.getElementById('esEmpty');
+  if(!PROMOS.length){ g.innerHTML=''; e.style.display='block'; return; }
+  e.style.display='none';
+  g.innerHTML = PROMOS.map(p=>{
+    const bc = p.estado==='activa'?'b-act':p.estado==='programada'?'b-prog':'b-pau';
+    const bl = p.estado==='activa'?'Activa':p.estado==='programada'?'Programada':'Pausada';
+    const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+    const ds = p.dias.map(d=>dias[d]).join(', ');
+    const reglaStr = reglasToText(p.reglas||[], p.beneficios||[]);
+    return `<div class="pc ${p.estado}">
+      <div class="pc-h">
+        <div class="pc-ico" style="background:${p.color}20">${p.icon}</div>
+        <div class="pc-inf"><div class="pc-n">${p.nombre}</div><div class="pc-tp">${tipoLbl(p.tipo)}</div></div>
+        <span class="badge ${bc}">${bl}</span>
+      </div>
+      <div class="pc-b">
+        <div class="pc-desc">${p.desc}</div>
+        <div class="pc-hor"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="currentColor" stroke-width="1.1"/><path d="M5 3v2l1.3 1.3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>${ds} · ${p.hi}–${p.hf}</div>
+        <div class="pc-rules">${reglaStr}</div>
+        <div class="pc-stats"><div class="pc-stat"><div class="pcs-val">${p.usosHoy}</div><div class="pcs-lbl">Usos hoy</div></div><div class="pc-stat"><div class="pcs-val">${formatMXN(p.ventas)}</div><div class="pcs-lbl">Generado</div></div></div>
+      </div>
+      <div class="pc-act">
+        <button class="pca pca-e" onclick="editar('${p.id}')">Editar</button>
+        <button class="pca pca-t ${p.estado==='activa'?'p':''}" onclick="toggleP('${p.id}')">${p.estado==='activa'?'Pausar':'Activar'}</button>
+        <button class="pca pca-del" onclick="eliminar('${p.id}')">×</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function reglasToText(reglas, beneficios) {
+  if(!reglas.length && !beneficios.length) return '';
+  let parts = [];
+  reglas.forEach(r=>{
+    if(r.tipo==='compra_producto') parts.push(`<span class="rule-pill rp-cond">Si piden ${r.cantidad}+ ${r.producto}</span>`);
+    else if(r.tipo==='compra_categoria') parts.push(`<span class="rule-pill rp-cond">Si piden ${r.cantidad}+ de ${r.categoria}</span>`);
+    else if(r.tipo==='monto_minimo') parts.push(`<span class="rule-pill rp-cond">Consumo min ${formatMXN(r.valor)}</span>`);
+  });
+  beneficios.forEach(b=>{
+    if(b.tipo==='2x1') parts.push(`<span class="rule-pill rp-ben">2x1 en ${b.sobre_val||'producto'}</span>`);
+    else if(b.tipo==='3x2') parts.push(`<span class="rule-pill rp-ben">3x2 en ${b.sobre_val||'producto'}</span>`);
+    else if(b.tipo==='descuento_pct') parts.push(`<span class="rule-pill rp-ben">${b.valor}% off en ${b.sobre_val||'producto'}</span>`);
+    else if(b.tipo==='regalo') parts.push(`<span class="rule-pill rp-ben">Regala ${b.cantidad} ${b.producto}</span>`);
+  });
+  return parts.join(' ');
+}
+
+function tipoLbl(t){
+  const m={happyhour:'Happy Hour',condicional:'Promo condicional','2x1':'2x1','3x2':'3x2',descuento:'Descuento %',combo:'Combo regalo'};
+  return m[t]||t;
+}
+
+// ── CALENDAR ──
+function renderCal(){
+  const HORAS = ['12','13','14','15','16','17','18','19','20','21','22','23'];
+  const DIAS_H = ['Hora','Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  const g = document.getElementById('calGrid');
+  g.innerHTML = '';
+  // headers
+  DIAS_H.forEach(d=>{const h=document.createElement('div');h.className='cal-h';h.textContent=d;g.appendChild(h);});
+  // rows
+  HORAS.forEach(hr=>{
+    const t=document.createElement('div');t.className='cal-t';t.textContent=hr+':00';g.appendChild(t);
+    for(let d=1;d<=7;d++){
+      const c=document.createElement('div');c.className='cal-c';
+      const dIdx=d===7?0:d;
+      const hN=parseInt(hr);
+      PROMOS.filter(p=>p.estado==='activa'&&p.dias.includes(dIdx)).forEach(p=>{
+        const ini=parseInt(p.hi),fin=parseInt(p.hf);
+        if(hN>=ini&&hN<fin){
+          const bl=document.createElement('div');bl.className='cal-blk';
+          bl.style.cssText=`background:${p.color}22;border-left:2px solid ${p.color};color:${p.color};`;
+          bl.textContent=p.nombre;c.appendChild(bl);
+        }
+      });
+      g.appendChild(c);
+    }
+  });
+}
+
+// ── TABS ──
+function setTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab-sec').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');document.getElementById('tab-'+id).classList.add('on');
+}
+
+// ── TOGGLE / ELIMINAR ──
+function toggleP(id){
+  const p=PROMOS.find(x=>x.id===id);if(!p)return;
+  p.estado=p.estado==='activa'?'pausada':'activa';
+  renderPromos();renderCal();toast(p.estado==='activa'?'Promo activada':'Promo pausada');
+}
+function eliminar(id){
+  if(!confirm('¿Eliminar esta promoción?'))return;
+  PROMOS=PROMOS.filter(x=>x.id!==id);renderPromos();renderCal();toast('Promoción eliminada');
+}
+function editar(id){
+  const p=PROMOS.find(x=>x.id===id);if(!p)return;
+  document.getElementById('fN').value=p.nombre;
+  document.getElementById('fD').value=p.desc;
+  document.getElementById('fHi').value=p.hi;
+  document.getElementById('fHf').value=p.hf;
+  tipoSel=p.tipo;
+  document.querySelectorAll('.tch').forEach(c=>c.classList.toggle('on',c.dataset.t===p.tipo));
+  reglas=[...(p.reglas||[])];beneficios=[...(p.beneficios||[])];
+  renderReglas();renderBeneficios();actualizarPrev();
+  document.getElementById('modalOv').classList.add('open');
+}
+
+// ── MODAL ──
+function abrirModal(tipo){
+  tipoSel=tipo||'happyhour';
+  document.querySelectorAll('.tch').forEach(c=>c.classList.toggle('on',c.dataset.t===tipoSel));
+  document.getElementById('fN').value='';document.getElementById('fD').value='';
+  reglas=[];beneficios=[];
+  // Prellenar según tipo
+  if(tipoSel==='2x1') beneficios=[{tipo:'2x1',sobre:'categoria',sobre_val:''}];
+  else if(tipoSel==='3x2') beneficios=[{tipo:'3x2',sobre:'categoria',sobre_val:''}];
+  else if(tipoSel==='happyhour') beneficios=[{tipo:'descuento_pct',valor:50,sobre:'categoria',sobre_val:''}];
+  else if(tipoSel==='combo') beneficios=[{tipo:'regalo',producto:'',cantidad:1}];
+  renderReglas();renderBeneficios();actualizarPrev();
+  document.getElementById('modalOv').classList.add('open');
+}
+function cerrarModal(){document.getElementById('modalOv').classList.remove('open');}
+
+function selTipo(el,t){
+  document.querySelectorAll('.tch').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');tipoSel=t;
+  // Ajustar beneficios default
+  if(!beneficios.length){
+    if(t==='2x1') beneficios=[{tipo:'2x1',sobre:'categoria',sobre_val:''}];
+    else if(t==='3x2') beneficios=[{tipo:'3x2',sobre:'categoria',sobre_val:''}];
+    else if(t==='happyhour') beneficios=[{tipo:'descuento_pct',valor:50,sobre:'categoria',sobre_val:''}];
+    else if(t==='combo') beneficios=[{tipo:'regalo',producto:'',cantidad:1}];
+    renderBeneficios();
+  }
+  actualizarPrev();
+}
+
+function selTodos(){document.querySelectorAll('.dc[data-d]:not([data-d="all"])').forEach(c=>c.classList.add('on'));}
+
+// ── MOTOR DE REGLAS ──
+function agregarRegla(){
+  reglas.push({tipo:'compra_categoria',categoria:'',cantidad:1,op:'>='});
+  renderReglas();actualizarPrev();
+}
+function agregarBeneficio(){
+  beneficios.push({tipo:'descuento_pct',valor:10,sobre:'categoria',sobre_val:''});
+  renderBeneficios();actualizarPrev();
+}
+
+function renderReglas(){
+  const c=document.getElementById('reglasContainer');
+  if(!reglas.length){c.innerHTML='<div style="font-size:11px;color:var(--t3);padding:8px 0 10px;">Sin condiciones — la promo aplica siempre que esté en horario</div>';return;}
+  c.innerHTML=reglas.map((r,i)=>reglaHTML(r,i)).join('');
+  // bind changes
+  c.querySelectorAll('select,input').forEach(el=>{el.addEventListener('change',()=>{syncRegla(el);actualizarPrev();});});
+}
+
+function renderBeneficios(){
+  const c=document.getElementById('beneficiosContainer');
+  if(!beneficios.length){c.innerHTML='<div style="font-size:11px;color:var(--t3);padding:8px 0 10px;">Agrega al menos un beneficio</div>';return;}
+  c.innerHTML=beneficios.map((b,i)=>beneficioHTML(b,i)).join('');
+  c.querySelectorAll('select,input').forEach(el=>{el.addEventListener('change',()=>{syncBeneficio(el);actualizarPrev();});});
+}
+
+function reglaHTML(r,i){
+  const tipoOpts=['compra_producto','compra_categoria','monto_minimo'].map(t=>`<option value="${t}" ${r.tipo===t?'selected':''}>${{compra_producto:'Producto específico',compra_categoria:'Categoría de productos',monto_minimo:'Monto mínimo de consumo'}[t]}</option>`).join('');
+  let campos = '';
+  if(r.tipo==='compra_producto'){
+    const pOpts = CAT_PRODUCTOS.map(p=>`<option value="${p.nombre}" ${r.producto===p.nombre?'selected':''}>${p.nombre}</option>`).join('');
+    campos=`<div class="fl"><label>Cantidad</label><input class="fi" data-ri="${i}" data-k="cantidad" type="number" min="1" value="${r.cantidad||1}"></div>
+    <div class="fl" style="grid-column:span 2"><label>Producto</label><select class="fs" data-ri="${i}" data-k="producto"><option value="">Seleccionar...</option>${pOpts}</select></div>`;
+  } else if(r.tipo==='compra_categoria'){
+    const cOpts = CAT_CATEGORIAS.map(c=>`<option value="${c}" ${r.categoria===c?'selected':''}>${c}</option>`).join('');
+    campos=`<div class="fl"><label>Cantidad mínima</label><input class="fi" data-ri="${i}" data-k="cantidad" type="number" min="1" value="${r.cantidad||1}"></div>
+    <div class="fl" style="grid-column:span 2"><label>Categoría</label><select class="fs" data-ri="${i}" data-k="categoria"><option value="">Seleccionar...</option>${cOpts}</select></div>`;
+  } else if(r.tipo==='monto_minimo'){
+    campos=`<div class="fl" style="grid-column:span 3"><label>Monto mínimo del pedido</label><input class="fi" data-ri="${i}" data-k="valor" type="number" min="0" placeholder="Ej: 200" value="${r.valor||''}"></div>`;
+  }
+  return `<div class="rule-block">
+    <div class="rb-type"><span style="background:rgba(10,132,255,.1);color:var(--blue);padding:2px 7px;border-radius:4px;font-size:9px;">SI</span> Condición ${i+1}</div>
+    <div class="rb-row">
+      <div class="fl" style="grid-column:span 3"><label>Tipo de condición</label><select class="fs" data-ri="${i}" data-k="tipo">${tipoOpts}</select></div>
+      ${campos}
+    </div>
+    <button class="rb-del" onclick="eliminarRegla(${i})">×</button>
+  </div>`;
+}
+
+function beneficioHTML(b,i){
+  const tipoOpts=['2x1','3x2','descuento_pct','regalo'].map(t=>`<option value="${t}" ${b.tipo===t?'selected':''}>${{2:'2x1 (compra 2 paga 1)','2x1':'2x1 (compra 2 paga 1)','3x2':'3x2 (compra 3 paga 2)',descuento_pct:'Descuento %',regalo:'Regalar producto gratis'}[t]}</option>`).join('');
+  let campos='';
+  if(b.tipo==='2x1'||b.tipo==='3x2'){
+    const cOpts=CAT_CATEGORIAS.map(c=>`<option value="${c}" ${b.sobre_val===c?'selected':''}>${c}</option>`).join('');
+    const pOpts=CAT_PRODUCTOS.map(p=>`<option value="${p.nombre}" ${b.sobre_val===p.nombre?'selected':''}>${p.nombre}</option>`).join('');
+    campos=`<div class="fl"><label>Aplica en</label><select class="fs" data-bi="${i}" data-k="sobre"><option value="categoria" ${b.sobre==='categoria'?'selected':''}>Categoría</option><option value="producto" ${b.sobre==='producto'?'selected':''}>Producto</option></select></div>
+    <div class="fl"><label>${b.sobre==='categoria'?'Categoría':'Producto'}</label><select class="fs" data-bi="${i}" data-k="sobre_val"><option value="">Seleccionar...</option>${b.sobre==='categoria'?cOpts:pOpts}</select></div>`;
+  } else if(b.tipo==='descuento_pct'){
+    const cOpts=CAT_CATEGORIAS.map(c=>`<option value="${c}" ${b.sobre_val===c?'selected':''}>${c}</option>`).join('');
+    campos=`<div class="fl"><label>Descuento %</label><input class="fi" data-bi="${i}" data-k="valor" type="number" min="1" max="100" value="${b.valor||10}"></div>
+    <div class="fl"><label>Aplica en categoría</label><select class="fs" data-bi="${i}" data-k="sobre_val"><option value="">Seleccionar...</option>${cOpts}</select></div>`;
+  } else if(b.tipo==='regalo'){
+    const pOpts=CAT_PRODUCTOS.map(p=>`<option value="${p.nombre}" ${b.producto===p.nombre?'selected':''}>${p.nombre}</option>`).join('');
+    campos=`<div class="fl"><label>Cantidad</label><input class="fi" data-bi="${i}" data-k="cantidad" type="number" min="1" value="${b.cantidad||1}"></div>
+    <div class="fl"><label>Producto a regalar</label><select class="fs" data-bi="${i}" data-k="producto"><option value="">Seleccionar...</option>${pOpts}</select></div>`;
+  }
+  return `<div class="rule-block" style="border-color:rgba(48,209,88,.2)">
+    <div class="rb-type"><span style="background:rgba(48,209,88,.1);color:var(--green);padding:2px 7px;border-radius:4px;font-size:9px;">ENTONCES</span> Beneficio ${i+1}</div>
+    <div class="rb-row">
+      <div class="fl"><label>Tipo de beneficio</label><select class="fs" data-bi="${i}" data-k="tipo">${tipoOpts}</select></div>
+      ${campos}
+    </div>
+    <button class="rb-del" onclick="eliminarBeneficio(${i})">×</button>
+  </div>`;
+}
+
+function eliminarRegla(i){reglas.splice(i,1);renderReglas();actualizarPrev();}
+function eliminarBeneficio(i){beneficios.splice(i,1);renderBeneficios();actualizarPrev();}
+
+function syncRegla(el){
+  const i=parseInt(el.dataset.ri), k=el.dataset.k;
+  if(i===undefined||!k)return;
+  reglas[i][k]=el.type==='number'?Number(el.value):el.value;
+  if(k==='tipo') renderReglas(); // re-render para mostrar campos correctos
+}
+function syncBeneficio(el){
+  const i=parseInt(el.dataset.bi), k=el.dataset.k;
+  if(i===undefined||!k)return;
+  beneficios[i][k]=el.type==='number'?Number(el.value):el.value;
+  if(k==='tipo'||k==='sobre') renderBeneficios();
+}
+
+function actualizarPrev(){
+  const condTxt = reglas.map(r=>{
+    if(r.tipo==='compra_producto') return `el cliente pide ${r.cantidad||1}+ ${r.producto||'[producto]'}`;
+    if(r.tipo==='compra_categoria') return `el cliente pide ${r.cantidad||1}+ de ${r.categoria||'[categoría]'}`;
+    if(r.tipo==='monto_minimo') return `el consumo es mayor a ${formatMXN(r.valor||0)}`;
+    return '';
+  }).filter(Boolean).join(' Y ');
+
+  const benTxt = beneficios.map(b=>{
+    if(b.tipo==='2x1') return `aplica 2x1 en ${b.sobre_val||'[categoría/producto]'}`;
+    if(b.tipo==='3x2') return `aplica 3x2 en ${b.sobre_val||'[categoría/producto]'}`;
+    if(b.tipo==='descuento_pct') return `se aplica ${b.valor||0}% de descuento en ${b.sobre_val||'[categoría]'}`;
+    if(b.tipo==='regalo') return `se regala ${b.cantidad||1} ${b.producto||'[producto]'} sin costo`;
+    return '';
+  }).filter(Boolean).join(' y ');
+
+  const hi=document.getElementById('fHi')?.value||'--:--';
+  const hf=document.getElementById('fHf')?.value||'--:--';
+  const dias = [...document.querySelectorAll('.dc[data-d].on:not([data-d="all"])')].map(c=>{
+    const m=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];return m[parseInt(c.dataset.d)];
+  }).join(', ')||'[días]';
+
+  let txt = `Horario: ${dias} de ${hi} a ${hf}\n`;
+  if(condTxt) txt += `Si ${condTxt}\n`;
+  txt += benTxt ? `Entonces: ${benTxt}` : 'Sin beneficio definido aún';
+
+  document.getElementById('reglaPrev').textContent = txt;
+}
+
+// ── GUARDAR ──
+function guardar(estado){
+  const nombre=document.getElementById('fN').value.trim();
+  if(!nombre){toast('Agrega un nombre');return;}
+  if(!beneficios.length){toast('Agrega al menos un beneficio');return;}
+
+  const dias=[...document.querySelectorAll('.dc[data-d].on:not([data-d="all"])')].map(c=>parseInt(c.dataset.d));
+  if(!dias.length){toast('Selecciona al menos un día');return;}
+
+  const colores={happyhour:'#BF5AF2',condicional:'#FF8660','2x1':'#0A84FF','3x2':'#30D158',descuento:'#FFD60A',combo:'#FF453A'};
+  const iconos={happyhour:'🍹',condicional:'🔗','2x1':'2️⃣','3x2':'3️⃣',descuento:'💰',combo:'🎁'};
+
+  PROMOS.push({
+    id:'pr'+Date.now(), nombre, tipo:tipoSel, estado,
+    desc:document.getElementById('fD').value,
+    reglas:[...reglas], beneficios:[...beneficios],
+    dias, hi:document.getElementById('fHi').value, hf:document.getElementById('fHf').value,
+    usosHoy:0, ventas:0, color:colores[tipoSel]||'#FFAB87', icon:iconos[tipoSel]||'⭐'
+  });
+  // TODO: await db.from('promotions').insert({restaurant_id:rid,...});
+  renderPromos();renderCal();cerrarModal();
+  toast(estado==='activa'?'Promoción activada':'Borrador guardado');
+}
+
+let tT;
+function toast(m){clearTimeout(tT);const e=document.getElementById('tp');e.textContent=m;e.classList.add('show');tT=setTimeout(()=>e.classList.remove('show'),2400);}
+</script>
+</body>
+</html>

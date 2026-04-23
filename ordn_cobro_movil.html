@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ORDN — Cobro Móvil</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.12);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#48484A;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;--purple:#BF5AF2;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Rounded','SF Pro Display',system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 16px 10px;background:var(--bg);border-bottom:1px solid var(--s2);flex-shrink:0;}
+.tb-back{display:flex;align-items:center;gap:4px;padding:7px 10px;border-radius:10px;background:var(--s1);border:1px solid var(--s2);color:var(--t2);font-size:13px;cursor:pointer;flex-shrink:0;}
+.tb-back:active{background:var(--s2);}
+.tb-info{flex:1;min-width:0;}
+.tb-title{font-size:15px;font-weight:700;}
+.tb-badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:600;margin-top:2px;}
+.badge-open{background:var(--ag);color:var(--accent);}
+.badge-cobro{background:rgba(191,90,242,.1);color:var(--purple);}
+.badge-done{background:rgba(48,209,88,.1);color:var(--green);}
+.tb-timer{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--t2);flex-shrink:0;}
+
+/* ── TABS VISTA ── */
+.view-tabs{display:flex;padding:10px 16px 0;background:var(--bg);flex-shrink:0;border-bottom:1.5px solid var(--s2);}
+.vtab{flex:1;padding:10px 0;text-align:center;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;border:none;background:none;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;}
+.vtab.active{color:var(--accent);border-bottom-color:var(--accent2);}
+.vtab-badge{display:inline-flex;align-items:center;justify-content:center;background:var(--accent2);color:#111;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;padding:0 4px;margin-left:4px;vertical-align:middle;}
+
+/* ── CONTENIDO ── */
+.view-content{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.vista{display:none;flex-direction:column;height:100%;}
+.vista.active{display:flex;}
+
+/* ── VISTA CUENTA ── */
+.cuenta-scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding-bottom:8px;}
+.cuenta-scroll::-webkit-scrollbar{display:none;}
+.comensal-header{display:flex;align-items:center;gap:8px;padding:10px 16px 4px;font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;}
+.comensal-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.item-row{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;}
+.item-row.cancelado{opacity:.4;}
+.ir-qty{width:24px;height:24px;border-radius:7px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--t2);flex-shrink:0;margin-top:1px;}
+.ir-info{flex:1;min-width:0;}
+.ir-name{font-size:14px;font-weight:600;}
+.ir-mods{font-size:12px;color:var(--t2);margin-top:2px;}
+.ir-ajuste{font-size:12px;color:var(--red);margin-top:1px;}
+.ir-regalo{font-size:12px;color:var(--green);margin-top:1px;font-weight:600;}
+.ir-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+.ir-price{font-size:14px;font-weight:700;color:var(--t2);}
+.ir-price.gratis{color:var(--green);}
+.ir-price.cancel{text-decoration:line-through;}
+.ir-del{width:28px;height:28px;border-radius:8px;background:rgba(255,69,58,.1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ir-del:active{background:rgba(255,69,58,.2);}
+
+/* Descuento activo */
+.desc-bar{padding:8px 16px;background:rgba(255,214,10,.04);border-top:1px solid rgba(255,214,10,.12);border-bottom:1px solid rgba(255,214,10,.12);display:none;align-items:center;gap:8px;font-size:12px;color:var(--yellow);}
+.desc-bar.show{display:flex;}
+.desc-remove{background:none;border:none;color:var(--t3);cursor:pointer;font-size:12px;margin-left:auto;}
+
+/* Footer cuenta */
+.cuenta-footer{padding:12px 16px;border-top:1px solid var(--s2);background:var(--bg);flex-shrink:0;}
+.totales-cuenta{margin-bottom:12px;}
+.tc-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;}
+.tc-row .lbl{color:var(--t2);}
+.tc-row.main .lbl{font-size:15px;font-weight:700;color:var(--text);}
+.tc-row.main .val{font-size:22px;font-weight:800;color:var(--accent);}
+.cuenta-btns{display:flex;gap:8px;}
+.btn-desc{flex:1;height:48px;border-radius:13px;background:rgba(255,214,10,.08);border:1px solid rgba(255,214,10,.2);color:var(--yellow);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;}
+.btn-desc:active{opacity:.8;}
+.btn-cobrar-main{flex:2;height:48px;border-radius:13px;background:linear-gradient(135deg,var(--accent2),#E8603A);border:none;color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;}
+.btn-cobrar-main:active{transform:scale(.97);}
+
+/* ── VISTA PAGO ── */
+.pago-scroll{flex:1;overflow-y:auto;scrollbar-width:none;}
+.pago-scroll::-webkit-scrollbar{display:none;}
+
+.balance-sec{padding:14px 16px;border-bottom:1px solid var(--s2);}
+.bal-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.bal-total{font-size:13px;color:var(--t2);}
+.bal-total strong{font-size:15px;font-weight:700;color:var(--text);}
+.bal-cobrado{font-size:13px;color:var(--green);}
+.bal-cobrado strong{font-size:15px;font-weight:700;}
+.progress-bg{height:6px;background:var(--s2);border-radius:3px;overflow:hidden;margin-bottom:10px;}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),#25A244);transition:width .4s ease;}
+.bal-pend{display:flex;justify-content:space-between;align-items:center;}
+.bal-pend-lbl{font-size:13px;color:var(--t2);}
+.bal-pend-val{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;}
+.pend-active{color:var(--accent);}
+.pend-done{color:var(--green);}
+
+.sec-block{padding:14px 16px;border-bottom:1px solid var(--s2);}
+.sec-label{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+
+/* Pagos */
+.pagos-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+.pago-line{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;}
+.pago-line.confirmed{border-color:rgba(48,209,88,.2);background:rgba(48,209,88,.03);}
+.pl-ico{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pl-info{flex:1;}
+.pl-nombre{font-size:14px;font-weight:600;}
+.pl-comm{font-size:11px;color:var(--t2);margin-top:1px;}
+.pl-monto{font-size:15px;font-weight:800;color:var(--green);flex-shrink:0;}
+.pl-del{width:30px;height:30px;border-radius:9px;background:rgba(255,69,58,.1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pl-del:active{background:rgba(255,69,58,.2);}
+
+.btn-add-pago{width:100%;height:50px;border-radius:14px;background:var(--s1);border:1.5px dashed var(--s3);color:var(--t2);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-add-pago:active{background:var(--s2);}
+
+.btn-wapp-link{width:100%;height:46px;border-radius:12px;background:rgba(48,209,88,.06);border:1.5px solid rgba(48,209,88,.2);color:var(--green);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;}
+.btn-wapp-link:active{background:rgba(48,209,88,.12);}
+
+/* Propina */
+.prop-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.prop-chip{padding:8px 14px;border-radius:20px;background:var(--s2);border:1px solid var(--s3);color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;}
+.prop-chip.on{background:rgba(48,209,88,.08);border-color:var(--green);color:var(--green);}
+.prop-chip:active{transform:scale(.93);}
+.prop-input{width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:16px;font-family:inherit;font-weight:700;outline:none;}
+.prop-input:focus{border-color:var(--accent);}
+.prop-input::placeholder{color:var(--t3);font-weight:400;}
+.prop-note{font-size:11px;color:var(--t3);margin-top:6px;line-height:1.4;}
+
+/* Facturación toggle */
+.factura-toggle-row{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:2px 0;}
+.factura-lbl{font-size:15px;font-weight:600;}
+.factura-sub{font-size:12px;color:var(--t2);margin-top:2px;}
+.toggle-sw{width:44px;height:26px;background:var(--s3);border-radius:13px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.toggle-sw.on{background:var(--green);}
+.toggle-knob{position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.toggle-sw.on .toggle-knob{left:21px;}
+.factura-form{margin-top:14px;display:none;flex-direction:column;gap:10px;}
+.factura-form.show{display:flex;}
+.ff-label{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.ff-input{width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;font-weight:600;outline:none;text-transform:uppercase;}
+.ff-input:focus{border-color:var(--accent);}
+.ff-input::placeholder{color:var(--t3);font-weight:400;text-transform:none;}
+.ff-select{width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;}
+.ff-select option{background:var(--s2);}
+.rfc-status{font-size:11px;margin-top:4px;}
+.rfc-ok{color:var(--green);}
+.rfc-error{color:var(--red);}
+
+/* Footer pago */
+.pago-footer{padding:12px 16px 24px;border-top:1px solid var(--s2);background:var(--bg);flex-shrink:0;}
+.pf-totales{margin-bottom:12px;}
+.pf-row{display:flex;justify-content:space-between;font-size:13px;padding:2px 0;}
+.pf-row .lbl{color:var(--t2);}
+.pf-row.main .lbl{font-size:14px;font-weight:700;color:var(--text);}
+.pf-row.main .val{font-size:20px;font-weight:800;color:var(--accent);}
+.btn-cerrar-mesa{width:100%;height:54px;border-radius:15px;border:none;background:linear-gradient(135deg,var(--green),#25A244);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(48,209,88,.25);}
+.btn-cerrar-mesa:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;}
+.btn-cerrar-mesa:active{transform:scale(.97);}
+.btn-ticket-wapp{width:100%;height:44px;border-radius:13px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-ticket-wapp:active{background:var(--s2);}
+
+/* ══ SHEETS ══ */
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);z-index:200;display:none;align-items:flex-end;}
+.sheet-overlay.open{display:flex;animation:fadeIn .18s;}
+.sheet{background:var(--s1);border-radius:24px 24px 0 0;width:100%;max-height:90dvh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,28px);animation:slideUp .22s ease;scrollbar-width:none;}
+.sheet::-webkit-scrollbar{display:none;}
+.sheet-handle{width:40px;height:4px;background:var(--s3);border-radius:2px;margin:14px auto 0;}
+.sheet-header{padding:16px 20px 12px;border-bottom:1px solid var(--s2);}
+.sh-title{font-size:18px;font-weight:800;}
+.sh-sub{font-size:13px;color:var(--t2);margin-top:4px;}
+.sheet-body{padding:0 20px;}
+
+/* Modal formas de pago */
+.forma-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 0 0;}
+.fm-btn{padding:14px 8px;border-radius:12px;background:var(--s2);border:1.5px solid var(--s3);color:var(--t2);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:7px;}
+.fm-btn:active{transform:scale(.94);}
+.fm-btn.on{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+.fm-ico{width:26px;height:26px;display:flex;align-items:center;justify-content:center;}
+
+.monto-wrap{padding:14px 0 0;}
+.monto-label{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.monto-input{width:100%;height:54px;padding:0 16px;background:var(--s2);border:1.5px solid var(--s3);border-radius:14px;color:var(--text);font-size:22px;font-family:inherit;font-weight:800;outline:none;font-variant-numeric:tabular-nums;}
+.monto-input:focus{border-color:var(--accent2);}
+.monto-input::placeholder{color:var(--t3);font-weight:400;font-size:16px;}
+.pay-preview{padding:10px 14px;background:var(--s2);border-radius:10px;display:none;justify-content:space-between;font-size:13px;margin-top:8px;}
+.pay-preview.show{display:flex;}
+
+.sheet-btns{display:flex;gap:8px;padding:16px 0 0;}
+.sh-btn{flex:1;height:52px;border-radius:14px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+.sh-btn.primary{background:linear-gradient(135deg,var(--accent2),#E8603A);border:none;color:#fff;box-shadow:0 4px 16px rgba(255,100,50,.3);}
+.sh-btn.primary:active{transform:scale(.97);}
+.sh-btn.danger{background:rgba(255,69,58,.1);border-color:rgba(255,69,58,.2);color:var(--red);}
+
+/* Chips motivo */
+.reason-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;}
+.rc{padding:7px 13px;border-radius:10px;background:var(--s2);border:1.5px solid var(--s3);color:var(--t2);font-size:13px;cursor:pointer;}
+.rc:active{transform:scale(.93);}
+.rc.on{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+.sheet-textarea{width:100%;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;padding:12px 14px;font-family:inherit;outline:none;resize:none;margin-top:10px;}
+.sheet-textarea:focus{border-color:var(--accent2);}
+
+/* Tipo descuento */
+.tipo-btns{display:flex;gap:8px;margin-top:8px;}
+.tipo-btn{flex:1;height:44px;border-radius:12px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.tipo-btn.on{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+
+.field-wrap{margin-top:12px;}
+.field-label{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+.field-input{width:100%;height:50px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:13px;color:var(--text);font-size:18px;font-family:inherit;font-weight:700;outline:none;}
+.field-input:focus{border-color:var(--accent2);}
+
+/* SUCCESS */
+.success-overlay{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;z-index:300;}
+.success-overlay.open{display:flex;animation:fadeIn .2s;}
+.success-check{width:80px;height:80px;border-radius:50%;background:rgba(48,209,88,.1);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;animation:popIn .35s .1s both;}
+.success-card{background:var(--s1);border:1px solid var(--s2);border-radius:16px;padding:18px 20px;width:100%;max-width:320px;}
+
+/* TOAST */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--s1);border:1px solid var(--s2);border-radius:13px;padding:10px 18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(60px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@keyframes popIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Terminal de pago */
+.fm-terminal { border-color: rgba(10,132,255,.35) !important; color: #0A84FF !important; background: rgba(10,132,255,.08) !important; position:relative; }
+.fm-terminal.activa { border-color: #0A84FF !important; background: rgba(10,132,255,.18) !important; }
+.terminal-dot { position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:#30D158;display:none; }
+.terminal-dot.on { display:block; animation: pulse-dot 1.4s infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.3} }
+.terminal-sheet { position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1100;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s; }
+.terminal-sheet.open { opacity:1;pointer-events:all; }
+.terminal-body { background:var(--s1);border-radius:20px 20px 0 0;padding:24px 20px 32px;width:100%;border-top:1px solid var(--s3); }
+.terminal-title { font-size:16px;font-weight:700;margin-bottom:4px; }
+.terminal-sub { font-size:12px;color:var(--t2);margin-bottom:20px; }
+.terminal-monto { font-size:36px;font-weight:800;letter-spacing:-.5px;margin-bottom:20px;color:var(--accent); }
+.terminal-options { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px; }
+.term-opt { padding:14px;border-radius:12px;background:var(--s2);border:1.5px solid var(--s3);text-align:center;cursor:pointer;transition:all .15s; }
+.term-opt:active { transform:scale(.97); }
+.term-opt.on { border-color:var(--accent2);background:var(--ag); }
+.term-opt-name { font-size:13px;font-weight:600;margin-bottom:2px; }
+.term-opt-desc { font-size:10px;color:var(--t2); }
+.btn-send-terminal { width:100%;padding:15px;border-radius:13px;background:linear-gradient(135deg,#0A84FF,#0060C7);border:none;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit; }
+.terminal-status { display:none;text-align:center;padding:20px 0; }
+.terminal-status.show { display:block; }
+.ts-icon { font-size:40px;margin-bottom:10px; }
+.ts-msg { font-size:15px;font-weight:600;margin-bottom:4px; }
+.ts-sub { font-size:12px;color:var(--t2); }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="tb-back" onclick="showToast('Volviendo a mesas')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+  </button>
+  <div class="tb-info">
+    <div class="tb-title">Mesa 7 — Cobro</div>
+    <div class="tb-badge badge-open" id="estadoBadge">Ocupada</div>
+  </div>
+  <div class="tb-timer" id="timerNum">01:24</div>
+</div>
+
+<!-- TABS -->
+<div class="view-tabs">
+  <button class="vtab active" onclick="setVista('cuenta',this)">Cuenta</button>
+  <button class="vtab" onclick="setVista('pago',this)">
+    Cobro <span class="vtab-badge" id="pagosCountBadge">0</span>
+  </button>
+</div>
+
+<div class="view-content">
+
+  <!-- ═══ VISTA CUENTA ═══ -->
+  <div class="vista active" id="vistaCuenta">
+    <div class="cuenta-scroll" id="cuentaScroll">
+      <!-- C1 -->
+      <div class="comensal-header"><div class="comensal-dot" style="background:#FF9F0A"></div>Comensal 1</div>
+      <div class="item-row" data-price="420">
+        <div class="ir-qty">1</div>
+        <div class="ir-info">
+          <div class="ir-name">Filete de Res</div>
+          <div class="ir-mods">3/4 · Extra salsa</div>
+        </div>
+        <div class="ir-right">
+          <div class="ir-price">$420</div>
+          <button class="ir-del" onclick="abrirCancelSheet(this,'Filete de Res','$420')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="item-row" data-price="130">
+        <div class="ir-qty">1</div>
+        <div class="ir-info">
+          <div class="ir-name">Margarita clasica</div>
+          <div class="ir-mods">Con hielo · Sin sal</div>
+        </div>
+        <div class="ir-right">
+          <div class="ir-price">$130</div>
+          <button class="ir-del" onclick="abrirCancelSheet(this,'Margarita clasica','$130')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- C2 -->
+      <div class="comensal-header"><div class="comensal-dot" style="background:#30D158"></div>Comensal 2</div>
+      <div class="item-row" data-price="320">
+        <div class="ir-qty">1</div>
+        <div class="ir-info">
+          <div class="ir-name">Pesca del dia</div>
+          <div class="ir-mods">Zarandeado</div>
+          <div class="ir-ajuste">Sin cebolla · Sin chile</div>
+        </div>
+        <div class="ir-right">
+          <div class="ir-price">$320</div>
+          <button class="ir-del" onclick="abrirCancelSheet(this,'Pesca del dia','$320')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="item-row" data-price="200">
+        <div class="ir-qty">1</div>
+        <div class="ir-info">
+          <div class="ir-name">Monte Xanic Chard.</div>
+          <div class="ir-mods">Copa</div>
+        </div>
+        <div class="ir-right">
+          <div class="ir-price">$200</div>
+          <button class="ir-del" onclick="abrirCancelSheet(this,'Monte Xanic Chard.','$200')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- C3 -->
+      <div class="comensal-header"><div class="comensal-dot" style="background:#0A84FF"></div>Comensal 3</div>
+      <div class="item-row" data-price="290">
+        <div class="ir-qty">1</div>
+        <div class="ir-info">
+          <div class="ir-name">Arrachera</div>
+          <div class="ir-mods">Termino medio · Tortilla de maiz</div>
+        </div>
+        <div class="ir-right">
+          <div class="ir-price">$290</div>
+          <button class="ir-del" onclick="abrirCancelSheet(this,'Arrachera','$290')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="item-row" data-price="0">
+        <div class="ir-qty" style="background:rgba(48,209,88,.1);color:var(--green)">1</div>
+        <div class="ir-info">
+          <div class="ir-name">Agua natural</div>
+          <div class="ir-regalo">Cortesia — 3 Arracheras = Bebida gratis</div>
+        </div>
+        <div class="ir-right">
+          <div class="ir-price gratis">GRATIS</div>
+        </div>
+      </div>
+      <div class="item-row" data-price="110">
+        <div class="ir-qty">2</div>
+        <div class="ir-info">
+          <div class="ir-name">Carajillo</div>
+          <div class="ir-mods">Frio · 2x1 aplicado</div>
+        </div>
+        <div class="ir-right">
+          <div class="ir-price">$110</div>
+          <button class="ir-del" onclick="abrirCancelSheet(this,'Carajillo x2','$110')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Descuento activo -->
+    <div class="desc-bar" id="descBar">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span id="descTexto">Descuento</span>
+      <button class="desc-remove" onclick="quitarDescuento()">Quitar</button>
+    </div>
+
+    <!-- Footer -->
+    <div class="cuenta-footer">
+      <div class="totales-cuenta">
+        <div class="tc-row"><span class="lbl">Subtotal</span><span class="val" id="subtotalValM">$1,470</span></div>
+        <div class="tc-row" id="descRowM" style="display:none"><span class="lbl" id="descLblM">Descuento</span><span class="val" style="color:var(--yellow)" id="descValM">-$0</span></div>
+        <div class="tc-row main"><span class="lbl">Total</span><span class="val" id="totalValM">$1,470</span></div>
+      </div>
+      <div class="cuenta-btns">
+        <button class="btn-desc" onclick="abrirDescSheet()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Desc.
+        </button>
+        <button class="btn-cobrar-main" id="btnCobrarM" onclick="irACobro()">Cobrar $1,470</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ VISTA PAGO ═══ -->
+  <div class="vista" id="vistaPago">
+    <div class="pago-scroll">
+      <!-- Balance -->
+      <div class="balance-sec">
+        <div class="bal-row">
+          <div class="bal-total">Total: <strong id="bTotalM">$1,470.00</strong></div>
+          <div class="bal-cobrado">Cobrado: <strong id="bCobradoM">$0.00</strong></div>
+        </div>
+        <div class="progress-bg"><div class="progress-fill" id="progressFillM" style="width:0%"></div></div>
+        <div class="bal-pend">
+          <span class="bal-pend-lbl">Pendiente</span>
+          <span class="bal-pend-val pend-active" id="bPendienteM">$1,470.00</span>
+        </div>
+      </div>
+
+      <!-- Pagos -->
+      <div class="sec-block">
+        <div class="sec-label">Pagos registrados</div>
+        <div class="pagos-list" id="pagosListM"></div>
+        <button class="btn-add-pago" onclick="abrirAddPagoSheet()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Agregar forma de pago
+        </button>
+        <button class="btn-wapp-link" onclick="generarLinkPago()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+          Link de pago por WhatsApp
+        </button>
+      </div>
+
+      <!-- Propina -->
+      <div class="sec-block">
+        <div class="sec-label">Propina — Carlos M.</div>
+        <div class="prop-chips">
+          <div class="prop-chip" onclick="setPropina(this,0)">Sin propina</div>
+          <div class="prop-chip" onclick="setPropina(this,10)">10%</div>
+          <div class="prop-chip on" onclick="setPropina(this,15)">15%</div>
+          <div class="prop-chip" onclick="setPropina(this,20)">20%</div>
+          <div class="prop-chip" onclick="setPropina(this,'custom')">Otro</div>
+        </div>
+        <input class="prop-input" id="propinaInputM" type="number" placeholder="$0.00" value="220">
+        <div class="prop-note">La propina no forma parte del total de ventas</div>
+      </div>
+
+      <!-- Facturación -->
+      <div class="sec-block">
+        <div class="factura-toggle-row" onclick="toggleFactura()">
+          <div>
+            <div class="factura-lbl">Facturacion</div>
+            <div class="factura-sub">El cliente requiere factura fiscal</div>
+          </div>
+          <div class="toggle-sw" id="facturaToggleM"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="factura-form" id="facturaFormM">
+          <div>
+            <div class="ff-label">RFC</div>
+            <input class="ff-input" id="rfcInputM" type="text" placeholder="XAXX010101000" maxlength="13" oninput="validarRFC(this)">
+            <div class="rfc-status" id="rfcStatusM"></div>
+          </div>
+          <div>
+            <div class="ff-label">Razon social</div>
+            <input class="ff-input" type="text" placeholder="Nombre o empresa">
+          </div>
+          <div>
+            <div class="ff-label">Uso de CFDI</div>
+            <select class="ff-select">
+              <option>G03 — Gastos en general</option>
+              <option>G01 — Adquisicion de mercancias</option>
+              <option>S01 — Sin efectos fiscales</option>
+              <option>626 — Regimen Simplificado de Confianza</option>
+            </select>
+          </div>
+          <div>
+            <div class="ff-label">Correo para CFDI</div>
+            <input class="ff-input" type="email" placeholder="cliente@empresa.com" style="text-transform:none;">
+          </div>
+        </div>
+      </div>
+
+      <div style="height:16px;"></div>
+    </div>
+
+    <!-- Footer pago -->
+    <div class="pago-footer">
+      <div class="pf-totales">
+        <div class="pf-row"><span class="lbl">Cobrado</span><span class="val" style="color:var(--green)" id="pfCobradoM">$0.00</span></div>
+        <div class="pf-row"><span class="lbl">Propina registrada</span><span class="val" style="color:var(--green)">$220.00</span></div>
+        <div class="pf-row main"><span class="lbl">Pendiente</span><span class="val" id="pfPendienteM">$1,470.00</span></div>
+      </div>
+      <button class="btn-cerrar-mesa" id="btnCerrarM" onclick="cerrarMesa()" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+        Cerrar mesa y liberar
+      </button>
+      <button class="btn-ticket-wapp" onclick="showToast('Ticket enviado por WhatsApp')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+        Enviar ticket por WhatsApp
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ SHEET: AGREGAR PAGO ═══ -->
+<div class="sheet-overlay" id="addPagoSheet" onclick="if(event.target===this)cerrarSheet('addPagoSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sh-title">Agregar forma de pago</div>
+      <div class="sh-sub">Selecciona la forma y captura el monto</div>
+    </div>
+    <div class="sheet-body">
+      <div class="forma-grid" id="formaGridM">
+        <button class="fm-btn fm-terminal" onclick="enviarTerminal(this)"><div class="fm-ico" style="position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8M12 18v2"/><path d="M7 9h.01M7 13h.01M11 11h6M11 15h4"/></svg><div class="terminal-dot" id="terminalDot"></div></div>Terminal</button>
+        <button class="fm-btn on" onclick="selForma(this,'Credito',2.3)"><div class="fm-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>Credito</button>
+        <button class="fm-btn" onclick="selForma(this,'Debito',1.8)"><div class="fm-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/><circle cx="17" cy="15" r="2"/></svg></div>Debito</button>
+        <button class="fm-btn" onclick="selForma(this,'Amex',3.5)"><div class="fm-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M5 15h6M5 12h4"/><path d="M15 10l2 5 2-5"/></svg></div>Amex</button>
+        <button class="fm-btn" onclick="selForma(this,'Efectivo',0)"><div class="fm-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1" y="6" width="22" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M5 9v6M19 9v6"/></svg></div>Efectivo</button>
+        <button class="fm-btn" onclick="selForma(this,'Transferencia',0)"><div class="fm-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M15 9l3 3-3 3"/></svg></div>Transfer.</button>
+        <button class="fm-btn" onclick="selForma(this,'Vales',0)"><div class="fm-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h12M6 14h8"/></svg></div>Vales</button>
+        <button class="fm-btn" onclick="selForma(this,'Convenio',0)"><div class="fm-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>Convenio</button>
+        <button class="fm-btn" onclick="selForma(this,'Cta cobrar',0)"><div class="fm-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>Cta cobrar</button>
+        <button class="fm-btn" onclick="selForma(this,'Cortesia',0)"><div class="fm-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg></div>Cortesia</button>
+      </div>
+      <div class="monto-wrap">
+        <div class="monto-label">Monto</div>
+        <input class="monto-input" id="addPagoMontoM" type="number" inputmode="decimal" placeholder="$0.00" oninput="updPayPreviewM()">
+        <div class="pay-preview" id="payPreviewM">
+          <span style="color:var(--t2)">Comision <span id="previewCommM">2.3%</span></span>
+          <span>Neto: <strong style="color:var(--green)" id="previewNetoM">$0.00</strong></span>
+        </div>
+      </div>
+      <div class="sheet-btns">
+        <button class="sh-btn" onclick="cerrarSheet('addPagoSheet')">Cancelar</button>
+        <button class="sh-btn primary" onclick="confirmarPagoM()">Agregar pago</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SHEET: CANCELAR ITEM ═══ -->
+<div class="sheet-overlay" id="cancelSheet" onclick="if(event.target===this)cerrarSheet('cancelSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sh-title">Cancelar elemento</div>
+      <div class="sh-sub" id="cancelSubM">Requiere justificacion. Queda registrado.</div>
+    </div>
+    <div class="sheet-body">
+      <div style="padding-top:14px;">
+        <div class="field-label">Motivo</div>
+        <div class="reason-chips">
+          <div class="rc on" onclick="selRC(this)">Error de captura</div>
+          <div class="rc" onclick="selRC(this)">Platillo no entregado</div>
+          <div class="rc" onclick="selRC(this)">Cliente lo rechazo</div>
+          <div class="rc" onclick="selRC(this)">Otro</div>
+        </div>
+        <textarea class="sheet-textarea" rows="2" placeholder="Notas adicionales (opcional)..."></textarea>
+      </div>
+      <div class="sheet-btns">
+        <button class="sh-btn" onclick="cerrarSheet('cancelSheet')">Cancelar</button>
+        <button class="sh-btn danger" onclick="confirmarCancelM()">Confirmar cancelacion</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SHEET: DESCUENTO ═══ -->
+<div class="sheet-overlay" id="descSheet" onclick="if(event.target===this)cerrarSheet('descSheet')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sh-title">Aplicar descuento</div>
+      <div class="sh-sub">Queda registrado con usuario, hora y motivo.</div>
+    </div>
+    <div class="sheet-body">
+      <div style="padding-top:14px;">
+        <div class="field-label">Tipo de descuento</div>
+        <div class="tipo-btns">
+          <button class="tipo-btn on" id="tipoPctM" onclick="setDescTipoM('pct')">Porcentaje %</button>
+          <button class="tipo-btn" id="tipoAmtM" onclick="setDescTipoM('amt')">Monto fijo $</button>
+        </div>
+        <div class="field-wrap">
+          <div class="field-label" id="descValLabelM">Porcentaje</div>
+          <input class="field-input" id="descValInputM" type="number" inputmode="decimal" placeholder="10">
+        </div>
+        <div class="field-wrap">
+          <div class="field-label">Motivo</div>
+          <div class="reason-chips">
+            <div class="rc on" onclick="selRC(this)">Socio</div>
+            <div class="rc" onclick="selRC(this)">Convenio</div>
+            <div class="rc" onclick="selRC(this)">Cliente frecuente</div>
+            <div class="rc" onclick="selRC(this)">Error</div>
+            <div class="rc" onclick="selRC(this)">Cortesia</div>
+            <div class="rc" onclick="selRC(this)">Otro</div>
+          </div>
+        </div>
+        <textarea class="sheet-textarea" rows="2" placeholder="Notas adicionales (opcional)..."></textarea>
+      </div>
+      <div class="sheet-btns">
+        <button class="sh-btn" onclick="cerrarSheet('descSheet')">Cancelar</button>
+        <button class="sh-btn primary" onclick="aplicarDescuentoM()">Aplicar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="successOverlayM">
+  <div class="success-check"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg></div>
+  <div style="font-size:22px;font-weight:800;text-align:center;">Mesa cerrada</div>
+  <div style="font-size:13px;color:var(--t2);text-align:center;">Mesa 7 esta libre y disponible</div>
+  <div class="success-card">
+    <div style="font-size:10px;color:var(--t2);margin-bottom:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Resumen de cobro</div>
+    <div id="successDesgloseM"></div>
+    <div style="height:1px;background:var(--s2);margin:10px 0;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:14px;font-weight:700;">Total cobrado</span>
+      <span style="font-size:20px;font-weight:800;color:var(--accent)" id="successTotalM">$0.00</span>
+    </div>
+    <div style="font-size:11px;color:var(--green);margin-top:3px;text-align:right">+ $220 propina · Carlos M.</div>
+  </div>
+  <button onclick="document.getElementById('successOverlayM').classList.remove('open')" style="height:46px;padding:0 24px;border-radius:12px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Volver al plano</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toastM">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+  <span id="toastTxtM">Listo</span>
+</div>
+
+<script>
+const TOTAL_BASE = 1470;
+let totalActual = TOTAL_BASE;
+let cobrado = 0;
+let descTipoM = 'pct';
+let selectedFormaM = 'Credito';
+let selectedCommM = 2.3;
+let cancelTargetM = null;
+let pagosLogM = [];
+
+// Timer
+let secs = 84;
+setInterval(()=>{
+  secs++;
+  const m = String(Math.floor(secs/60)).padStart(2,'0');
+  const s = String(secs%60).padStart(2,'0');
+  document.getElementById('timerNum').textContent = m+':'+s;
+},1000);
+
+// Vistas
+function setVista(v, btn) {
+  document.querySelectorAll('.vtab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('vistaCuenta').classList.toggle('active', v==='cuenta');
+  document.getElementById('vistaPago').classList.toggle('active', v==='pago');
+}
+
+// Ir a cobro desde cuenta
+function irACobro() {
+  document.getElementById('estadoBadge').className = 'tb-badge badge-cobro';
+  document.getElementById('estadoBadge').textContent = 'En cobro';
+  document.querySelectorAll('.vtab')[1].click();
+  showToast('Pasando a cobro');
+}
+
+// Sheets
+function cerrarSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+// Cancelar item
+function abrirCancelSheet(btn, nombre, precio) {
+  cancelTargetM = btn.closest('.item-row');
+  document.getElementById('cancelSubM').textContent = `Cancelar: ${nombre} · ${precio}`;
+  document.getElementById('cancelSheet').classList.add('open');
+}
+
+function confirmarCancelM() {
+  if(cancelTargetM) {
+    cancelTargetM.classList.add('cancelado');
+    cancelTargetM.querySelectorAll('.ir-price').forEach(el=>el.classList.add('cancel'));
+    const delBtn = cancelTargetM.querySelector('.ir-del');
+    if(delBtn) delBtn.style.display='none';
+  }
+  cerrarSheet('cancelSheet');
+  showToast('Elemento cancelado y registrado');
+}
+
+// Descuento
+function abrirDescSheet() { document.getElementById('descSheet').classList.add('open'); }
+
+function setDescTipoM(tipo) {
+  descTipoM = tipo;
+  document.getElementById('tipoPctM').classList.toggle('on', tipo==='pct');
+  document.getElementById('tipoAmtM').classList.toggle('on', tipo==='amt');
+  document.getElementById('descValLabelM').textContent = tipo==='pct' ? 'Porcentaje' : 'Monto fijo';
+}
+
+function aplicarDescuentoM() {
+  const val = document.getElementById('descValInputM').value;
+  if(!val) { showToast('Ingresa el valor del descuento'); return; }
+  const motivo = document.querySelector('#descSheet .rc.on')?.textContent || 'General';
+  const amt = descTipoM==='pct' ? Math.round(TOTAL_BASE*parseFloat(val)/100) : parseFloat(val);
+  const texto = descTipoM==='pct' ? `Desc. ${val}% · ${motivo}` : `Desc. $${val} · ${motivo}`;
+  totalActual = TOTAL_BASE - amt;
+  document.getElementById('descTexto').textContent = texto;
+  document.getElementById('descBar').classList.add('show');
+  document.getElementById('descRowM').style.display = 'flex';
+  document.getElementById('descLblM').textContent = texto;
+  document.getElementById('descValM').textContent = `-$${amt}`;
+  document.getElementById('totalValM').textContent = '$'+totalActual.toLocaleString();
+  document.getElementById('btnCobrarM').textContent = `Cobrar $${totalActual.toLocaleString()}`;
+  updateBalanceM();
+  cerrarSheet('descSheet');
+  showToast('Descuento aplicado');
+}
+
+function quitarDescuento() {
+  totalActual = TOTAL_BASE;
+  document.getElementById('descBar').classList.remove('show');
+  document.getElementById('descRowM').style.display = 'none';
+  document.getElementById('totalValM').textContent = '$'+TOTAL_BASE.toLocaleString();
+  document.getElementById('btnCobrarM').textContent = `Cobrar $${TOTAL_BASE.toLocaleString()}`;
+  updateBalanceM();
+}
+
+// Agregar pago
+function abrirAddPagoSheet() { document.getElementById('addPagoSheet').classList.add('open'); }
+
+function selForma(btn, nombre, comm) {
+  btn.closest('.forma-grid').querySelectorAll('.fm-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  selectedFormaM = nombre;
+  selectedCommM = comm;
+  updPayPreviewM();
+}
+
+function updPayPreviewM() {
+  const v = parseFloat(document.getElementById('addPagoMontoM').value) || 0;
+  const pre = document.getElementById('payPreviewM');
+  if(v <= 0) { pre.classList.remove('show'); return; }
+  pre.classList.add('show');
+  document.getElementById('previewCommM').textContent = selectedCommM+'%';
+  document.getElementById('previewNetoM').textContent = '$'+(v*(1-selectedCommM/100)).toFixed(2);
+}
+
+function confirmarPagoM() {
+  const v = parseFloat(document.getElementById('addPagoMontoM').value) || 0;
+  if(v <= 0) { showToast('Ingresa un monto valido'); return; }
+  const neto = (v*(1-selectedCommM/100)).toFixed(2);
+  const commTxt = selectedCommM > 0 ? `Comision ${selectedCommM}% · Neto: $${neto}` : `Sin comision · Neto: $${v.toFixed(2)}`;
+
+  const colores = {
+    'Credito':['rgba(255,134,96,.1)','#FF8660'],'Debito':['rgba(255,134,96,.08)','#FFAB87'],
+    'Amex':['rgba(10,132,255,.1)','#0A84FF'],'Efectivo':['rgba(48,209,88,.1)','#30D158'],
+    'Transferencia':['rgba(191,90,242,.1)','#BF5AF2'],'Vales':['rgba(255,214,10,.1)','#FFD60A'],
+    'Cortesia':['rgba(48,209,88,.1)','#30D158'],
+  };
+  const [bg, stroke] = colores[selectedFormaM] || ['rgba(255,134,96,.1)','#FF8660'];
+
+  const line = document.createElement('div');
+  line.className = 'pago-line confirmed';
+  line.innerHTML = `
+    <div class="pl-ico" style="background:${bg}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+    <div class="pl-info"><div class="pl-nombre">${selectedFormaM}</div><div class="pl-comm">${commTxt}</div></div>
+    <div class="pl-monto">$${v.toFixed(2)}</div>
+    <button class="pl-del" onclick="eliminarPagoM(this,${v})"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FF453A" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
+  document.getElementById('pagosListM').appendChild(line);
+  cobrado += v;
+  pagosLogM.push({forma: selectedFormaM, monto: v});
+  updateBalanceM();
+  cerrarSheet('addPagoSheet');
+  showToast(`${selectedFormaM} $${v.toFixed(2)} registrado`);
+  // Actualizar badge
+  document.getElementById('pagosCountBadge').textContent = pagosLogM.length;
+}
+
+function eliminarPagoM(btn, monto) {
+  btn.closest('.pago-line').remove();
+  cobrado -= monto;
+  pagosLogM = pagosLogM.filter(p=>p.monto!==monto);
+  updateBalanceM();
+  document.getElementById('pagosCountBadge').textContent = pagosLogM.length;
+  showToast('Pago eliminado');
+}
+
+// Balance
+function updateBalanceM() {
+  const pend = Math.max(0, totalActual - cobrado);
+  const pct = Math.min(100, cobrado/totalActual*100);
+  document.getElementById('bTotalM').textContent = '$'+totalActual.toLocaleString()+'.00';
+  document.getElementById('bCobradoM').textContent = '$'+cobrado.toFixed(2);
+  document.getElementById('bPendienteM').textContent = '$'+pend.toFixed(2);
+  document.getElementById('pfCobradoM').textContent = '$'+cobrado.toFixed(2);
+  document.getElementById('pfPendienteM').textContent = '$'+pend.toFixed(2);
+  document.getElementById('progressFillM').style.width = pct+'%';
+  const pendEl = document.getElementById('bPendienteM');
+  pendEl.className = 'bal-pend-val '+(pend===0?'pend-done':'pend-active');
+  document.getElementById('btnCerrarM').disabled = pend > 0;
+}
+
+// Propina
+function setPropina(btn, val) {
+  document.querySelectorAll('.prop-chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  if(val==='custom') return;
+  document.getElementById('propinaInputM').value = val===0?'':Math.round(totalActual*val/100);
+}
+
+// Facturación
+let facturaActivaM = false;
+let rfcValidoM = false;
+
+function toggleFactura() {
+  facturaActivaM = !facturaActivaM;
+  document.getElementById('facturaToggleM').classList.toggle('on', facturaActivaM);
+  document.getElementById('facturaFormM').classList.toggle('show', facturaActivaM);
+}
+
+function validarRFC(input) {
+  const val = input.value.toUpperCase();
+  input.value = val;
+  const re = /^([A-Z]{3,4})(\d{6})((\d|[A-Z]){3})$/;
+  const idStatus = input.id === 'rfcInputM' ? 'rfcStatusM' : 'rfcStatus';
+  const el = document.getElementById(idStatus);
+  if(!val) { el.textContent=''; rfcValidoM=false; return; }
+  if(val.length >= 12 && re.test(val)) {
+    el.innerHTML='<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="#30D158"/><path d="M3.5 6l1.5 1.5 3-3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg> RFC válido';
+    el.className='rfc-status rfc-ok'; rfcValidoM=true;
+  } else {
+    el.textContent='Formato incorrecto (ej: XAXX010101000)'; el.className='rfc-status rfc-error'; rfcValidoM=false;
+  }
+}
+
+// WhatsApp
+function generarLinkPago() {
+  const pend = Math.max(0, totalActual-cobrado);
+  showToast(`Link de pago por $${pend.toFixed(2)} enviado`);
+}
+
+// ── Cerrar mesa + timbrar CFDI si se solicitó factura ──
+async function cerrarMesa() {
+  const btn = document.getElementById('btnCerrarM');
+  if(btn) btn.disabled = true;
+
+  // 1. Si se pidió factura, intentar timbrar
+  if(facturaActivaM) {
+    const rfc       = document.getElementById('rfcInputM')?.value?.trim();
+    const razon     = document.querySelector('#facturaFormM input[placeholder="Nombre o empresa"]')?.value?.trim();
+    const uso       = document.querySelector('#facturaFormM .ff-select')?.value || 'G03';
+    const correo    = document.querySelector('#facturaFormM input[type="email"]')?.value?.trim();
+
+    if(!rfcValidoM || !rfc) {
+      showToast('RFC inválido — verifica el formato', 'error');
+      if(btn) btn.disabled=false; return;
+    }
+    if(!razon){ showToast('Agrega la razón social', 'error'); if(btn) btn.disabled=false; return; }
+
+    showToast('Timbrando factura...', 'info');
+
+    // Mapear formas de pago a clave SAT
+    const formaMap = {'Credito':'04','Debito':'28','Amex':'04','Efectivo':'01','Transferencia':'03','Vales':'08','Terminal Clip':'04','Terminal Stripe':'04','Terminal OpenPay':'04','Terminal Bambu':'04'};
+    const formaUsada = pagosLogM[0]?.forma || 'Efectivo';
+    const clavePago = formaMap[formaUsada] || '01';
+
+    // Obtener datos del restaurante (org Facturapi)
+    const user = await getCurrentUser();
+    const orgId = user?.restaurants?.facturapi_org_id;
+
+    const cfdi = await facturapi_emitirCFDI({
+      orgId,
+      orderId:     sessionStorage.getItem('ordn_order_id') || null,
+      total:       cobrado,
+      customer:    { legal_name:razon, tax_id:rfc, email:correo, zip:'06800' },
+      paymentForm: clavePago,
+      usoCFDI:     uso.split(' — ')[0],
+      items: [{
+        description:  'Consumo en restaurante',
+        product_key:  '90101501',
+        unit_key:     'E48',
+        quantity:     1,
+        price:        cobrado,
+      }]
+    });
+
+    if(cfdi) {
+      showToast(`Factura timbrada — Folio ${cfdi.folio_number}`, 'success');
+      // Agregar folio al success overlay
+      const folioEl = document.getElementById('successFolioM');
+      if(folioEl) folioEl.textContent = `Folio fiscal: ${cfdi.folio_number} · UUID: ${cfdi.uuid?.substr(0,8)}...`;
+    } else {
+      showToast('No se pudo timbrar — guarda el RFC para reintento', 'warning');
+    }
+  }
+
+  // 2. Registrar pago en Supabase
+  try {
+    const orderId = sessionStorage.getItem('ordn_order_id');
+    const mesaId  = sessionStorage.getItem('ordn_mesa_id');
+    if (orderId) {
+      // Marcar orden como pagada
+      await db.from('orders').update({ status:'paid', paid_at: new Date().toISOString() }).eq('id', orderId);
+
+      // INSERT en payments por cada forma de pago
+      for (const p of pagosLogM) {
+        await db.from('payments').insert({
+          order_id:      orderId,
+          restaurant_id: (await getCurrentUser())?.restaurant_id,
+          method:        p.forma,
+          amount:        p.monto,
+          commission_pct: p.comision || 0,
+          commission_amt: Math.round((p.monto * (p.comision||0) / 100) * 100) / 100,
+        });
+      }
+
+      // Liberar mesa
+      if (mesaId) await db.from('tables').update({ status:'free' }).eq('id', mesaId);
+
+      // Limpiar session
+      sessionStorage.removeItem('ordn_order_id');
+      sessionStorage.removeItem('ordn_mesa_id');
+      sessionStorage.removeItem('ordn_mesa_num');
+    }
+  } catch(e) { console.warn('Cobro Supabase:', e.message); }
+
+  // 3. Mostrar overlay de éxito
+  const desglose = pagosLogM.map(p =>
+    `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+      <span style="color:var(--t2)">${p.forma}</span>
+      <span style="font-weight:700">$${p.monto.toFixed(2)}</span>
+    </div>`
+  ).join('');
+  document.getElementById('successDesgloseM').innerHTML = desglose || '<div style="font-size:13px;color:var(--t2)">Sin pagos</div>';
+  document.getElementById('successTotalM').textContent = '$'+cobrado.toFixed(2);
+  document.getElementById('estadoBadge').className = 'tb-badge badge-done';
+  document.getElementById('estadoBadge').textContent = 'Cerrada';
+  document.getElementById('successOverlayM').classList.add('open');
+}
+
+// Chips
+function selRC(el) {
+  el.closest('.reason-chips').querySelectorAll('.rc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// Toast
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  document.getElementById('toastTxtM').textContent = msg;
+  document.getElementById('toastM').classList.add('show');
+  toastTimer = setTimeout(()=>document.getElementById('toastM').classList.remove('show'), 2500);
+}
+
+// Init
+updateBalanceM();
+
+// ── Terminal de pago ──
+let terminalSeleccionada = 'clip';
+
+function enviarTerminal(btn) {
+  // Cerrar el sheet de "agregar pago" y abrir el sheet de terminal
+  cerrarSheet('addPagoSheet');
+
+  // El monto a cobrar via terminal = pendiente completo, pero el mesero puede editarlo
+  const pend = Math.max(0, totalActual - cobrado);
+  document.getElementById('terminalMonto').textContent = '$' + pend.toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
+  document.getElementById('terminalMontoInput').value = pend.toFixed(2);
+  document.getElementById('terminalStatus').classList.remove('show');
+  document.getElementById('btnSendTerminal').style.display = 'block';
+  document.getElementById('terminalSheet').classList.add('open');
+}
+
+function cerrarTerminal() {
+  document.getElementById('terminalSheet').classList.remove('open');
+}
+
+function selTerminal(el, tipo) {
+  document.querySelectorAll('.term-opt').forEach(o=>o.classList.remove('on'));
+  el.classList.add('on');
+  terminalSeleccionada = tipo;
+}
+
+function confirmarTerminal() {
+  const montoRaw = document.getElementById('terminalMontoInput').value;
+  const v = parseFloat(montoRaw);
+  if (!v || v <= 0) { showToast('Captura el monto a cobrar'); return; }
+
+  document.getElementById('btnSendTerminal').style.display = 'none';
+  document.getElementById('terminalStatus').classList.add('show');
+  document.getElementById('tsIcon').textContent = '📡';
+  document.getElementById('tsMsg').textContent = 'Enviando a terminal...';
+  document.getElementById('tsSub').textContent = 'Presenta la tarjeta en ' + terminalSeleccionada.charAt(0).toUpperCase() + terminalSeleccionada.slice(1);
+  document.getElementById('terminalDot').classList.add('on');
+
+  // Simular respuesta (en prod: webhook Stripe Terminal / Clip API)
+  setTimeout(() => {
+    document.getElementById('tsIcon').textContent = '✅';
+    document.getElementById('tsMsg').textContent = 'Pago aprobado — $' + v.toLocaleString('es-MX', {minimumFractionDigits:2});
+    document.getElementById('tsSub').textContent = 'Autorizado en terminal ' + terminalSeleccionada;
+    document.getElementById('terminalDot').classList.remove('on');
+
+    // Registrar el pago en la lista con la forma exacta usada
+    const forma = 'Terminal ' + terminalSeleccionada.charAt(0).toUpperCase() + terminalSeleccionada.slice(1);
+    const comision = 2.3; // % promedio terminal
+    cobrado += v;
+    pagosLogM.push({ forma, monto: v, comision });
+
+    // Agregar visualmente a la lista de pagos
+    const colores = { 'Terminal Clip':'rgba(10,132,255,.1)', 'Terminal Stripe':'rgba(10,132,255,.1)', 'Terminal OpenPay':'rgba(10,132,255,.1)', 'Terminal Bambu':'rgba(10,132,255,.1)' };
+    const bg = colores[forma] || 'rgba(10,132,255,.1)';
+    const item = document.createElement('div');
+    item.className = 'pago-log-item';
+    item.innerHTML = `
+      <div class="pl-ico" style="background:${bg}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A84FF" stroke-width="1.8" stroke-linecap="round">
+          <rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8M12 18v2"/>
+          <path d="M7 9h.01M7 13h.01M11 11h6M11 15h4"/>
+        </svg>
+      </div>
+      <div class="pl-info">
+        <div class="pl-nombre">${forma}</div>
+        <div class="pl-comm">Comisión ${comision}% · $${(v*comision/100).toFixed(2)}</div>
+      </div>
+      <div class="pl-monto">$${v.toFixed(2)}</div>
+      <button class="pl-del" onclick="quitarPagoM(${v}, this)">×</button>`;
+    document.getElementById('pagosListM').appendChild(item);
+
+    actualizarResumenM();
+    document.getElementById('pagosCountBadge').textContent = pagosLogM.length;
+    showToast('Terminal aprobó $' + v.toLocaleString('es-MX', {minimumFractionDigits:2}));
+
+    setTimeout(() => cerrarTerminal(), 1600);
+  }, 2800);
+}
+</script>
+
+<!-- ── Terminal Sheet ── -->
+<div class="terminal-sheet" id="terminalSheet">
+  <div class="terminal-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+      <div class="terminal-title">Enviar a Terminal</div>
+      <button onclick="cerrarTerminal()" style="background:none;border:none;color:var(--t2);font-size:22px;cursor:pointer;line-height:1;">×</button>
+    </div>
+    <div class="terminal-sub">Puedes cobrar un monto parcial — el resto se puede pagar con otra forma</div>
+
+    <!-- Monto editable -->
+    <div style="margin-bottom:18px;">
+      <div style="font-size:11px;font-weight:600;color:var(--t2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px;">Monto a cobrar en terminal</div>
+      <input id="terminalMontoInput" type="number" inputmode="decimal" step="0.01"
+        style="width:100%;background:var(--s2);border:1.5px solid var(--accent2);border-radius:12px;padding:14px 16px;color:var(--text);font-size:28px;font-weight:800;font-family:inherit;outline:none;text-align:center;"
+        oninput="document.getElementById('terminalMonto').textContent='$'+(parseFloat(this.value)||0).toLocaleString('es-MX',{minimumFractionDigits:2})">
+      <div style="font-size:12px;color:var(--t2);text-align:center;margin-top:6px;">Pendiente total: <span id="terminalMonto" style="font-weight:700;color:var(--accent)">$0.00</span></div>
+    </div>
+
+    <div class="terminal-options" id="terminalOpts">
+      <div class="term-opt on" onclick="selTerminal(this,'clip')" data-t="clip">
+        <div class="term-opt-name">Clip</div>
+        <div class="term-opt-desc">Lector Bluetooth</div>
+      </div>
+      <div class="term-opt" onclick="selTerminal(this,'stripe')" data-t="stripe">
+        <div class="term-opt-name">Stripe Reader</div>
+        <div class="term-opt-desc">BBPOS WisePOS</div>
+      </div>
+      <div class="term-opt" onclick="selTerminal(this,'openpay')" data-t="openpay">
+        <div class="term-opt-name">OpenPay</div>
+        <div class="term-opt-desc">Terminal física</div>
+      </div>
+      <div class="term-opt" onclick="selTerminal(this,'bambu')" data-t="bambu">
+        <div class="term-opt-name">Bambu</div>
+        <div class="term-opt-desc">Terminal POS</div>
+      </div>
+    </div>
+
+    <!-- Status esperando -->
+    <div class="terminal-status" id="terminalStatus">
+      <div class="ts-icon" id="tsIcon">⏳</div>
+      <div class="ts-msg" id="tsMsg">Esperando terminal...</div>
+      <div class="ts-sub" id="tsSub">Presenta la tarjeta o ingresa el PIN en la terminal</div>
+    </div>
+
+    <button class="btn-send-terminal" id="btnSendTerminal" onclick="confirmarTerminal()">
+      Enviar cobro a terminal
+    </button>
+  </div>
+</div>
+
+</body>
+</html>

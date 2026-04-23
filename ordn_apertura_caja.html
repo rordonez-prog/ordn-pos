@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ORDN — Apertura de Caja</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.12);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#48484A;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 20px 12px;border-bottom:1px solid var(--s2);flex-shrink:0;background:var(--s1);}
+.tb-logo{font-size:16px;font-weight:800;color:var(--accent);letter-spacing:-.5px;}
+.tb-sep{flex:1;}
+.tb-hora{font-size:13px;font-weight:600;color:var(--t2);font-variant-numeric:tabular-nums;}
+.tb-fecha{font-size:11px;color:var(--t3);margin-top:1px;text-align:right;}
+
+/* SCROLL PRINCIPAL */
+.main-scroll{flex:1;overflow-y:auto;scrollbar-width:none;padding:20px 20px 32px;}
+.main-scroll::-webkit-scrollbar{display:none;}
+
+/* SECCIÓN */
+.section{margin-bottom:24px;}
+.sec-label{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-label-line{flex:1;height:1px;background:var(--s2);}
+
+/* MODO SELECTOR */
+.modo-cards{display:flex;flex-direction:column;gap:8px;}
+.modo-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:16px;padding:16px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:14px;}
+.modo-card:active{transform:scale(.98);}
+.modo-card.selected{border-color:var(--accent2);background:var(--ag);}
+.mc-radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--s4);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;}
+.modo-card.selected .mc-radio{background:var(--accent2);border-color:var(--accent2);}
+.mc-radio-dot{width:8px;height:8px;border-radius:50%;background:#111;opacity:0;transition:opacity .15s;}
+.modo-card.selected .mc-radio-dot{opacity:1;}
+.mc-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mc-info{flex:1;}
+.mc-nombre{font-size:15px;font-weight:700;}
+.mc-desc{font-size:12px;color:var(--t2);margin-top:3px;line-height:1.5;}
+
+/* SELECTOR CAJA */
+.caja-chips{display:flex;flex-direction:column;gap:6px;}
+.caja-chip{background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .14s;}
+.caja-chip:active{transform:scale(.97);}
+.caja-chip.selected{border-color:var(--accent2);background:var(--ag);}
+.cc-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.cc-info{flex:1;}
+.cc-nombre{font-size:14px;font-weight:600;}
+.cc-sub{font-size:12px;color:var(--t2);margin-top:1px;}
+.cc-fondo{font-size:13px;font-weight:700;color:var(--t2);white-space:nowrap;}
+.caja-chip.selected .cc-fondo{color:var(--accent);}
+.cc-check{width:20px;height:20px;border-radius:6px;border:2px solid var(--s4);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.caja-chip.selected .cc-check{background:var(--accent2);border-color:var(--accent2);}
+
+/* PERFIL (modo mesero-caja) */
+.perfil-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
+.perfil-av{width:44px;height:44px;border-radius:12px;background:var(--ag);border:1.5px solid var(--accent2);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--accent);flex-shrink:0;}
+.perfil-info{flex:1;}
+.perfil-nombre{font-size:15px;font-weight:700;}
+.perfil-rol{font-size:12px;color:var(--t2);margin-top:2px;}
+.perfil-turno{font-size:12px;color:var(--accent);font-weight:600;background:var(--ag);padding:2px 10px;border-radius:10px;flex-shrink:0;}
+
+/* FONDO ESPERADO */
+.fondo-expected{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;}
+.fe-label{font-size:13px;color:var(--t2);}
+.fe-amount{font-size:22px;font-weight:800;color:var(--accent);}
+.fe-nota{font-size:11px;color:var(--t3);margin-top:3px;}
+
+/* CONTEO DENOMINACIONES */
+.denom-grid{display:flex;flex-direction:column;gap:6px;}
+.denom-row{background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;}
+.denom-val{font-size:13px;font-weight:700;width:52px;flex-shrink:0;}
+.denom-val.billete{color:var(--green);}
+.denom-val.moneda{color:var(--yellow);}
+.denom-input{flex:1;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:16px;font-weight:700;padding:7px 12px;font-family:inherit;outline:none;font-variant-numeric:tabular-nums;text-align:center;max-width:80px;}
+.denom-input:focus{border-color:var(--accent2);}
+.denom-subtotal{font-size:14px;font-weight:700;color:var(--t2);min-width:72px;text-align:right;}
+.denom-sep{font-size:13px;color:var(--t3);padding:0 4px;}
+
+.total-conteo{background:var(--s2);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+.tc-label{font-size:13px;color:var(--t2);}
+.tc-amount{font-size:20px;font-weight:800;}
+.tc-diff{font-size:12px;font-weight:600;margin-top:3px;}
+.diff-ok{color:var(--green);}
+.diff-over{color:var(--yellow);}
+.diff-short{color:var(--red);}
+
+/* NOTA */
+.nota-input{width:100%;background:var(--s1);border:1.5px solid var(--s2);border-radius:13px;color:var(--text);font-size:14px;padding:12px 14px;font-family:inherit;outline:none;resize:none;line-height:1.5;}
+.nota-input:focus{border-color:var(--accent2);}
+.nota-input::placeholder{color:var(--t3);}
+
+/* FOOTER */
+.footer{padding:14px 20px 28px;border-top:1px solid var(--s2);background:var(--bg);flex-shrink:0;}
+.footer-resumen{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.fr-label{font-size:12px;color:var(--t2);}
+.fr-caja{font-size:14px;font-weight:700;}
+.fr-fondo{font-size:13px;color:var(--t2);}
+.fr-fondo strong{color:var(--green);}
+.btn-abrir{width:100%;height:56px;border-radius:16px;border:none;background:linear-gradient(135deg,var(--accent2),#E8603A);color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 20px rgba(255,100,50,.3);}
+.btn-abrir:active{transform:scale(.97);}
+.btn-abrir:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;}
+
+/* SUCCESS */
+.success-overlay{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;z-index:200;}
+.success-overlay.open{display:flex;animation:fadeIn .25s;}
+.success-check{width:80px;height:80px;border-radius:24px;background:rgba(48,209,88,.1);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;animation:popIn .35s .1s both;}
+.success-title{font-size:24px;font-weight:800;text-align:center;}
+.success-sub{font-size:14px;color:var(--t2);text-align:center;}
+.success-card{background:var(--s1);border:1px solid var(--s2);border-radius:16px;padding:18px 20px;width:100%;max-width:340px;}
+.sc-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;}
+.sc-row .lbl{color:var(--t2);}
+.sc-row .val{font-weight:600;}
+.sc-divider{height:1px;background:var(--s2);margin:8px 0;}
+.btn-continuar{width:100%;height:52px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--accent2),#E8603A);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(255,100,50,.25);}
+.btn-continuar:active{transform:scale(.97);}
+
+/* TOAST */
+.toast{position:fixed;top:76px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--s1);border:1px solid var(--s2);border-radius:13px;padding:10px 18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tb-logo">ORDN</div>
+  <div class="tb-sep"></div>
+  <div style="text-align:right;">
+    <div class="tb-hora" id="horaActual">08:00</div>
+    <div class="tb-fecha" id="fechaActual">Viernes 17 de abril, 2026</div>
+  </div>
+</div>
+
+<!-- SCROLL PRINCIPAL -->
+<div class="main-scroll">
+
+  <!-- MODO -->
+  <div class="section">
+    <div class="sec-label">Modo de operación <div class="sec-label-line"></div></div>
+    <div class="modo-cards">
+      <div class="modo-card selected" onclick="setModo('cajero',this)" id="modoA">
+        <div class="mc-radio"><div class="mc-radio-dot"></div></div>
+        <div class="mc-icon" style="background:rgba(255,134,96,.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8660" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        </div>
+        <div class="mc-info">
+          <div class="mc-nombre">Caja centralizada</div>
+          <div class="mc-desc">Cajero(s) con caja propia. Los meseros no manejan efectivo. Jefe de cajas supervisa.</div>
+        </div>
+      </div>
+      <div class="modo-card" onclick="setModo('mesero',this)" id="modoB">
+        <div class="mc-radio"><div class="mc-radio-dot"></div></div>
+        <div class="mc-icon" style="background:rgba(10,132,255,.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A84FF" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <div class="mc-info">
+          <div class="mc-nombre">Mesero-caja</div>
+          <div class="mc-desc">Cada mesero es su propia caja. Al cierre rinde cuentas ante el jefe de cajas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SELECTOR DE CAJA (modo cajero) -->
+  <div class="section" id="seccionCaja">
+    <div class="sec-label">Selecciona tu caja <div class="sec-label-line"></div></div>
+    <div class="caja-chips">
+      <div class="caja-chip selected" onclick="selCaja(this,'Caja Principal','#FF8660','Caja principal · Salón')" id="cajaChip0">
+        <div class="cc-dot" style="background:#FF8660"></div>
+        <div class="cc-info">
+          <div class="cc-nombre">Caja Principal</div>
+          <div class="cc-sub">Salón · Entrada principal</div>
+        </div>
+        <div class="cc-fondo">Fondo: $2,000</div>
+        <div class="cc-check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg></div>
+      </div>
+      <div class="caja-chip" onclick="selCaja(this,'Barra','#30D158','Caja de barra · Cócteles')" id="cajaChip1">
+        <div class="cc-dot" style="background:#30D158"></div>
+        <div class="cc-info">
+          <div class="cc-nombre">Barra</div>
+          <div class="cc-sub">Cocteles · Area de barra</div>
+        </div>
+        <div class="cc-fondo">Fondo: $1,500</div>
+        <div class="cc-check" style="border-color:var(--s4)"></div>
+      </div>
+      <div class="caja-chip" onclick="selCaja(this,'Terraza','#0A84FF','Caja terraza · Exterior')" id="cajaChip2">
+        <div class="cc-dot" style="background:#0A84FF"></div>
+        <div class="cc-info">
+          <div class="cc-nombre">Terraza</div>
+          <div class="cc-sub">Exterior · Area descubierta</div>
+        </div>
+        <div class="cc-fondo">Fondo: $1,000</div>
+        <div class="cc-check" style="border-color:var(--s4)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFIL MESERO (modo mesero-caja) -->
+  <div class="section" id="seccionPerfil" style="display:none;">
+    <div class="sec-label">Tu perfil de caja <div class="sec-label-line"></div></div>
+    <div class="perfil-card">
+      <div class="perfil-av">CM</div>
+      <div class="perfil-info">
+        <div class="perfil-nombre">Carlos Mendoza</div>
+        <div class="perfil-rol">Mesero · Zona Salón</div>
+      </div>
+      <div class="perfil-turno">Turno matutino</div>
+    </div>
+  </div>
+
+  <!-- FONDO ESPERADO -->
+  <div class="section" id="seccionFondo">
+    <div class="sec-label">Fondo de apertura <div class="sec-label-line"></div></div>
+    <div class="fondo-expected">
+      <div>
+        <div class="fe-label">Fondo definido por admin</div>
+        <div class="fe-nota">Confirma que tienes este monto antes de abrir</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="fe-amount" id="fondoEsperado">$2,000</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEO DE EFECTIVO -->
+  <div class="section">
+    <div class="sec-label">Conteo de efectivo <div class="sec-label-line"></div></div>
+    <div class="denom-grid">
+      <!-- Billetes -->
+      <div style="font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;padding:2px 2px 4px;">Billetes</div>
+      <div class="denom-row">
+        <div class="denom-val billete">$1,000</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><path d="M6 3v18M18 3v18M3 6h18M3 18h18"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="1" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub1000">$1,000</div>
+      </div>
+      <div class="denom-row">
+        <div class="denom-val billete">$500</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><path d="M6 3v18M18 3v18M3 6h18M3 18h18"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="2" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub500">$1,000</div>
+      </div>
+      <div class="denom-row">
+        <div class="denom-val billete">$200</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><path d="M6 3v18M18 3v18M3 6h18M3 18h18"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="0" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub200">$0</div>
+      </div>
+      <div class="denom-row">
+        <div class="denom-val billete">$100</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><path d="M6 3v18M18 3v18M3 6h18M3 18h18"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="0" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub100">$0</div>
+      </div>
+      <div class="denom-row">
+        <div class="denom-val billete">$50</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><path d="M6 3v18M18 3v18M3 6h18M3 18h18"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="0" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub50">$0</div>
+      </div>
+      <div class="denom-row">
+        <div class="denom-val billete">$20</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><path d="M6 3v18M18 3v18M3 6h18M3 18h18"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="0" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub20">$0</div>
+      </div>
+      <!-- Monedas -->
+      <div style="font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;padding:8px 2px 4px;">Monedas</div>
+      <div class="denom-row">
+        <div class="denom-val moneda">$10</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9 11h6"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="0" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub10">$0</div>
+      </div>
+      <div class="denom-row">
+        <div class="denom-val moneda">$5</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9 11h6"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="0" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub5">$0</div>
+      </div>
+      <div class="denom-row">
+        <div class="denom-val moneda">$2</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9 11h6"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="0" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub2">$0</div>
+      </div>
+      <div class="denom-row">
+        <div class="denom-val moneda">$1</div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--s4)" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9 11h6"/></svg>
+        <input class="denom-input" type="number" inputmode="numeric" placeholder="0" value="0" onchange="calcTotal()" min="0">
+        <div class="denom-sep">=</div>
+        <div class="denom-subtotal" id="sub1">$0</div>
+      </div>
+    </div>
+
+    <!-- Total contado -->
+    <div class="total-conteo">
+      <div>
+        <div class="tc-label">Total contado</div>
+        <div class="tc-diff" id="diffLabel"></div>
+      </div>
+      <div class="tc-amount" id="totalContado">$2,000</div>
+    </div>
+  </div>
+
+  <!-- NOTA -->
+  <div class="section">
+    <div class="sec-label">Observaciones <div class="sec-label-line"></div></div>
+    <textarea class="nota-input" rows="3" placeholder="Nota de apertura, observaciones del turno, situacion del efectivo..."></textarea>
+  </div>
+
+</div><!-- /main-scroll -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-resumen">
+    <div>
+      <div class="fr-caja" id="resumenCajaNombre">Caja Principal</div>
+      <div class="fr-fondo" id="resumenFondo">Fondo contado: <strong>$2,000</strong></div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:11px;color:var(--t2);">Turno matutino</div>
+      <div style="font-size:12px;font-weight:600;" id="resumenHora">08:00 a.m.</div>
+    </div>
+  </div>
+  <button class="btn-abrir" id="btnAbrir" onclick="abrirCaja()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    Abrir caja y comenzar turno
+  </button>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-check">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+  </div>
+  <div class="success-title" id="successTitulo">Caja Principal abierta</div>
+  <div class="success-sub">El turno ha comenzado. Que sea una gran jornada.</div>
+  <div class="success-card">
+    <div class="sc-row"><span class="lbl">Cajero</span><span class="val" id="scCajero">Carlos M.</span></div>
+    <div class="sc-row"><span class="lbl">Caja</span><span class="val" id="scCaja">Caja Principal</span></div>
+    <div class="sc-row"><span class="lbl">Hora de apertura</span><span class="val" id="scHora">08:00 a.m.</span></div>
+    <div class="sc-divider"></div>
+    <div class="sc-row"><span class="lbl">Fondo esperado</span><span class="val" id="scFondoEsp">$2,000</span></div>
+    <div class="sc-row"><span class="lbl">Fondo contado</span><span class="val" id="scFondoReal">$2,000</span></div>
+    <div class="sc-row"><span class="lbl">Diferencia</span><span class="val" id="scDiff" style="color:var(--green)">$0 — Cuadra</span></div>
+  </div>
+  <button class="btn-continuar" onclick="irAlSistema()">Entrar al sistema</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toastEl">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+  <span id="toastTxt">Listo</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./ordn_config.js"></script>
+<script>
+// ── DENOMINACIONES ──
+const DENOMS = [
+  {id:'1000', val:1000}, {id:'500', val:500},  {id:'200', val:200},
+  {id:'100',  val:100},  {id:'50',  val:50},   {id:'20',  val:20},
+  {id:'10',   val:10},   {id:'5',   val:5},    {id:'2',   val:2}, {id:'1', val:1}
+];
+
+let modoActual   = 'cajero';
+let cajaNombre   = 'Caja Principal';
+let cajaFondo    = 2000;
+let totalContado = 2000;
+
+// ── RELOJ ──
+function actualizarHora() {
+  const ahora = new Date();
+  const h = String(ahora.getHours()).padStart(2,'0');
+  const m = String(ahora.getMinutes()).padStart(2,'0');
+  const dias = ['Domingo','Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'];
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('horaActual').textContent = `${h}:${m}`;
+  document.getElementById('fechaActual').textContent = `${dias[ahora.getDay()]} ${ahora.getDate()} de ${meses[ahora.getMonth()]}, ${ahora.getFullYear()}`;
+  document.getElementById('resumenHora').textContent = `${h}:${m} a.m.`;
+  document.getElementById('scHora').textContent = `${h}:${m} a.m.`;
+}
+actualizarHora();
+setInterval(actualizarHora, 10000);
+
+// ── MODO ──
+function setModo(modo, card) {
+  modoActual = modo;
+  document.querySelectorAll('.modo-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('seccionCaja').style.display   = modo === 'cajero' ? '' : 'none';
+  document.getElementById('seccionPerfil').style.display = modo === 'mesero' ? '' : 'none';
+  // Actualizar fondo según modo
+  if(modo === 'mesero') {
+    cajaFondo = 500;
+    cajaNombre = 'Carlos Mendoza';
+    document.getElementById('fondoEsperado').textContent = '$500';
+    document.getElementById('resumenCajaNombre').textContent = 'Mi caja — Carlos Mendoza';
+  } else {
+    cajaFondo = 2000;
+    cajaNombre = 'Caja Principal';
+    document.getElementById('fondoEsperado').textContent = '$2,000';
+    document.getElementById('resumenCajaNombre').textContent = 'Caja Principal';
+  }
+  calcTotal();
+}
+
+// ── SELECCIONAR CAJA ──
+function selCaja(chip, nombre, color, sub) {
+  document.querySelectorAll('.caja-chip').forEach(c => {
+    c.classList.remove('selected');
+    c.querySelector('.cc-check').innerHTML = '';
+  });
+  chip.classList.add('selected');
+  chip.querySelector('.cc-check').innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>';
+  cajaNombre = nombre;
+  // Extraer fondo del chip
+  const fondoTxt = chip.querySelector('.cc-fondo').textContent;
+  cajaFondo = parseInt(fondoTxt.replace(/[^0-9]/g,''));
+  document.getElementById('fondoEsperado').textContent = '$'+cajaFondo.toLocaleString();
+  document.getElementById('resumenCajaNombre').textContent = nombre;
+  document.getElementById('resumenFondo').innerHTML = `Fondo contado: <strong>$${totalContado.toLocaleString()}</strong>`;
+  calcTotal();
+}
+
+// ── CALCULAR TOTAL ──
+function calcTotal() {
+  let total = 0;
+  const inputs = document.querySelectorAll('.denom-input');
+  DENOMS.forEach((d, i) => {
+    const cant = parseInt(inputs[i]?.value) || 0;
+    const sub  = cant * d.val;
+    total += sub;
+    const subEl = document.getElementById('sub'+d.id);
+    if(subEl) subEl.textContent = '$'+sub.toLocaleString();
+  });
+  totalContado = total;
+  document.getElementById('totalContado').textContent = '$'+total.toLocaleString();
+  // Diferencia
+  const diff = total - cajaFondo;
+  const diffEl = document.getElementById('diffLabel');
+  if(diff === 0) {
+    diffEl.textContent = 'Cuadra exacto con el fondo';
+    diffEl.className = 'tc-diff diff-ok';
+    document.getElementById('totalContado').style.color = 'var(--green)';
+  } else if(diff > 0) {
+    diffEl.textContent = `Sobrante: +$${diff.toLocaleString()}`;
+    diffEl.className = 'tc-diff diff-over';
+    document.getElementById('totalContado').style.color = 'var(--yellow)';
+  } else {
+    diffEl.textContent = `Faltante: -$${Math.abs(diff).toLocaleString()}`;
+    diffEl.className = 'tc-diff diff-short';
+    document.getElementById('totalContado').style.color = 'var(--red)';
+  }
+  document.getElementById('resumenFondo').innerHTML = `Fondo contado: <strong>$${total.toLocaleString()}</strong>`;
+}
+
+// ── ABRIR CAJA ──
+async function abrirCaja() {
+  const diff = totalContado - cajaFondo;
+
+  // ── INSERT en Supabase ──
+  try {
+    const session = await requireAuth('./ordn_login_web.html');
+    const user    = await getCurrentUser();
+    if (user) {
+      const { data: caja } = await db.from('cash_registers').insert({
+        restaurant_id:  user.restaurant_id,
+        opened_by:      user.id,
+        name:           cajaNombre,
+        expected_fund:  cajaFondo,
+        real_fund:      totalContado,
+        difference:     totalContado - cajaFondo,
+        status:         'open',
+        opened_at:      new Date().toISOString(),
+        notes:          document.querySelector('.nota-input')?.value || null,
+      }).select().single();
+
+      if (caja?.id) {
+        sessionStorage.setItem('ordn_caja_id', caja.id);
+        sessionStorage.setItem('ordn_caja_nombre', cajaNombre);
+      }
+    }
+  } catch(e) { console.warn('Apertura caja:', e.message); }
+
+  document.getElementById('successTitulo').textContent = cajaNombre + ' abierta';
+  document.getElementById('scCaja').textContent = cajaNombre;
+  document.getElementById('scFondoEsp').textContent = '$'+cajaFondo.toLocaleString();
+  document.getElementById('scFondoReal').textContent = '$'+totalContado.toLocaleString();
+  const diffEl = document.getElementById('scDiff');
+  if(diff === 0) {
+    diffEl.textContent = '$0 — Cuadra exacto';
+    diffEl.style.color = 'var(--green)';
+  } else if(diff > 0) {
+    diffEl.textContent = `+$${diff.toLocaleString()} — Sobrante`;
+    diffEl.style.color = 'var(--yellow)';
+  } else {
+    diffEl.textContent = `-$${Math.abs(diff).toLocaleString()} — Faltante`;
+    diffEl.style.color = 'var(--red)';
+  }
+  document.getElementById('successOverlay').classList.add('open');
+}
+
+function irAlSistema() {
+  showToast('Bienvenido — El turno esta activo');
+  document.getElementById('successOverlay').classList.remove('open');
+  setTimeout(() => { window.location.href = './ordn_dashboard.html'; }, 800);
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  document.getElementById('toastTxt').textContent = msg;
+  const t = document.getElementById('toastEl');
+  t.classList.add('show');
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+// Init
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    await requireAuth('./ordn_login_web.html');
+    const user = await getCurrentUser();
+    if (user) {
+      document.getElementById('cajaNombreInput')?.setAttribute('placeholder', user.full_name || 'Cajero');
+    }
+  } catch(e) {}
+  calcTotal();
+});
+</script>
+</body>
+</html>

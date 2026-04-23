@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORDN — Inventario</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.10);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#3A3A3C;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;--purple:#BF5AF2;
+  --orange:#FF9F0A;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;display:flex;height:100vh;}
+
+/* SIDEBAR */
+.sb{width:220px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--s2);display:flex;flex-direction:column;}
+.sb-hd{padding:18px 16px 14px;border-bottom:1px solid var(--s2);}
+.sb-back{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);cursor:pointer;margin-bottom:12px;}
+.sb-back:hover{color:var(--text);}
+.sb-title{font-size:16px;font-weight:800;}
+.sb-sub{font-size:11px;color:var(--t2);margin-top:2px;}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.sb-sec{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;padding:10px 8px 5px;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:2px;transition:all .12s;}
+.ni:hover{background:var(--s2);}
+.ni.on{background:var(--ag);}
+.ni.on .nil{color:var(--accent);font-weight:700;}
+.ni.on .nii{color:var(--accent2);}
+.nii{width:18px;height:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--t2);}
+.nil{font-size:13px;font-weight:500;color:var(--t2);}
+.nic{margin-left:auto;font-size:10px;background:var(--s2);color:var(--t2);padding:1px 6px;border-radius:8px;}
+.ni.on .nic{background:rgba(255,134,96,.15);color:var(--accent);}
+.nic-alert{background:rgba(255,69,58,.15)!important;color:var(--red)!important;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{display:flex;align-items:center;gap:10px;padding:0 20px;height:54px;background:var(--s1);border-bottom:1px solid var(--s2);flex-shrink:0;}
+.tbt{font-size:15px;font-weight:700;flex:1;}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;}
+.tb-btn:hover{background:var(--s2);color:var(--text);}
+.tb-btn.primary{background:linear-gradient(135deg,var(--accent2),#E0603A);border:none;color:#fff;font-weight:700;}
+.tb-btn.ai-b{background:rgba(191,90,242,.1);border-color:rgba(191,90,242,.3);color:var(--purple);}
+
+/* SECCIONES */
+.sc{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.sc.on{display:flex;}
+
+/* FILTROS */
+.fbar{display:flex;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.sw{flex:1;position:relative;max-width:280px;}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t2);pointer-events:none;}
+.sinp{width:100%;height:34px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;padding:0 10px 0 30px;font-family:inherit;outline:none;}
+.sinp:focus{border-color:var(--accent2);}
+.sinp::placeholder{color:var(--t2);}
+.fchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.fchips::-webkit-scrollbar{display:none;}
+.fc{padding:5px 12px;border-radius:16px;background:var(--s2);border:1px solid var(--s3);color:var(--t2);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .12s;}
+.fc.on{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+
+/* DASHBOARD CARDS */
+.dash-wrap{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:20px;}
+.area-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;}
+.area-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:16px;padding:16px;cursor:pointer;transition:all .13s;}
+.area-card:hover{border-color:var(--s3);transform:translateY(-1px);}
+.ac-hd{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.ac-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ac-nombre{font-size:15px;font-weight:800;}
+.ac-sub{font-size:11px;color:var(--t2);margin-top:2px;}
+.ac-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.acs{background:var(--s2);border-radius:9px;padding:8px 10px;text-align:center;}
+.acs-val{font-size:18px;font-weight:800;}
+.acs-lbl{font-size:10px;color:var(--t2);margin-top:2px;}
+.ac-alertas{margin-top:10px;display:flex;flex-direction:column;gap:4px;}
+.ac-alerta{display:flex;align-items:center;gap:6px;font-size:11px;padding:5px 8px;border-radius:7px;}
+.al-bajo{background:rgba(255,214,10,.08);color:var(--yellow);}
+.al-agotado{background:rgba(255,69,58,.08);color:var(--red);}
+
+/* ALERTAS GLOBALES */
+.alertas-section{margin-bottom:20px;}
+.alertas-title{font-size:12px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.al-line{flex:1;height:1px;background:var(--s2);}
+.alertas-grid{display:flex;flex-direction:column;gap:6px;}
+.alerta-row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--s1);border-radius:12px;}
+.alerta-row.agotado{border:1.5px solid rgba(255,69,58,.2);}
+.alerta-row.bajo{border:1.5px solid rgba(255,214,10,.2);}
+.ar-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ar-info{flex:1;}
+.ar-nombre{font-size:13px;font-weight:600;}
+.ar-area{font-size:11px;color:var(--t2);margin-top:1px;}
+.ar-stock{font-size:13px;font-weight:700;}
+.ar-min{font-size:11px;color:var(--t2);}
+.ar-accion{font-size:11px;font-weight:700;padding:4px 10px;border-radius:7px;border:none;cursor:pointer;font-family:inherit;}
+.btn-reponer{background:rgba(48,209,88,.1);color:var(--green);}
+.btn-bloquear{background:rgba(255,69,58,.1);color:var(--red);}
+
+/* TABLA INVENTARIO */
+.tabla-wrap{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.tabla{width:100%;border-collapse:collapse;}
+.tabla thead th{padding:9px 16px;text-align:left;font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;background:var(--s1);border-bottom:1px solid var(--s2);position:sticky;top:0;z-index:10;white-space:nowrap;}
+.tabla thead th:first-child{padding-left:20px;}
+.tabla tbody tr{border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .12s;}
+.tabla tbody tr:hover{background:rgba(255,255,255,.02);}
+.tabla tbody td{padding:10px 16px;font-size:13px;vertical-align:middle;}
+.tabla tbody td:first-child{padding-left:20px;}
+.item-nombre{font-size:13px;font-weight:600;}
+.item-cat{font-size:11px;color:var(--t2);margin-top:1px;}
+.stock-val{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;}
+.stock-ok{color:var(--green);}
+.stock-bajo{color:var(--yellow);}
+.stock-agotado{color:var(--red);}
+.badge{display:inline-flex;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;}
+.b-ok{background:rgba(48,209,88,.1);color:var(--green);}
+.b-bajo{background:rgba(255,214,10,.1);color:var(--yellow);}
+.b-agotado{background:rgba(255,69,58,.1);color:var(--red);}
+.b-cat{background:rgba(10,132,255,.1);color:var(--blue);}
+.b-area{background:var(--s2);color:var(--t2);}
+.stock-bar-wrap{width:80px;height:5px;background:var(--s2);border-radius:3px;overflow:hidden;margin-top:3px;}
+.stock-bar{height:100%;border-radius:3px;transition:width .3s;}
+.rac{display:flex;gap:5px;opacity:0;}
+.tabla tbody tr:hover .rac{opacity:1;}
+.rab{width:28px;height:28px;border-radius:7px;border:none;background:var(--s2);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.rab:hover{background:var(--s3);}
+.rab.red:hover{background:rgba(255,69,58,.15);color:var(--red);}
+
+/* MOVIMIENTOS */
+.mov-list{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:20px;}
+.mov-row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;margin-bottom:6px;}
+.mov-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.mov-info{flex:1;}
+.mov-title{font-size:13px;font-weight:600;}
+.mov-detail{font-size:11px;color:var(--t2);margin-top:1px;}
+.mov-fecha{font-size:11px;color:var(--t3);}
+.mov-cant{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;}
+.mov-entrada{color:var(--green);}
+.mov-salida{color:var(--red);}
+.mov-ajuste{color:var(--yellow);}
+
+/* PROVEEDORES */
+.prov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:20px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.prov-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:14px;cursor:pointer;transition:all .13s;}
+.prov-card:hover{border-color:var(--s3);}
+.pc-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.pc-ico{width:38px;height:38px;border-radius:11px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--t2);flex-shrink:0;}
+.pc-nombre{font-size:14px;font-weight:700;}
+.pc-area{font-size:11px;color:var(--t2);margin-top:2px;}
+.pc-stats{display:flex;gap:8px;margin-bottom:10px;}
+.ps{flex:1;background:var(--s2);border-radius:8px;padding:7px;text-align:center;}
+.ps-val{font-size:14px;font-weight:800;}
+.ps-lbl{font-size:10px;color:var(--t2);}
+.pc-ultima{font-size:11px;color:var(--t2);display:flex;align-items:center;gap:5px;}
+
+/* AI ENTRADA */
+.ai-wrap{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.ai-drop{margin:20px;border:2px dashed var(--s3);border-radius:16px;padding:36px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;cursor:pointer;transition:all .15s;}
+.ai-drop:hover{border-color:var(--purple);background:rgba(191,90,242,.04);}
+.ai-drop.drag{border-color:var(--purple);background:rgba(191,90,242,.08);}
+.ai-ico{width:52px;height:52px;border-radius:16px;background:rgba(191,90,242,.1);display:flex;align-items:center;justify-content:center;}
+.ai-ttl{font-size:17px;font-weight:700;}
+.ai-sub{font-size:13px;color:var(--t2);text-align:center;line-height:1.6;max-width:400px;}
+.ai-fmts{display:flex;gap:8px;}
+.ai-fmt{padding:4px 11px;border-radius:8px;background:var(--s2);border:1px solid var(--s3);font-size:12px;color:var(--t2);}
+.btn-up{height:44px;padding:0 28px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--purple),#9B59B6);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:8px;}
+.ai-proc{display:none;flex-direction:column;align-items:center;gap:14px;padding:48px 24px;}
+.ai-proc.on{display:flex;}
+.ai-spin{width:44px;height:44px;border-radius:50%;border:3px solid var(--s3);border-top-color:var(--purple);animation:spn 1s linear infinite;}
+@keyframes spn{to{transform:rotate(360deg)}}
+.ai-pt{font-size:15px;font-weight:700;color:var(--purple);}
+.ai-ps{font-size:13px;color:var(--t2);}
+.ai-pw{width:100%;max-width:260px;height:4px;background:var(--s2);border-radius:2px;overflow:hidden;}
+.ai-pf{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:2px;transition:width .5s ease;width:0%;}
+.ai-result{display:none;margin:0 20px 20px;background:var(--s1);border:1.5px solid rgba(191,90,242,.2);border-radius:14px;overflow:hidden;}
+.air-hd{padding:12px 16px;background:rgba(191,90,242,.05);border-bottom:1px solid rgba(191,90,242,.12);display:flex;align-items:center;gap:10px;}
+.air-t{font-size:14px;font-weight:700;color:var(--purple);flex:1;}
+.air-c{font-size:12px;font-weight:700;color:var(--purple);}
+.air-prov{padding:10px 16px;border-bottom:1px solid var(--s2);font-size:13px;color:var(--t2);}
+.air-prov span{color:var(--text);font-weight:600;}
+.air-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.04);}
+.air-item:last-child{border-bottom:none;}
+.aic{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--s4);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;}
+.aic.on{background:var(--green);border-color:var(--green);}
+.air-info{flex:1;}
+.air-nombre{font-size:13px;font-weight:600;}
+.air-det{font-size:11px;color:var(--t2);margin-top:1px;}
+.air-cant{font-size:13px;font-weight:700;color:var(--accent);}
+.air-area-sel{height:28px;padding:0 8px;background:var(--s2);border:1px solid var(--s3);border-radius:7px;color:var(--text);font-size:11px;font-family:inherit;outline:none;}
+.air-acts{padding:11px 16px;border-top:1px solid var(--s2);display:flex;gap:8px;}
+.btn-imp-all{flex:2;height:38px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--green),#25A244);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;}
+.btn-imp-sel{flex:1;height:38px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;cursor:pointer;font-family:inherit;}
+.ai-how{padding:0 20px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;}
+.ahc{background:var(--s1);border:1px solid var(--s2);border-radius:11px;padding:11px 13px;}
+.aht{font-size:12px;font-weight:700;color:var(--purple);margin-bottom:3px;}
+.ahs{font-size:12px;color:var(--t2);line-height:1.5;}
+
+/* MODAL AJUSTE */
+.mov-ov{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:200;}
+.mov-ov.on{display:flex;animation:fi .18s;}
+.modal{background:var(--s1);border:1px solid var(--s2);border-radius:16px;padding:22px;width:420px;box-shadow:0 24px 64px rgba(0,0,0,.6);animation:pi .2s ease;}
+.mt{font-size:16px;font-weight:800;margin-bottom:14px;}
+.mf{margin-bottom:10px;}
+.ml{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.mi{width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:14px;font-family:inherit;outline:none;}
+.mi:focus{border-color:var(--accent2);}
+.msel{width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:14px;font-family:inherit;outline:none;}
+.msel option{background:var(--s2);}
+.mta{width:100%;padding:10px 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;resize:none;}
+.tipo-btns{display:flex;gap:6px;margin-bottom:2px;}
+.tipo-btn{flex:1;height:36px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.tipo-btn.on-e{background:rgba(48,209,88,.1);border-color:rgba(48,209,88,.3);color:var(--green);}
+.tipo-btn.on-s{background:rgba(255,69,58,.1);border-color:rgba(255,69,58,.3);color:var(--red);}
+.tipo-btn.on-a{background:rgba(255,214,10,.1);border-color:rgba(255,214,10,.3);color:var(--yellow);}
+.m-btns{display:flex;gap:8px;margin-top:14px;}
+.mbt{flex:1;height:38px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+.mbt.pr{background:linear-gradient(135deg,var(--accent2),#E0603A);border:none;color:#fff;}
+.mbt.gr{background:linear-gradient(135deg,var(--green),#25A244);border:none;color:#fff;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--s1);border:1px solid var(--s2);border-radius:11px;padding:9px 16px;font-size:13px;font-weight:500;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes pi{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-hd">
+    <div class="sb-back" onclick="showToast('Dashboard')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Dashboard
+    </div>
+    <div class="sb-title">Inventario</div>
+    <div class="sb-sub">Stock en tiempo real</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">General</div>
+    <div class="ni on" onclick="setSec('dashboard',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+      <div class="nil">Dashboard</div>
+    </div>
+    <div class="sb-sec">Almacenes</div>
+    <div class="ni" onclick="setSec('cocina',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div>
+      <div class="nil">Cocina</div><div class="nic">42</div>
+    </div>
+    <div class="ni" onclick="setSec('barra',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 22H6a2 2 0 01-2-2V7.5L7.5 2h9L20 7.5V20a2 2 0 01-2 2h-2M8 22v-8h8v8M8 22H4M16 22h4"/></svg></div>
+      <div class="nil">Barra</div><div class="nic">28</div>
+    </div>
+    <div class="ni" onclick="setSec('almacen',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+      <div class="nil">Almacen general</div><div class="nic">19</div>
+    </div>
+    <div class="sb-sec">Control</div>
+    <div class="ni" onclick="setSec('movimientos',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      <div class="nil">Movimientos</div>
+    </div>
+    <div class="ni" onclick="setSec('proveedores',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <div class="nil">Proveedores</div><div class="nic">8</div>
+    </div>
+    <div class="ni" onclick="setSec('ai',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
+      <div class="nil">Entrada por AI</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="sc on" id="sec-dashboard">
+  <div class="topbar">
+    <div class="tbt">Inventario general</div>
+    <button class="tb-btn" onclick="document.getElementById('ajusteModal').classList.add('on')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Ajuste manual
+    </button>
+    <button class="tb-btn ai-b" onclick="setSec('ai',document.querySelectorAll('.ni')[7])">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4"/></svg>
+      Entrada con AI
+    </button>
+  </div>
+  <div class="dash-wrap">
+    <!-- Tarjetas por área -->
+    <div class="area-cards">
+      <div class="area-card" onclick="setSec('cocina',document.querySelectorAll('.ni')[2])">
+        <div class="ac-hd">
+          <div class="ac-ico" style="background:rgba(255,159,10,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg></div>
+          <div><div class="ac-nombre">Cocina</div><div class="ac-sub">42 productos</div></div>
+        </div>
+        <div class="ac-stats">
+          <div class="acs"><div class="acs-val" style="color:var(--green)">38</div><div class="acs-lbl">OK</div></div>
+          <div class="acs"><div class="acs-val" style="color:var(--yellow)">3</div><div class="acs-lbl">Stock bajo</div></div>
+          <div class="acs"><div class="acs-val" style="color:var(--red)">1</div><div class="acs-lbl">Agotado</div></div>
+          <div class="acs"><div class="acs-val" style="color:var(--blue)">$18,400</div><div class="acs-lbl">Valor total</div></div>
+        </div>
+        <div class="ac-alertas">
+          <div class="ac-alerta al-agotado"><svg width="10" height="10" viewBox="0 0 24 24" fill="var(--red)"><circle cx="12" cy="12" r="10"/></svg>Aguacate Hass — AGOTADO</div>
+          <div class="ac-alerta al-bajo"><svg width="10" height="10" viewBox="0 0 24 24" fill="var(--yellow)"><circle cx="12" cy="12" r="10"/></svg>Filete de res — 2.1 kg</div>
+        </div>
+      </div>
+      <div class="area-card" onclick="setSec('barra',document.querySelectorAll('.ni')[3])">
+        <div class="ac-hd">
+          <div class="ac-ico" style="background:rgba(10,132,255,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><path d="M8 22H6a2 2 0 01-2-2V7.5L7.5 2h9L20 7.5V20a2 2 0 01-2 2h-2"/></svg></div>
+          <div><div class="ac-nombre">Barra</div><div class="ac-sub">28 productos</div></div>
+        </div>
+        <div class="ac-stats">
+          <div class="acs"><div class="acs-val" style="color:var(--green)">25</div><div class="acs-lbl">OK</div></div>
+          <div class="acs"><div class="acs-val" style="color:var(--yellow)">2</div><div class="acs-lbl">Stock bajo</div></div>
+          <div class="acs"><div class="acs-val" style="color:var(--red)">1</div><div class="acs-lbl">Agotado</div></div>
+          <div class="acs"><div class="acs-val" style="color:var(--blue)">$24,800</div><div class="acs-lbl">Valor total</div></div>
+        </div>
+        <div class="ac-alertas">
+          <div class="ac-alerta al-agotado"><svg width="10" height="10" viewBox="0 0 24 24" fill="var(--red)"><circle cx="12" cy="12" r="10"/></svg>Triple sec — AGOTADO</div>
+          <div class="ac-alerta al-bajo"><svg width="10" height="10" viewBox="0 0 24 24" fill="var(--yellow)"><circle cx="12" cy="12" r="10"/></svg>Tequila blanco — 0.8 L</div>
+        </div>
+      </div>
+      <div class="area-card" onclick="setSec('almacen',document.querySelectorAll('.ni')[4])">
+        <div class="ac-hd">
+          <div class="ac-ico" style="background:rgba(48,209,88,.1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+          <div><div class="ac-nombre">Almacen</div><div class="ac-sub">19 productos</div></div>
+        </div>
+        <div class="ac-stats">
+          <div class="acs"><div class="acs-val" style="color:var(--green)">19</div><div class="acs-lbl">OK</div></div>
+          <div class="acs"><div class="acs-val" style="color:var(--yellow)">0</div><div class="acs-lbl">Stock bajo</div></div>
+          <div class="acs"><div class="acs-val" style="color:var(--red)">0</div><div class="acs-lbl">Agotado</div></div>
+          <div class="acs"><div class="acs-val" style="color:var(--blue)">$6,200</div><div class="acs-lbl">Valor total</div></div>
+        </div>
+        <div class="ac-alertas">
+          <div class="ac-alerta" style="color:var(--green);background:rgba(48,209,88,.06)"><svg width="10" height="10" viewBox="0 0 24 24" fill="var(--green)"><circle cx="12" cy="12" r="10"/></svg>Todo en orden</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertas globales -->
+    <div class="alertas-section">
+      <div class="alertas-title">Alertas activas <span style="background:rgba(255,69,58,.1);color:var(--red);font-size:10px;padding:1px 8px;border-radius:6px;font-weight:700">5</span><div class="al-line"></div></div>
+      <div class="alertas-grid" id="alertasGrid"></div>
+    </div>
+
+    <!-- Ultimos movimientos -->
+    <div class="alertas-section">
+      <div class="alertas-title">Ultimos movimientos <div class="al-line"></div><span style="font-size:11px;font-weight:400;color:var(--accent2);cursor:pointer" onclick="setSec('movimientos',document.querySelectorAll('.ni')[5])">Ver todos</span></div>
+      <div id="ultimosMov"></div>
+    </div>
+  </div>
+</div>
+
+<!-- COCINA -->
+<div class="sc" id="sec-cocina">
+  <div class="topbar">
+    <div class="tbt" style="display:flex;align-items:center;gap:8px">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--orange)"></div>
+      Cocina
+    </div>
+    <button class="tb-btn" onclick="abrirAjuste('Cocina')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajuste manual</button>
+    <button class="tb-btn primary" onclick="abrirAjuste('Cocina')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Entrada de mercancia</button>
+  </div>
+  <div class="fbar">
+    <div class="sw"><svg class="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input class="sinp" placeholder="Buscar ingrediente..."></div>
+    <div class="fchips"><div class="fc on">Todos</div><div class="fc">Carnes</div><div class="fc">Verduras</div><div class="fc">Lacteos</div><div class="fc">Granos</div><div class="fc">Especias</div><div class="fc" style="color:var(--red)">Alertas</div></div>
+  </div>
+  <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Ingrediente</th><th>Categoria</th><th>Stock actual</th><th>Stock minimo</th><th>Unidad</th><th>Costo unit.</th><th>Valor total</th><th>Estado</th><th></th></tr></thead><tbody id="tbCocina"></tbody></table></div>
+</div>
+
+<!-- BARRA -->
+<div class="sc" id="sec-barra">
+  <div class="topbar">
+    <div class="tbt" style="display:flex;align-items:center;gap:8px">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--blue)"></div>
+      Barra
+    </div>
+    <button class="tb-btn" onclick="abrirAjuste('Barra')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajuste manual</button>
+    <button class="tb-btn primary" onclick="abrirAjuste('Barra')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Entrada de mercancia</button>
+  </div>
+  <div class="fbar">
+    <div class="sw"><svg class="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input class="sinp" placeholder="Buscar producto..."></div>
+    <div class="fchips"><div class="fc on">Todos</div><div class="fc">Destilados</div><div class="fc">Vinos</div><div class="fc">Cervezas</div><div class="fc">Refrescos</div><div class="fc">Mixers</div><div class="fc" style="color:var(--red)">Alertas</div></div>
+  </div>
+  <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Producto</th><th>Categoria</th><th>Stock actual</th><th>Stock minimo</th><th>Unidad</th><th>Costo unit.</th><th>Valor total</th><th>Estado</th><th></th></tr></thead><tbody id="tbBarra"></tbody></table></div>
+</div>
+
+<!-- ALMACEN -->
+<div class="sc" id="sec-almacen">
+  <div class="topbar">
+    <div class="tbt" style="display:flex;align-items:center;gap:8px">
+      <div style="width:10px;height:10px;border-radius:50%;background:var(--green)"></div>
+      Almacen general
+    </div>
+    <button class="tb-btn" onclick="abrirAjuste('Almacen')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajuste manual</button>
+    <button class="tb-btn primary" onclick="abrirAjuste('Almacen')">Entrada de mercancia</button>
+  </div>
+  <div class="fbar">
+    <div class="sw"><svg class="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input class="sinp" placeholder="Buscar producto..."></div>
+    <div class="fchips"><div class="fc on">Todos</div><div class="fc">Empaque</div><div class="fc">Limpieza</div><div class="fc">Desechables</div></div>
+  </div>
+  <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Producto</th><th>Categoria</th><th>Stock actual</th><th>Stock minimo</th><th>Unidad</th><th>Costo unit.</th><th>Valor total</th><th>Estado</th><th></th></tr></thead><tbody id="tbAlmacen"></tbody></table></div>
+</div>
+
+<!-- MOVIMIENTOS -->
+<div class="sc" id="sec-movimientos">
+  <div class="topbar">
+    <div class="tbt">Historial de movimientos</div>
+    <select style="height:34px;padding:0 10px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;"><option>Hoy</option><option>Esta semana</option><option>Este mes</option></select>
+    <button class="tb-btn primary" onclick="showToast('Exportando CSV...')">Exportar CSV</button>
+  </div>
+  <div class="fbar">
+    <div class="fchips"><div class="fc on">Todos</div><div class="fc" style="color:var(--green)">Entradas</div><div class="fc" style="color:var(--red)">Salidas</div><div class="fc" style="color:var(--yellow)">Ajustes</div><div class="fc">Merma</div><div class="fc">Ventas (auto)</div></div>
+  </div>
+  <div class="mov-list" id="movList"></div>
+</div>
+
+<!-- PROVEEDORES -->
+<div class="sc" id="sec-proveedores">
+  <div class="topbar"><div class="tbt">Proveedores</div><button class="tb-btn primary" onclick="showToast('Nuevo proveedor...')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuevo proveedor</button></div>
+  <div class="prov-grid" id="provGrid"></div>
+</div>
+
+<!-- AI ENTRADA -->
+<div class="sc" id="sec-ai">
+  <div class="topbar"><div class="tbt">Entrada de inventario con AI</div></div>
+  <div class="ai-wrap">
+    <div id="aiUV">
+      <div class="ai-drop" id="dropZ" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)" onclick="document.getElementById('fileIn').click()">
+        <div class="ai-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
+        <div class="ai-ttl">Registra mercancia con AI</div>
+        <div class="ai-sub">Sube la factura o nota de tu proveedor. La AI extrae los productos, cantidades y precios automaticamente y los agrega al inventario correcto.</div>
+        <div class="ai-fmts"><span class="ai-fmt">XML SAT</span><span class="ai-fmt">PDF</span><span class="ai-fmt">JPG</span><span class="ai-fmt">PNG</span></div>
+        <button class="btn-up" onclick="event.stopPropagation();iniciarAI()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Subir factura o nota
+        </button>
+      </div>
+      <input type="file" id="fileIn" accept=".xml,.pdf,.jpg,.jpeg,.png" style="display:none" onchange="iniciarAI()">
+      <div class="ai-how">
+        <div class="ahc"><div class="aht">1. Sube la factura</div><div class="ahs">XML del SAT, PDF o foto de la nota del proveedor</div></div>
+        <div class="ahc"><div class="aht">2. AI extrae los datos</div><div class="ahs">Detecta productos, cantidades, unidades y precios unitarios</div></div>
+        <div class="ahc"><div class="aht">3. Asigna el almacen</div><div class="ahs">Elige si cada producto va a Cocina, Barra o Almacen</div></div>
+        <div class="ahc"><div class="aht">4. Confirma y listo</div><div class="ahs">El stock se actualiza automaticamente en tiempo real</div></div>
+      </div>
+    </div>
+    <div class="ai-proc" id="aiProc">
+      <div class="ai-spin"></div>
+      <div class="ai-pt">Analizando la factura...</div>
+      <div class="ai-ps" id="aiStep">Leyendo el documento...</div>
+      <div class="ai-pw"><div class="ai-pf" id="aiProg"></div></div>
+    </div>
+    <div class="ai-result" id="airEl">
+      <div class="air-hd"><div class="air-t">Factura analizada — revisa y confirma</div><div class="air-c" id="airC">12 productos</div></div>
+      <div class="air-prov">Proveedor detectado: <span id="airProv">Distribuidora La Merced S.A.</span> · Fecha: <span>17 Abr 2026</span> · Total: <span id="airTotal">$4,280.00</span></div>
+      <div id="airList"></div>
+      <div class="air-acts">
+        <button class="btn-imp-sel" onclick="importarSel()">Solo seleccionados</button>
+        <button class="btn-imp-all" onclick="importarTodos()">Confirmar todo al inventario</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- MODAL AJUSTE MANUAL -->
+<div class="mov-ov" id="ajusteModal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal">
+    <div class="mt" id="ajusteTit">Ajuste de inventario</div>
+    <div class="mf">
+      <div class="tipo-btns">
+        <button class="tipo-btn on-e" id="tbE" onclick="setTipo('e')">Entrada</button>
+        <button class="tipo-btn" id="tbS" onclick="setTipo('s')">Salida</button>
+        <button class="tipo-btn" id="tbA" onclick="setTipo('a')">Ajuste / Merma</button>
+      </div>
+    </div>
+    <div class="mf"><div class="ml">Almacen</div><select class="msel" id="ajusteArea"><option>Cocina</option><option>Barra</option><option>Almacen general</option></select></div>
+    <div class="mf"><div class="ml">Producto</div><select class="msel"><option>Aguacate Hass</option><option>Filete de res</option><option>Tequila blanco</option><option>Limon persa</option><option>Coca-Cola 355ml</option><option>Otro...</option></select></div>
+    <div class="mf"><div class="ml">Cantidad</div><input class="mi" type="number" placeholder="0" min="0" step="0.1"></div>
+    <div class="mf"><div class="ml">Motivo</div><textarea class="mta" rows="2" placeholder="ej: Compra proveedor, merma, ajuste de inventario fisico..."></textarea></div>
+    <div class="mf"><div class="ml">Costo unitario (opcional)</div><input class="mi" type="number" placeholder="$0.00"></div>
+    <div class="m-btns">
+      <button class="mbt" onclick="this.closest('.mov-ov').classList.remove('on')">Cancelar</button>
+      <button class="mbt gr" onclick="showToast('Ajuste registrado en inventario');document.getElementById('ajusteModal').classList.remove('on')">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="tEl"></div>
+
+<script>
+/* ══ DATOS DEMO ══ */
+const INV_COCINA=[
+  {n:'Aguacate Hass',cat:'Verduras',stock:0,min:5,u:'pz',cu:18,area:'Cocina'},
+  {n:'Filete de res',cat:'Carnes',stock:2.1,min:5,u:'kg',cu:280,area:'Cocina'},
+  {n:'Pechuga de pollo',cat:'Carnes',stock:12.5,min:3,u:'kg',cu:85,area:'Cocina'},
+  {n:'Camarones U15',cat:'Mariscos',stock:4.2,min:2,u:'kg',cu:320,area:'Cocina'},
+  {n:'Limon persa',cat:'Citricos',stock:45,min:20,u:'pz',cu:2.5,area:'Cocina'},
+  {n:'Tomate saladet',cat:'Verduras',stock:8,min:3,u:'kg',cu:32,area:'Cocina'},
+  {n:'Cebolla blanca',cat:'Verduras',stock:6,min:2,u:'kg',cu:22,area:'Cocina'},
+  {n:'Ajo entero',cat:'Especias',stock:1.2,min:0.5,u:'kg',cu:80,area:'Cocina'},
+  {n:'Mantequilla',cat:'Lacteos',stock:3,min:1,u:'kg',cu:120,area:'Cocina'},
+  {n:'Crema acida',cat:'Lacteos',stock:4,min:2,u:'kg',cu:55,area:'Cocina'},
+  {n:'Queso panela',cat:'Lacteos',stock:5,min:2,u:'kg',cu:95,area:'Cocina'},
+  {n:'Arroz arborio',cat:'Granos',stock:8,min:3,u:'kg',cu:65,area:'Cocina'},
+];
+const INV_BARRA=[
+  {n:'Triple sec Cointreau',cat:'Destilados',stock:0,min:1,u:'bot',cu:420,area:'Barra'},
+  {n:'Tequila blanco 1800',cat:'Destilados',stock:0.8,min:2,u:'L',cu:380,area:'Barra'},
+  {n:'Tequila reposado',cat:'Destilados',stock:3,min:1,u:'bot',cu:340,area:'Barra'},
+  {n:'Mezcal artesanal',cat:'Destilados',stock:2,min:1,u:'bot',cu:580,area:'Barra'},
+  {n:'Ron Bacardi blanco',cat:'Destilados',stock:4,min:1,u:'bot',cu:180,area:'Barra'},
+  {n:'Licor 43',cat:'Licores',stock:2,min:1,u:'bot',cu:320,area:'Barra'},
+  {n:'Vino tinto L.A. Cetto',cat:'Vinos',stock:12,min:4,u:'bot',cu:180,area:'Barra'},
+  {n:'Vino blanco',cat:'Vinos',stock:6,min:2,u:'bot',cu:160,area:'Barra'},
+  {n:'Cerveza Modelo',cat:'Cervezas',stock:48,min:24,u:'lata',cu:18,area:'Barra'},
+  {n:'Coca-Cola 355ml',cat:'Refrescos',stock:72,min:24,u:'lata',cu:14,area:'Barra'},
+  {n:'Agua mineral',cat:'Mixers',stock:30,min:12,u:'bot',cu:12,area:'Barra'},
+  {n:'Jugo de naranja',cat:'Mixers',stock:8,min:4,u:'L',cu:28,area:'Barra'},
+];
+const INV_ALMACEN=[
+  {n:'Aceite vegetal',cat:'Aceites',stock:20,min:5,u:'L',cu:28,area:'Almacen'},
+  {n:'Sal de grano',cat:'Especias',stock:15,min:5,u:'kg',cu:12,area:'Almacen'},
+  {n:'Azucar',cat:'Insumos',stock:10,min:3,u:'kg',cu:18,area:'Almacen'},
+  {n:'Papel kraft',cat:'Empaque',stock:500,min:100,u:'pz',cu:0.8,area:'Almacen'},
+  {n:'Bolsas biodegradables',cat:'Empaque',stock:300,min:100,u:'pz',cu:1.2,area:'Almacen'},
+  {n:'Vasos desechables 12oz',cat:'Desechables',stock:200,min:50,u:'pz',cu:0.6,area:'Almacen'},
+  {n:'Servilletas',cat:'Desechables',stock:800,min:200,u:'pz',cu:0.2,area:'Almacen'},
+];
+const MOVIMIENTOS=[
+  {tipo:'entrada',ico:'var(--green)',item:'Pechuga de pollo',det:'Compra proveedor · Distribuidora La Merced',area:'Cocina',cant:'+15 kg',fecha:'Hoy 09:14'},
+  {tipo:'salida',ico:'var(--red)',item:'Filete de res',det:'Venta automatica · Mesa 5 — Filete de res x2',area:'Cocina',cant:'-0.5 kg',fecha:'Hoy 14:08'},
+  {tipo:'salida',ico:'var(--red)',item:'Tequila blanco 1800',det:'Venta automatica · Mesa 3 — Margarita x3',area:'Barra',cant:'-0.18 L',fecha:'Hoy 13:45'},
+  {tipo:'ajuste',ico:'var(--yellow)',item:'Aguacate Hass',det:'Merma — producto vencido',area:'Cocina',cant:'-5 pz',fecha:'Hoy 11:30'},
+  {tipo:'entrada',ico:'var(--green)',item:'Coca-Cola 355ml',det:'Compra proveedor · OXXO Mayoreo',area:'Barra',cant:'+48 latas',fecha:'Ayer 16:00'},
+  {tipo:'salida',ico:'var(--red)',item:'Limon persa',det:'Venta automatica · Margaritas x8',area:'Cocina',cant:'-16 pz',fecha:'Ayer 21:30'},
+  {tipo:'entrada',ico:'var(--green)',item:'Crema acida',det:'Compra proveedor · Lala',area:'Cocina',cant:'+6 kg',fecha:'Ayer 10:00'},
+  {tipo:'ajuste',ico:'var(--yellow)',item:'Sal de grano',det:'Ajuste inventario fisico — diferencia de conteo',area:'Almacen',cant:'-1 kg',fecha:'Lun 18:00'},
+];
+const PROVEEDORES=[
+  {n:'Distribuidora La Merced',ico:'LM',area:'Cocina',pedidos:24,gasto:'$48,200',ultima:'Hoy'},
+  {n:'Bodegas de Licores SA',ico:'BL',area:'Barra',pedidos:12,gasto:'$62,400',ultima:'Lun 14 Abr'},
+  {n:'OXXO Mayoreo',ico:'OM',area:'Barra / Almacen',pedidos:8,gasto:'$8,900',ultima:'Ayer'},
+  {n:'Lacteos Lala',ico:'LL',area:'Cocina',pedidos:16,gasto:'$12,300',ultima:'Mie 16 Abr'},
+  {n:'Carnicerias del Sur',ico:'CS',area:'Cocina',pedidos:20,gasto:'$38,600',ultima:'Hoy'},
+  {n:'Especias y Granos MX',ico:'EG',area:'Cocina / Almacen',pedidos:6,gasto:'$4,200',ultima:'Sem pasada'},
+  {n:'Vinos y Cava',ico:'VC',area:'Barra',pedidos:8,gasto:'$22,800',ultima:'Lun 14 Abr'},
+  {n:'Empaque Ecologico',ico:'EE',area:'Almacen',pedidos:4,gasto:'$3,600',ultima:'Hace 2 sem'},
+];
+const AI_ITEMS=[
+  {n:'Pechuga de pollo',cant:20,u:'kg',pu:82,total:1640,area:'Cocina',sel:true},
+  {n:'Filete de res',cant:8,u:'kg',pu:275,total:2200,area:'Cocina',sel:true},
+  {n:'Limon persa',cant:100,u:'pz',pu:2.5,total:250,area:'Cocina',sel:true},
+  {n:'Tomate saladet',cant:10,u:'kg',pu:30,total:300,area:'Cocina',sel:true},
+  {n:'Aguacate Hass',cant:30,u:'pz',pu:17,total:510,area:'Cocina',sel:true},
+  {n:'Crema acida',cant:5,u:'kg',pu:52,total:260,area:'Cocina',sel:true},
+  {n:'Queso panela',cant:4,u:'kg',pu:92,total:368,area:'Cocina',sel:true},
+  {n:'Servilletas',cant:500,u:'pz',pu:0.2,total:100,area:'Almacen',sel:true},
+  {n:'Bolsas biodegradables',cant:200,u:'pz',pu:1.2,total:240,area:'Almacen',sel:true},
+  {n:'Aceite vegetal',cant:10,u:'L',pu:26,total:260,area:'Almacen',sel:true},
+  {n:'Coca-Cola 355ml',cant:48,u:'lata',pu:13.5,total:648,area:'Barra',sel:true},
+  {n:'Agua mineral',cant:24,u:'bot',pu:11,total:264,area:'Barra',sel:true},
+];
+
+/* ══ TABLA HELPER ══ */
+function renderTabla(datos, tbodyId){
+  document.getElementById(tbodyId).innerHTML=datos.map(d=>{
+    const pct=d.min>0?Math.min(d.stock/d.min/2*100,100):100;
+    const estado=d.stock===0?'agotado':d.stock<=d.min?'bajo':'ok';
+    const col=estado==='ok'?'var(--green)':estado==='bajo'?'var(--yellow)':'var(--red)';
+    return `<tr onclick="showToast('${d.n} — editando stock...')">
+      <td><div class="item-nombre">${d.n}</div></td>
+      <td><span class="badge b-cat">${d.cat}</span></td>
+      <td>
+        <div class="stock-val" style="color:${col}">${d.stock} ${d.u}</div>
+        <div class="stock-bar-wrap"><div class="stock-bar" style="width:${pct}%;background:${col}"></div></div>
+      </td>
+      <td style="color:var(--t2);font-size:13px">${d.min} ${d.u}</td>
+      <td style="color:var(--t2);font-size:13px">${d.u}</td>
+      <td style="color:var(--t2);font-size:13px;font-variant-numeric:tabular-nums">$${d.cu}</td>
+      <td style="font-weight:700;font-variant-numeric:tabular-nums">$${(d.stock*d.cu).toFixed(0)}</td>
+      <td><span class="badge b-${estado}">${estado==='ok'?'OK':estado==='bajo'?'Stock bajo':'AGOTADO'}</span></td>
+      <td><div class="rac">
+        <button class="rab" onclick="event.stopPropagation();abrirAjuste('${d.area}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="rab red" onclick="event.stopPropagation();showToast('Eliminar producto del inventario')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+      </div></td>
+    </tr>`;}).join('');
+}
+
+/* ══ ALERTAS ══ */
+function renderAlertas(){
+  const todas=[...INV_COCINA,...INV_BARRA,...INV_ALMACEN].filter(i=>i.stock<=i.min);
+  document.getElementById('alertasGrid').innerHTML=todas.map(i=>{
+    const ag=i.stock===0;
+    return `<div class="alerta-row ${ag?'agotado':'bajo'}">
+      <div class="ar-dot" style="background:${ag?'var(--red)':'var(--yellow)'}"></div>
+      <div class="ar-info">
+        <div class="ar-nombre">${i.n}</div>
+        <div class="ar-area">${i.area} · Min: ${i.min} ${i.u}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="ar-stock" style="color:${ag?'var(--red)':'var(--yellow)'}">${i.stock} ${i.u}</div>
+        <div class="ar-min">${ag?'AGOTADO':'Bajo minimo'}</div>
+      </div>
+      <button class="${ag?'btn-bloquear':'btn-reponer'} ar-accion" onclick="showToast('${ag?'Platillo bloqueado en el menu':'Orden de reposicion creada'}')">
+        ${ag?'Bloquear platillo':'Reponer'}
+      </button>
+    </div>`;}).join('');
+}
+
+/* ══ ULTIMOS MOVIMIENTOS ══ */
+function renderUltimosMov(){
+  document.getElementById('ultimosMov').innerHTML=MOVIMIENTOS.slice(0,4).map(m=>`
+    <div class="mov-row" style="margin-bottom:6px">
+      <div class="mov-ico" style="background:${m.ico}22">
+        ${m.tipo==='entrada'?
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+m.ico+'" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>':
+          m.tipo==='salida'?
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+m.ico+'" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>':
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+m.ico+'" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'}
+      </div>
+      <div class="mov-info">
+        <div class="mov-title">${m.item}</div>
+        <div class="mov-detail">${m.det}</div>
+        <div class="mov-fecha">${m.fecha} · ${m.area}</div>
+      </div>
+      <div class="mov-cant mov-${m.tipo}">${m.cant}</div>
+    </div>`).join('');
+}
+
+/* ══ MOVIMIENTOS COMPLETOS ══ */
+function renderMovimientos(){
+  document.getElementById('movList').innerHTML=MOVIMIENTOS.map(m=>`
+    <div class="mov-row">
+      <div class="mov-ico" style="background:${m.ico}22">
+        ${m.tipo==='entrada'?
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+m.ico+'" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>':
+          m.tipo==='salida'?
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+m.ico+'" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>':
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="'+m.ico+'" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>'}
+      </div>
+      <div class="mov-info">
+        <div class="mov-title">${m.item} <span style="font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px;background:${m.ico}22;color:${m.ico}">${m.tipo.toUpperCase()}</span></div>
+        <div class="mov-detail">${m.det}</div>
+        <div class="mov-fecha">${m.fecha} · ${m.area}</div>
+      </div>
+      <div class="mov-cant mov-${m.tipo}">${m.cant}</div>
+    </div>`).join('');
+}
+
+/* ══ PROVEEDORES ══ */
+function renderProveedores(){
+  document.getElementById('provGrid').innerHTML=PROVEEDORES.map(p=>`
+    <div class="prov-card" onclick="showToast('Proveedor: ${p.n}')">
+      <div class="pc-hd">
+        <div class="pc-ico">${p.ico}</div>
+        <div><div class="pc-nombre">${p.n}</div><div class="pc-area">${p.area}</div></div>
+      </div>
+      <div class="pc-stats">
+        <div class="ps"><div class="ps-val" style="color:var(--accent)">${p.pedidos}</div><div class="ps-lbl">Pedidos</div></div>
+        <div class="ps"><div class="ps-val" style="color:var(--green);font-size:13px">${p.gasto}</div><div class="ps-lbl">Total comprado</div></div>
+      </div>
+      <div class="pc-ultima">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Ultimo pedido: ${p.ultima}
+      </div>
+    </div>`).join('');
+}
+
+/* ══ AI ENTRADA ══ */
+function iniciarAI(){
+  document.getElementById('aiUV').style.display='none';
+  document.getElementById('aiProc').classList.add('on');
+  document.getElementById('airEl').style.display='none';
+  const steps=[
+    {t:'Leyendo el documento...',p:20},
+    {t:'Identificando proveedor y fecha...',p:40},
+    {t:'Extrayendo productos y cantidades...',p:65},
+    {t:'Calculando precios unitarios...',p:85},
+    {t:'Asignando almacenes...',p:100},
+  ];
+  let i=0;
+  const iv=setInterval(()=>{
+    if(i>=steps.length){clearInterval(iv);mostrarResultAI();return;}
+    document.getElementById('aiStep').textContent=steps[i].t;
+    document.getElementById('aiProg').style.width=steps[i].p+'%';
+    i++;
+  },600);
+}
+function mostrarResultAI(){
+  document.getElementById('aiProc').classList.remove('on');
+  document.getElementById('airC').textContent=AI_ITEMS.length+' productos';
+  document.getElementById('airEl').style.display='block';
+  renderAIItems();
+}
+function renderAIItems(){
+  document.getElementById('airList').innerHTML=AI_ITEMS.map((item,i)=>`
+    <div class="air-item">
+      <div class="aic ${item.sel?'on':''}" onclick="AI_ITEMS[${i}].sel=!AI_ITEMS[${i}].sel;renderAIItems()">
+        ${item.sel?'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>':''}
+      </div>
+      <div class="air-info">
+        <div class="air-nombre">${item.n}</div>
+        <div class="air-det">${item.cant} ${item.u} · $${item.pu}/${item.u} · Total: $${item.total}</div>
+      </div>
+      <div class="air-cant">+${item.cant} ${item.u}</div>
+      <select class="air-area-sel" onchange="AI_ITEMS[${i}].area=this.value">
+        <option ${item.area==='Cocina'?'selected':''}>Cocina</option>
+        <option ${item.area==='Barra'?'selected':''}>Barra</option>
+        <option ${item.area==='Almacen'?'selected':''}>Almacen</option>
+      </select>
+    </div>`).join('');
+}
+function importarTodos(){
+  showToast(AI_ITEMS.length+' productos ingresados al inventario');
+  setTimeout(()=>setSec('dashboard',document.querySelector('.ni')),800);
+}
+function importarSel(){
+  const c=AI_ITEMS.filter(i=>i.sel).length;
+  showToast(c+' productos ingresados al inventario');
+  setTimeout(()=>setSec('dashboard',document.querySelector('.ni')),800);
+}
+function handleDrop(e){e.preventDefault();document.getElementById('dropZ').classList.remove('drag');iniciarAI();}
+
+/* ══ MODAL AJUSTE ══ */
+let tipoAjuste='e';
+function abrirAjuste(area){
+  document.getElementById('ajusteArea').value=area;
+  document.getElementById('ajusteModal').classList.add('on');
+}
+function setTipo(t){
+  tipoAjuste=t;
+  ['e','s','a'].forEach(x=>{
+    document.getElementById('tb'+x.toUpperCase()).className='tipo-btn'+(t===x?' on-'+t:'');
+  });
+}
+
+/* ══ NAV ══ */
+function setSec(id,nav){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(nav) nav.classList.add('on');
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+}
+
+let tt;
+function showToast(msg){
+  clearTimeout(tt);
+  document.getElementById('tEl').textContent=msg;
+  document.getElementById('tEl').classList.add('on');
+  tt=setTimeout(()=>document.getElementById('tEl').classList.remove('on'),2400);
+}
+
+/* ══ INIT ══ */
+renderTabla(INV_COCINA,'tbCocina');
+renderTabla(INV_BARRA,'tbBarra');
+renderTabla(INV_ALMACEN,'tbAlmacen');
+renderAlertas();
+renderUltimosMov();
+renderMovimientos();
+renderProveedores();
+</script>
+</body>
+</html>

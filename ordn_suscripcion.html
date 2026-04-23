@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORDN — Suscripcion y Planes</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.10);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#3A3A3C;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;--purple:#BF5AF2;
+  --gold:#FFD60A;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;display:flex;height:100vh;}
+
+/* SIDEBAR */
+.sb{width:220px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--s2);display:flex;flex-direction:column;}
+.sb-hd{padding:18px 16px 14px;border-bottom:1px solid var(--s2);}
+.sb-back{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);cursor:pointer;margin-bottom:12px;}
+.sb-back:hover{color:var(--text);}
+.sb-title{font-size:16px;font-weight:800;}
+.sb-sub{font-size:11px;color:var(--t2);margin-top:2px;}
+.plan-chip{margin:10px 16px 0;padding:9px 12px;border-radius:10px;display:flex;align-items:center;gap:8px;background:rgba(255,134,96,.08);border:1.5px solid rgba(255,134,96,.2);}
+.pc-ico{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pc-n{font-size:12px;font-weight:700;color:var(--accent);}
+.pc-v{font-size:10px;color:var(--t2);margin-top:1px;}
+.pc-badge{margin-left:auto;font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(48,209,88,.1);color:var(--green);}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;scrollbar-width:none;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:2px;}
+.ni:hover{background:var(--s2);}
+.ni.on{background:var(--ag);}
+.ni.on .nil{color:var(--accent);font-weight:700;}
+.ni.on .nii{color:var(--accent2);}
+.nii{width:18px;height:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--t2);}
+.nil{font-size:13px;font-weight:500;color:var(--t2);}
+.nb{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:6px;background:var(--s2);color:var(--t2);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{display:flex;align-items:center;gap:10px;padding:0 24px;height:54px;background:var(--s1);border-bottom:1px solid var(--s2);flex-shrink:0;}
+.tbt{font-size:15px;font-weight:700;flex:1;}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;}
+.tb-btn:hover{background:var(--s2);color:var(--text);}
+
+/* SECCIONES */
+.sc{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.sc.on{display:flex;}
+.sc-scroll{flex:1;overflow-y:auto;padding:24px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+
+/* ══ PLAN ACTUAL ══ */
+.plan-actual-card{background:linear-gradient(135deg,rgba(255,134,96,.12),rgba(255,134,96,.04));border:1.5px solid rgba(255,134,96,.25);border-radius:18px;padding:24px;margin-bottom:24px;position:relative;overflow:hidden;}
+.pac-bg{position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,134,96,.06);pointer-events:none;}
+.pac-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;}
+.pac-ico{width:52px;height:52px;border-radius:15px;background:var(--accent2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pac-info{flex:1;}
+.pac-nombre{font-size:22px;font-weight:800;}
+.pac-precio{font-size:14px;color:var(--t2);margin-top:3px;}
+.pac-estado{text-align:right;}
+.pac-est-badge{display:inline-block;padding:4px 12px;border-radius:8px;background:rgba(48,209,88,.1);color:var(--green);font-size:12px;font-weight:700;}
+.pac-renovacion{font-size:11px;color:var(--t2);margin-top:5px;}
+.pac-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.pas{background:rgba(255,255,255,.04);border-radius:11px;padding:11px 14px;}
+.pas-val{font-size:18px;font-weight:800;}
+.pas-lbl{font-size:10px;color:var(--t2);margin-top:2px;}
+.pac-progress{margin-top:16px;}
+.pap-label{display:flex;justify-content:space-between;font-size:12px;color:var(--t2);margin-bottom:6px;}
+.pap-bar{height:6px;background:var(--s2);border-radius:3px;overflow:hidden;}
+.pap-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px;}
+
+/* ══ PLANES CARDS ══ */
+.planes-titulo{font-size:13px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.pt-line{flex:1;height:1px;background:var(--s2);}
+.planes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px;}
+.plan-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .15s;}
+.plan-card:hover{border-color:var(--s3);transform:translateY(-2px);}
+.plan-card.selected{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(255,134,96,.1);}
+.plan-card.current-plan{border-color:rgba(48,209,88,.25);}
+.plan-card.recommended{border-color:rgba(255,214,10,.3);}
+.pc-header{padding:20px 18px 16px;border-bottom:1px solid var(--s2);position:relative;}
+.pc-recom-tag{position:absolute;top:12px;right:12px;font-size:9px;font-weight:700;padding:2px 8px;border-radius:5px;background:rgba(255,214,10,.15);color:var(--gold);}
+.pc-current-tag{position:absolute;top:12px;right:12px;font-size:9px;font-weight:700;padding:2px 8px;border-radius:5px;background:rgba(48,209,88,.1);color:var(--green);}
+.pc-nombre{font-size:18px;font-weight:800;margin-bottom:6px;}
+.pc-desc{font-size:12px;color:var(--t2);line-height:1.5;margin-bottom:14px;}
+.pc-precio-wrap{display:flex;align-items:flex-end;gap:4px;}
+.pc-precio{font-size:30px;font-weight:800;line-height:1;}
+.pc-precio-det{font-size:12px;color:var(--t2);margin-bottom:3px;}
+.pc-ahorro{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:8px;display:inline-block;}
+.pc-features{padding:14px 18px;}
+.pf-row{display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:12px;}
+.pf-ok{color:var(--green);font-size:13px;flex-shrink:0;margin-top:1px;}
+.pf-no{color:var(--t3);font-size:13px;flex-shrink:0;margin-top:1px;}
+.pf-txt{color:var(--t2);}
+.pf-txt.ok{color:var(--text);}
+.pc-footer{padding:12px 18px;border-top:1px solid var(--s2);}
+.pc-btn{width:100%;height:40px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border:none;transition:all .13s;}
+.pc-btn:active{transform:scale(.97);}
+.pc-btn-current{background:var(--s2);color:var(--t2);cursor:default;}
+.pc-btn-upgrade{background:linear-gradient(135deg,var(--accent2),#E0603A);color:#fff;box-shadow:0 4px 14px rgba(255,134,96,.25);}
+.pc-btn-gold{background:linear-gradient(135deg,var(--gold),#E0A800);color:#111;box-shadow:0 4px 14px rgba(255,214,10,.2);}
+
+/* ══ PERIODO SELECTOR ══ */
+.periodo-section{background:var(--s1);border:1.5px solid var(--s2);border-radius:16px;padding:20px;margin-bottom:24px;}
+.ps-titulo{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.ps-titulo span{font-size:12px;color:var(--t2);font-weight:400;}
+.periodos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.periodo-opt{padding:14px 10px;border-radius:12px;border:1.5px solid var(--s3);background:none;cursor:pointer;text-align:center;transition:all .13s;position:relative;}
+.periodo-opt:hover{border-color:var(--s4);}
+.periodo-opt.on{border-color:var(--accent2);background:var(--ag);}
+.po-periodo{font-size:13px;font-weight:700;}
+.po-precio{font-size:18px;font-weight:800;margin:4px 0;color:var(--accent);}
+.po-total{font-size:10px;color:var(--t2);}
+.po-badge{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;padding:2px 9px;border-radius:6px;white-space:nowrap;}
+.po-badge-green{background:rgba(48,209,88,.15);color:var(--green);border:1px solid rgba(48,209,88,.2);}
+.po-badge-gold{background:rgba(255,214,10,.15);color:var(--gold);border:1px solid rgba(255,214,10,.2);}
+
+/* ══ RESUMEN ══ */
+.resumen-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;margin-bottom:20px;}
+.rc-hd{padding:14px 18px;border-bottom:1px solid var(--s2);display:flex;align-items:center;justify-content:space-between;}
+.rc-titulo{font-size:14px;font-weight:700;}
+.rc-body{padding:14px 18px;}
+.rc-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;}
+.rc-row:last-child{border-bottom:none;}
+.rc-row .lbl{color:var(--t2);}
+.rc-row.total{padding-top:10px;margin-top:4px;border-top:2px solid var(--s2);}
+.rc-row.total .lbl{font-weight:700;color:var(--text);font-size:14px;}
+.rc-row.total .val{font-size:22px;font-weight:800;color:var(--accent);}
+.rc-row .val.tachado{text-decoration:line-through;color:var(--t2);font-size:12px;margin-right:6px;}
+.rc-descuento{display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(48,209,88,.1);color:var(--green);font-size:11px;font-weight:700;}
+
+/* ══ PAGO ══ */
+.pago-section{background:var(--s1);border:1.5px solid var(--s2);border-radius:16px;overflow:hidden;margin-bottom:20px;}
+.pago-hd{padding:14px 20px;border-bottom:1px solid var(--s2);}
+.pago-titulo{font-size:14px;font-weight:700;}
+.metodos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:16px 20px 4px;}
+.metodo{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:11px;border:1.5px solid var(--s3);cursor:pointer;transition:all .13s;}
+.metodo:hover{border-color:var(--s4);}
+.metodo.on{border-color:var(--accent2);background:var(--ag);}
+.met-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.met-nombre{font-size:13px;font-weight:600;}
+.met-sub{font-size:11px;color:var(--t2);margin-top:1px;}
+.met-radio{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--s4);display:flex;align-items:center;justify-content:center;margin-left:auto;flex-shrink:0;}
+.met-radio.on{background:var(--accent2);border-color:var(--accent2);}
+.metodo-sep{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;padding:10px 20px 6px;}
+
+/* FORM TARJETA */
+.card-form{padding:14px 20px 18px;border-top:1px solid var(--s2);}
+.cf-titulo{font-size:12px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+.cf-field{margin-bottom:10px;}
+.cf-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.cf-inp{width:100%;height:42px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:11px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;}
+.cf-inp:focus{border-color:var(--accent2);}
+.cf-inp::placeholder{color:var(--t2);}
+.cf-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.cf-3col{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;}
+.card-logos{display:flex;gap:6px;margin-top:8px;}
+.cl-logo{height:22px;padding:2px 8px;border-radius:5px;background:var(--s2);border:1px solid var(--s3);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+/* OXXO / SPEI INFO */
+.alt-pay-info{padding:16px 20px;display:none;}
+.alt-pay-info.show{display:block;}
+.api-card{background:var(--s2);border-radius:12px;padding:14px;}
+.api-titulo{font-size:13px;font-weight:700;margin-bottom:8px;}
+.api-instruccion{font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:10px;}
+.api-dato{background:var(--s1);border-radius:9px;padding:10px 13px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.api-dato .lbl{font-size:11px;color:var(--t2);}
+.api-dato .val{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;}
+.api-aviso{background:rgba(255,214,10,.06);border:1px solid rgba(255,214,10,.15);border-radius:9px;padding:9px 12px;font-size:11px;color:var(--yellow);margin-top:8px;line-height:1.5;}
+
+/* APPLE / GOOGLE PAY */
+.wallet-pay{padding:16px 20px;display:none;}
+.wallet-pay.show{display:flex;flex-direction:column;gap:8px;}
+.wp-btn{height:52px;border-radius:14px;border:none;cursor:pointer;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .13s;}
+.wp-btn:active{transform:scale(.97);}
+.wp-apple{background:#000;color:#fff;}
+.wp-google{background:#fff;color:#333;border:1.5px solid #DDD;}
+.wp-paypal{background:#003087;color:#fff;}
+.wp-sep{text-align:center;font-size:12px;color:var(--t2);position:relative;}
+.wp-sep::before,.wp-sep::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--s3);}
+.wp-sep::before{left:0;}
+.wp-sep::after{right:0;}
+
+/* BTN PAGAR */
+.pagar-section{padding:0 24px 24px;}
+.btn-pagar{width:100%;height:54px;border-radius:15px;border:none;background:linear-gradient(135deg,var(--accent2),#E0603A);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 24px rgba(255,134,96,.3);transition:all .13s;}
+.btn-pagar:active{transform:scale(.97);}
+.btn-pagar:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;}
+.pagar-nota{text-align:center;font-size:11px;color:var(--t2);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:5px;}
+
+/* HISTORIAL */
+.hist-list{display:flex;flex-direction:column;gap:8px;}
+.hist-row{background:var(--s1);border:1.5px solid var(--s2);border-radius:13px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
+.hr-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.hr-info{flex:1;}
+.hr-concepto{font-size:13px;font-weight:600;}
+.hr-detalle{font-size:11px;color:var(--t2);margin-top:2px;}
+.hr-monto{font-size:15px;font-weight:800;color:var(--accent);flex-shrink:0;}
+.hr-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;flex-shrink:0;}
+.hb-ok{background:rgba(48,209,88,.1);color:var(--green);}
+.hb-pend{background:rgba(255,214,10,.1);color:var(--yellow);}
+.hb-ref{background:rgba(255,69,58,.1);color:var(--red);}
+.hr-factura{font-size:11px;color:var(--accent2);cursor:pointer;text-decoration:underline;flex-shrink:0;}
+
+/* SUCCESS OVERLAY */
+.success-ov{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(16px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:400;padding:32px;}
+.success-ov.on{display:flex;animation:fi .25s;}
+.sov-ico{width:80px;height:80px;border-radius:22px;background:rgba(48,209,88,.1);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;animation:popIn .3s .1s both;}
+.sov-titulo{font-size:24px;font-weight:800;animation:popIn .3s .15s both;}
+.sov-sub{font-size:14px;color:var(--t2);text-align:center;line-height:1.6;max-width:340px;animation:popIn .3s .2s both;}
+.sov-card{background:var(--s1);border:1px solid var(--s2);border-radius:14px;padding:16px 20px;width:100%;max-width:360px;animation:popIn .3s .25s both;}
+.sov-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.sov-row:last-child{border-bottom:none;}
+.sov-row .k{color:var(--t2);}
+.sov-row .v{font-weight:700;}
+.sov-btn{height:48px;padding:0 32px;border-radius:13px;border:none;background:var(--s2);color:var(--text);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;animation:popIn .3s .3s both;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--s1);border:1px solid var(--s2);border-radius:11px;padding:9px 16px;font-size:13px;font-weight:500;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-hd">
+    <div class="sb-back" onclick="showToast('Configuracion')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Configuracion
+    </div>
+    <div class="sb-title">Suscripcion</div>
+    <div class="sb-sub">Plan y facturacion</div>
+  </div>
+  <div class="plan-chip">
+    <div class="pc-ico" style="background:var(--accent2)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    </div>
+    <div>
+      <div class="pc-n">Plan Pro</div>
+      <div class="pc-v">Activo · Renovacion 17 May</div>
+    </div>
+    <div class="pc-badge">Activo</div>
+  </div>
+  <div class="sb-nav">
+    <div class="ni on" onclick="setSec('plan',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+      <div class="nil">Mi plan</div>
+    </div>
+    <div class="ni" onclick="setSec('cambiar',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></div>
+      <div class="nil">Cambiar plan</div>
+    </div>
+    <div class="ni" onclick="setSec('historial',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></div>
+      <div class="nil">Historial de pagos</div>
+    </div>
+    <div class="ni" onclick="setSec('facturacion',this)">
+      <div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+      <div class="nil">Datos de facturacion</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══ MI PLAN ══ -->
+<div class="sc on" id="sec-plan">
+  <div class="topbar">
+    <div class="tbt">Mi plan actual</div>
+    <button class="tb-btn" onclick="setSec('cambiar',document.querySelectorAll('.ni')[1])">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/></svg>
+      Cambiar plan
+    </button>
+  </div>
+  <div class="sc-scroll">
+    <!-- Card plan actual -->
+    <div class="plan-actual-card">
+      <div class="pac-bg"></div>
+      <div class="pac-top">
+        <div class="pac-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <div class="pac-info">
+          <div class="pac-nombre">Plan Pro</div>
+          <div class="pac-precio">$999 MXN / mes · Suscripcion mensual</div>
+        </div>
+        <div class="pac-estado">
+          <div class="pac-est-badge">Activo</div>
+          <div class="pac-renovacion">Renueva el 17 de Mayo 2026</div>
+        </div>
+      </div>
+      <div class="pac-stats">
+        <div class="pas"><div class="pac-stat-val" style="font-size:20px;font-weight:800;color:var(--accent)">Pro</div><div class="pas-lbl">Plan activo</div></div>
+        <div class="pas"><div class="pac-stat-val" style="font-size:20px;font-weight:800;color:var(--green)">30</div><div class="pas-lbl">Dias restantes</div></div>
+        <div class="pas"><div class="pac-stat-val" style="font-size:20px;font-weight:800">3</div><div class="pas-lbl">Impresoras config.</div></div>
+        <div class="pas"><div class="pac-stat-val" style="font-size:20px;font-weight:800">14</div><div class="pas-lbl">Empleados activos</div></div>
+      </div>
+      <div class="pac-progress">
+        <div class="pap-label"><span>Periodo actual</span><span>30 dias restantes de 30</span></div>
+        <div class="pap-bar"><div class="pap-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <!-- Funciones incluidas -->
+    <div class="planes-titulo">Incluido en tu plan Pro <div class="pt-line"></div></div>
+    <div id="planActualFeats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;"></div>
+
+    <!-- Upgrade banner -->
+    <div style="background:linear-gradient(135deg,rgba(255,214,10,.08),rgba(255,214,10,.03));border:1.5px solid rgba(255,214,10,.2);border-radius:16px;padding:20px;display:flex;align-items:center;gap:20px;">
+      <div style="flex:1">
+        <div style="font-size:16px;font-weight:800;color:var(--gold);margin-bottom:4px;">Sube a Premium</div>
+        <div style="font-size:12px;color:var(--t2);line-height:1.6">Desbloquea AI, multisucursal, contabilidad avanzada, impresoras ilimitadas, reportes PDF y mas.</div>
+      </div>
+      <button onclick="setSec('cambiar',document.querySelectorAll('.ni')[1])" style="height:42px;padding:0 24px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--gold),#E0A800);color:#111;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0;">Ver Premium</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CAMBIAR PLAN ══ -->
+<div class="sc" id="sec-cambiar">
+  <div class="topbar"><div class="tbt">Cambiar plan</div></div>
+  <div class="sc-scroll">
+
+    <!-- Planes cards -->
+    <div class="planes-titulo">Selecciona tu plan <div class="pt-line"></div></div>
+    <div class="planes-grid" id="planesGrid"></div>
+
+    <!-- Selector periodo -->
+    <div class="periodo-section">
+      <div class="ps-titulo">Periodo de pago <span>— Ahorra mas pagando por adelantado</span></div>
+      <div class="periodos-grid" id="periodosGrid"></div>
+    </div>
+
+    <!-- Resumen -->
+    <div class="resumen-card" id="resumenCard">
+      <div class="rc-hd">
+        <div class="rc-titulo">Resumen del pago</div>
+        <div id="rcBadge"></div>
+      </div>
+      <div class="rc-body" id="rcBody"></div>
+    </div>
+
+    <!-- Metodos de pago -->
+    <div class="pago-section">
+      <div class="pago-hd"><div class="pago-titulo">Metodo de pago</div></div>
+
+      <!-- Wallets digitales -->
+      <div class="wallet-pay show" id="walletPay">
+        <button class="wp-btn wp-apple" onclick="pagarWallet('apple')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          Pagar con Apple Pay
+        </button>
+        <button class="wp-btn wp-google" onclick="pagarWallet('google')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Pagar con Google Pay
+        </button>
+        <button class="wp-btn wp-paypal" onclick="pagarWallet('paypal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M20.067 8.478c.492.315.844.825.983 1.494.609 2.945-1.83 5.595-5.045 5.595h-.621a.69.69 0 00-.68.582l-.554 3.514a.69.69 0 01-.682.583H10.97a.333.333 0 01-.328-.38l.554-3.514.003-.02c.108-.544.58-.95 1.137-.95h.621c3.215 0 5.654-2.65 5.045-5.595a2.626 2.626 0 00-.982-1.494A4.02 4.02 0 0020.067 8.478z"/><path d="M7.304 3h5.728c2.148 0 3.952 1.29 4.47 3.088.029.099.055.2.079.303a5.367 5.367 0 00-1.653-.259H9.885c-.557 0-1.03.406-1.138.95L7.77 13.14a.333.333 0 00.328.38h2.872l.663-4.205c.108-.544.58-.95 1.138-.95h.621c-1.748 0-3.268-.99-3.854-2.572A3.682 3.682 0 017.304 3z"/></svg>
+          Pagar con PayPal
+        </button>
+        <div class="wp-sep">o paga con tarjeta</div>
+      </div>
+
+      <!-- Metodos -->
+      <div class="metodos-grid">
+        <div class="metodo on" id="met-tarjeta" onclick="setMetodo('tarjeta')">
+          <div class="met-ico" style="background:rgba(10,132,255,.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+          <div><div class="met-nombre">Tarjeta</div><div class="met-sub">Credito o debito</div></div>
+          <div class="met-radio on" id="rad-tarjeta"><svg width="8" height="8" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="6"/></svg></div>
+        </div>
+        <div class="metodo" id="met-oxxo" onclick="setMetodo('oxxo')">
+          <div class="met-ico" style="background:rgba(255,159,10,.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--orange,#FF9F0A)" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div><div class="met-nombre">OXXO</div><div class="met-sub">Pago en efectivo</div></div>
+          <div class="met-radio" id="rad-oxxo"></div>
+        </div>
+        <div class="metodo" id="met-spei" onclick="setMetodo('spei')">
+          <div class="met-ico" style="background:rgba(48,209,88,.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div><div class="met-nombre">Transferencia SPEI</div><div class="met-sub">CLABE interbancaria</div></div>
+          <div class="met-radio" id="rad-spei"></div>
+        </div>
+        <div class="metodo" id="met-factura" onclick="setMetodo('factura')">
+          <div class="met-ico" style="background:rgba(191,90,242,.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div><div class="met-nombre">Pagar y facturar</div><div class="met-sub">Con factura fiscal</div></div>
+          <div class="met-radio" id="rad-factura"></div>
+        </div>
+      </div>
+
+      <!-- Form tarjeta -->
+      <div class="card-form" id="cardForm">
+        <div class="cf-titulo">Datos de la tarjeta</div>
+        <div class="cf-field">
+          <div class="cf-lbl">Numero de tarjeta</div>
+          <input class="cf-inp" placeholder="1234  5678  9012  3456" maxlength="19" oninput="fmtCard(this)" id="cardNum">
+        </div>
+        <div class="cf-3col">
+          <div class="cf-field">
+            <div class="cf-lbl">Titular</div>
+            <input class="cf-inp" placeholder="Nombre en la tarjeta">
+          </div>
+          <div class="cf-field">
+            <div class="cf-lbl">Vencimiento</div>
+            <input class="cf-inp" placeholder="MM/AA" maxlength="5" oninput="fmtExp(this)">
+          </div>
+          <div class="cf-field">
+            <div class="cf-lbl">CVV</div>
+            <input class="cf-inp" placeholder="123" maxlength="4" type="password">
+          </div>
+        </div>
+        <div class="card-logos">
+          <div class="cl-logo" style="color:#1A1F71">VISA</div>
+          <div class="cl-logo" style="color:#EB001B">MC</div>
+          <div class="cl-logo" style="color:#006FCF">AMEX</div>
+        </div>
+      </div>
+
+      <!-- OXXO INFO -->
+      <div class="alt-pay-info" id="oxxoInfo">
+        <div class="api-card">
+          <div class="api-titulo">Pago en OXXO</div>
+          <div class="api-instruccion">Al confirmar generamos una referencia de pago. Preséntala en cualquier OXXO para pagar en efectivo.</div>
+          <div class="api-dato"><span class="lbl">Referencia</span><span class="val">Se genera al confirmar</span></div>
+          <div class="api-dato"><span class="lbl">Vigencia</span><span class="val">72 horas</span></div>
+          <div class="api-aviso">El plan se activa en cuanto OXXO confirme el pago (hasta 2 horas despues de pagar).</div>
+        </div>
+      </div>
+
+      <!-- SPEI INFO -->
+      <div class="alt-pay-info" id="speiInfo">
+        <div class="api-card">
+          <div class="api-titulo">Transferencia SPEI</div>
+          <div class="api-instruccion">Realiza la transferencia a la CLABE de Conekta. El plan se activa automaticamente al recibir el pago.</div>
+          <div class="api-dato"><span class="lbl">Banco destino</span><span class="val">STP (646)</span></div>
+          <div class="api-dato"><span class="lbl">CLABE</span><span class="val">646 180 XXXXXXXXXX XX</span></div>
+          <div class="api-dato"><span class="lbl">Referencia</span><span class="val">Se genera al confirmar</span></div>
+          <div class="api-aviso">Tiempo de acreditacion: entre 10 minutos y 2 horas segun tu banco.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boton pagar -->
+    <div class="pagar-section">
+      <button class="btn-pagar" id="btnPagar" onclick="procesarPago()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <span id="btnPagarTxt">Confirmar pago</span>
+      </button>
+      <div class="pagar-nota">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        Pago seguro con Stripe + Conekta · Datos encriptados con SSL
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HISTORIAL ══ -->
+<div class="sc" id="sec-historial">
+  <div class="topbar"><div class="tbt">Historial de pagos</div>
+    <button class="tb-btn" onclick="showToast('Exportando historial...')">Exportar CSV</button>
+  </div>
+  <div class="sc-scroll">
+    <div class="hist-list" id="histList"></div>
+  </div>
+</div>
+
+<!-- ══ FACTURACION ══ -->
+<div class="sc" id="sec-facturacion">
+  <div class="topbar"><div class="tbt">Datos de facturacion</div>
+    <button class="tb-btn primary" onclick="showToast('Datos guardados')">Guardar</button>
+  </div>
+  <div class="sc-scroll">
+    <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:16px;padding:20px;margin-bottom:20px;">
+      <div style="font-size:14px;font-weight:700;margin-bottom:16px;">Datos fiscales para factura</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="grid-column:1/-1"><div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Razon social</div><input style="width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none" value="El Fogon Restaurante SA de CV"></div>
+        <div><div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">RFC</div><input style="width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none" value="EFR950615AB3"></div>
+        <div><div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Uso de CFDI</div><select style="width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none"><option>G03 - Gastos en general</option><option>D01 - Honorarios medicos</option><option>I04 - Equipo de computo</option></select></div>
+        <div style="grid-column:1/-1"><div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Correo para recibir facturas</div><input style="width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none" value="contabilidad@elfogon.mx"></div>
+      </div>
+    </div>
+    <div style="background:rgba(10,132,255,.05);border:1px solid rgba(10,132,255,.15);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--blue);line-height:1.6;">
+      Las facturas se generan automaticamente al procesar cada pago y se envian al correo registrado. También las encuentras en el historial de pagos.
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- SUCCESS -->
+<div class="success-ov" id="successOv">
+  <div class="sov-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg></div>
+  <div class="sov-titulo" id="sovTitulo">Pago exitoso</div>
+  <div class="sov-sub" id="sovSub">Tu plan ha sido activado. Ya tienes acceso a todas las funciones.</div>
+  <div class="sov-card">
+    <div class="sov-row"><span class="k">Plan</span><span class="v" id="sovPlan">Pro</span></div>
+    <div class="sov-row"><span class="k">Periodo</span><span class="v" id="sovPeriodo">1 mes</span></div>
+    <div class="sov-row"><span class="k">Total pagado</span><span class="v" id="sovTotal" style="color:var(--accent)">$999</span></div>
+    <div class="sov-row"><span class="k">Metodo</span><span class="v" id="sovMetodo">Tarjeta</span></div>
+    <div class="sov-row"><span class="k">Proxima renovacion</span><span class="v" id="sovRenova">17 Jun 2026</span></div>
+  </div>
+  <button class="sov-btn" onclick="document.getElementById('successOv').classList.remove('on');setSec('plan',document.querySelector('.ni'))">Ir a mi plan</button>
+</div>
+
+<div class="toast" id="tEl"></div>
+
+<script>
+// ══ DATOS ══
+const PLANES = [
+  {
+    id:'starter', nombre:'Starter', precio:599,
+    desc:'Operacion esencial para restaurantes que inician.',
+    color:'#8E8E93', colorBg:'rgba(142,142,147,.08)',
+    features:[
+      {ok:true,  txt:'Usuarios ilimitados'},
+      {ok:true,  txt:'Impresoras ilimitadas'},
+      {ok:true,  txt:'Mesas, pedidos y cobro'},
+      {ok:true,  txt:'Caja y cortes de turno'},
+      {ok:true,  txt:'Catalogo de productos'},
+      {ok:true,  txt:'Checador basico'},
+      {ok:false, txt:'Inventario y proveedores'},
+      {ok:false, txt:'Logo y personalizacion'},
+      {ok:false, txt:'Nomina y RH completo'},
+    ]
+  },
+  {
+    id:'pro', nombre:'Pro', precio:999, actual:true,
+    desc:'Para restaurantes en operacion que necesitan control total.',
+    color:'#FF8660', colorBg:'rgba(255,134,96,.08)',
+    features:[
+      {ok:true, txt:'Usuarios ilimitados'},
+      {ok:true, txt:'Impresoras ilimitadas'},
+      {ok:true, txt:'Todo lo de Starter'},
+      {ok:true, txt:'Inventario 3 almacenes'},
+      {ok:true, txt:'Pedidos a proveedores'},
+      {ok:true, txt:'RH, nomina y checador pro'},
+      {ok:true, txt:'Facturacion RFC y CFDI'},
+      {ok:true, txt:'Logo en el sistema'},
+      {ok:false, txt:'AI e importacion'},
+    ]
+  },
+  {
+    id:'premium', nombre:'Premium', precio:1799,
+    desc:'Para restaurantes que quieren usar tecnologia al maximo.',
+    color:'#FFD60A', colorBg:'rgba(255,214,10,.08)',
+    features:[
+      {ok:true, txt:'Usuarios ilimitados'},
+      {ok:true, txt:'Impresoras ilimitadas'},
+      {ok:true, txt:'Todo lo de Pro'},
+      {ok:true, txt:'AI — importar carta y costeo'},
+      {ok:true, txt:'AI — inventario por facturas'},
+      {ok:true, txt:'Multisucursal ilimitada'},
+      {ok:true, txt:'Contabilidad avanzada'},
+      {ok:true, txt:'Reportes PDF avanzados'},
+      {ok:true, txt:'Soporte prioritario + tel.'},
+    ]
+  },
+];
+
+const PERIODOS = [
+  {id:'1m',  label:'Mes a mes', meses:1,  descuento:0},
+  {id:'3m',  label:'3 meses',   meses:3,  descuento:5},
+  {id:'6m',  label:'6 meses',   meses:6,  descuento:10},
+  {id:'12m', label:'Anual',     meses:12, descuento:20},
+];
+
+const HISTORIAL = [
+  {concepto:'Plan Pro · 1 mes',         fecha:'17 Abr 2026',monto:999,  metodo:'Visa •••• 4242', estado:'ok',  folio:'F2026-0089'},
+  {concepto:'Plan Pro · 1 mes',         fecha:'17 Mar 2026',monto:999,  metodo:'Visa •••• 4242', estado:'ok',  folio:'F2026-0071'},
+  {concepto:'Plan Pro · 1 mes',         fecha:'17 Feb 2026',monto:999,  metodo:'OXXO',           estado:'ok',  folio:'F2026-0054'},
+  {concepto:'Plan Starter · 3 meses',   fecha:'17 Nov 2025',monto:1707, metodo:'SPEI',           estado:'ok',  folio:'F2025-0198'},
+  {concepto:'Plan Starter · 1 mes',     fecha:'17 Oct 2025',monto:599,  metodo:'Visa •••• 4242', estado:'ok',  folio:'F2025-0176'},
+];
+
+let planSel   = 'pro';
+let periodoSel= '1m';
+let metodoSel = 'tarjeta';
+
+// ══ RENDER PLANES ══
+function renderPlanes(){
+  document.getElementById('planesGrid').innerHTML = PLANES.map(p=>`
+    <div class="plan-card ${p.id===planSel?'selected':''} ${p.actual?'current-plan':''} ${p.id==='premium'?'recommended':''}"
+         onclick="selPlan('${p.id}')">
+      <div class="pc-header" style="background:${p.id===planSel?p.colorBg:''}">
+        ${p.actual?'<div class="pc-current-tag">Tu plan actual</div>':''}
+        ${p.id==='premium'&&!p.actual?'<div class="pc-recom-tag">Recomendado</div>':''}
+        <div class="pc-nombre" style="color:${p.id===planSel?p.color:''}">${p.nombre}</div>
+        <div class="pc-desc">${p.desc}</div>
+        <div class="pc-precio-wrap">
+          <div class="pc-precio" style="color:${p.color}">$${calcPrecio(p.precio).toLocaleString()}</div>
+          <div class="pc-precio-det">MXN / mes</div>
+        </div>
+        ${calcDescuento()>0?`<div class="pc-ahorro" style="background:${p.colorBg};color:${p.color}">Ahorras ${calcDescuento()}% — $${calcAhorro(p.precio).toLocaleString()} MXN</div>`:''}
+      </div>
+      <div class="pc-features">
+        ${p.features.map(f=>`
+          <div class="pf-row">
+            <div class="pf-ok" style="color:${f.ok?'var(--green)':'var(--t3)'};font-size:14px;flex-shrink:0;margin-top:1px;width:16px;text-align:center">${f.ok?'✓':'—'}</div>
+            <span class="pf-txt ${f.ok?'ok':''}">${f.txt}</span>
+          </div>`).join('')}
+      </div>
+      <div class="pc-footer">
+        ${p.actual&&p.id===planSel?
+          '<button class="pc-btn pc-btn-current">Plan actual</button>':
+          p.id==='premium'?
+          `<button class="pc-btn pc-btn-gold" onclick="event.stopPropagation();selPlan('premium')">Actualizar a Premium</button>`:
+          p.id==='pro'?
+          `<button class="pc-btn pc-btn-upgrade" onclick="event.stopPropagation();selPlan('pro')">Seleccionar Pro</button>`:
+          `<button class="pc-btn" style="background:var(--s2);color:var(--text)" onclick="event.stopPropagation();selPlan('starter')">Seleccionar Starter</button>`
+        }
+      </div>
+    </div>`).join('');
+}
+
+// ══ RENDER PERIODOS ══
+function renderPeriodos(){
+  const plan = PLANES.find(p=>p.id===planSel);
+  document.getElementById('periodosGrid').innerHTML = PERIODOS.map(p=>{
+    const precioMes = plan.precio*(1-p.descuento/100);
+    const total = precioMes*p.meses;
+    const ahorro = plan.precio*p.meses - total;
+    const badge = p.descuento>0 ? (p.meses===12?'gold':'green') : null;
+    return `<div class="periodo-opt ${p.id===periodoSel?'on':''}" onclick="selPeriodo('${p.id}')">
+      ${badge?`<div class="po-badge po-badge-${badge}">${p.descuento}% de descuento</div>`:''}
+      <div class="po-periodo">${p.label}</div>
+      <div class="po-precio">$${Math.round(precioMes).toLocaleString()}</div>
+      <div class="po-total">Total $${Math.round(total).toLocaleString()}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══ RENDER RESUMEN ══
+function renderResumen(){
+  const plan   = PLANES.find(p=>p.id===planSel);
+  const per    = PERIODOS.find(p=>p.id===periodoSel);
+  const precioMes = plan.precio*(1-per.descuento/100);
+  const total  = Math.round(precioMes*per.meses);
+  const totalSin = plan.precio*per.meses;
+  const ahorro = totalSin - total;
+  const iva    = Math.round(total*0.16);
+  const conIVA = total+iva;
+  const badge  = per.descuento>0?`<span class="rc-descuento">${per.descuento}% off</span>`:'';
+  document.getElementById('rcBadge').innerHTML = badge;
+  document.getElementById('rcBody').innerHTML = `
+    <div class="rc-row"><span class="lbl">Plan</span><span style="font-weight:600">${plan.nombre}</span></div>
+    <div class="rc-row"><span class="lbl">Periodo</span><span>${per.label} (${per.meses} ${per.meses===1?'mes':'meses'})</span></div>
+    <div class="rc-row"><span class="lbl">Precio por mes</span><span>$${Math.round(precioMes).toLocaleString()} MXN</span></div>
+    ${per.descuento>0?`<div class="rc-row"><span class="lbl">Descuento ${per.descuento}%</span><span style="color:var(--green)">-$${ahorro.toLocaleString()} MXN</span></div>`:''}
+    <div class="rc-row"><span class="lbl">Subtotal</span><span>$${total.toLocaleString()} MXN</span></div>
+    <div class="rc-row"><span class="lbl">IVA 16%</span><span>$${iva.toLocaleString()} MXN</span></div>
+    <div class="rc-row total"><span class="lbl">Total a pagar</span><span class="val">$${conIVA.toLocaleString()}</span></div>`;
+  // Update boton
+  const btnTxt = metodoSel==='oxxo'?'Generar referencia OXXO':
+                 metodoSel==='spei'?'Generar CLABE de pago':
+                 `Pagar $${conIVA.toLocaleString()} MXN`;
+  document.getElementById('btnPagarTxt').textContent = btnTxt;
+}
+
+function calcPrecio(base){
+  const per = PERIODOS.find(p=>p.id===periodoSel);
+  return Math.round(base*(1-per.descuento/100));
+}
+function calcDescuento(){return PERIODOS.find(p=>p.id===periodoSel).descuento;}
+function calcAhorro(base){
+  const per = PERIODOS.find(p=>p.id===periodoSel);
+  return Math.round(base*per.meses - base*(1-per.descuento/100)*per.meses);
+}
+
+function selPlan(id){planSel=id;renderPlanes();renderPeriodos();renderResumen();}
+function selPeriodo(id){periodoSel=id;renderPlanes();renderPeriodos();renderResumen();}
+
+// ══ METODOS DE PAGO ══
+function setMetodo(m){
+  metodoSel=m;
+  ['tarjeta','oxxo','spei','factura'].forEach(x=>{
+    document.getElementById('met-'+x).classList.toggle('on',x===m);
+    document.getElementById('rad-'+x).classList.toggle('on',x===m);
+    if(x==='tarjeta') document.getElementById('rad-'+x).innerHTML = x===m?'<svg width="8" height="8" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="6"/></svg>':'';
+  });
+  document.getElementById('cardForm').style.display   = m==='tarjeta'||m==='factura'?'block':'none';
+  document.getElementById('oxxoInfo').classList.toggle('show', m==='oxxo');
+  document.getElementById('speiInfo').classList.toggle('show', m==='spei');
+  document.getElementById('walletPay').classList.toggle('show', m==='tarjeta');
+  renderResumen();
+}
+
+// ══ FORMAT INPUTS ══
+function fmtCard(el){
+  let v=el.value.replace(/\D/g,'').slice(0,16);
+  el.value=v.replace(/(\d{4})(?=\d)/g,'$1  ');
+}
+function fmtExp(el){
+  let v=el.value.replace(/\D/g,'');
+  if(v.length>=2) v=v.slice(0,2)+'/'+v.slice(2,4);
+  el.value=v;
+}
+
+// ══ PAGO WALLET ══
+function pagarWallet(tipo){
+  const nombres={apple:'Apple Pay',google:'Google Pay',paypal:'PayPal'};
+  mostrarSuccess(nombres[tipo]);
+}
+
+// ══ PROCESAR PAGO ══
+function procesarPago(){
+  const btn = document.getElementById('btnPagar');
+  btn.disabled = true;
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="animation:spn 1s linear infinite"><path d="M21 12a9 9 0 11-4-7.5"/></svg> Procesando...';
+  setTimeout(()=>{
+    btn.disabled=false;
+    btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg> <span id="btnPagarTxt">Confirmar pago</span>';
+    if(metodoSel==='oxxo'){showToast('Referencia OXXO generada — revisa tu email');return;}
+    if(metodoSel==='spei'){showToast('CLABE generada — realiza la transferencia');return;}
+    mostrarSuccess('Tarjeta');
+  }, 2000);
+}
+
+function mostrarSuccess(metodoNombre){
+  const plan  = PLANES.find(p=>p.id===planSel);
+  const per   = PERIODOS.find(p=>p.id===periodoSel);
+  const total = Math.round(plan.precio*(1-per.descuento/100)*per.meses*1.16);
+  const fecha = new Date();
+  fecha.setMonth(fecha.getMonth()+per.meses);
+  document.getElementById('sovPlan').textContent    = plan.nombre;
+  document.getElementById('sovPeriodo').textContent = per.label;
+  document.getElementById('sovTotal').textContent   = '$'+total.toLocaleString()+' MXN';
+  document.getElementById('sovMetodo').textContent  = metodoNombre;
+  document.getElementById('sovRenova').textContent  = fecha.toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('successOv').classList.add('on');
+}
+
+// ══ HISTORIAL ══
+function renderHistorial(){
+  document.getElementById('histList').innerHTML = HISTORIAL.map(h=>`
+    <div class="hist-row">
+      <div class="hr-ico" style="background:rgba(48,209,88,.08)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      </div>
+      <div class="hr-info">
+        <div class="hr-concepto">${h.concepto}</div>
+        <div class="hr-detalle">${h.fecha} · ${h.metodo}</div>
+      </div>
+      <span class="hr-badge hb-${h.estado}">${h.estado==='ok'?'Pagado':'Pendiente'}</span>
+      <div class="hr-monto">$${h.monto.toLocaleString()}</div>
+      <div class="hr-factura" onclick="showToast('Descargando factura ${h.folio}...')">Factura</div>
+    </div>`).join('');
+}
+
+// ══ NAV ══
+function setSec(id,nav){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(nav)nav.classList.add('on');
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+}
+
+let tt;
+function showToast(msg){clearTimeout(tt);document.getElementById('tEl').textContent=msg;document.getElementById('tEl').classList.add('on');tt=setTimeout(()=>document.getElementById('tEl').classList.remove('on'),2400);}
+
+// INIT
+renderPlanes();
+renderPeriodos();
+renderResumen();
+renderHistorial();
+// Llenar features del plan actual en Mi Plan
+(function(){
+  const feats=[
+    ['Usuarios ilimitados','Sin restriccion de usuarios'],
+    ['Impresoras ilimitadas','Tickets, comandas, etiquetas'],
+    ['Mesas y pedidos','Operacion completa salon'],
+    ['Cobro multiples formas','9 tipos de pago + comisiones'],
+    ['Caja y cortes','Apertura, cierre, retiros'],
+    ['Inventario 3 almacenes','Cocina, barra, almacen'],
+    ['Pedidos a proveedores','Con PDF, Excel, WhatsApp'],
+    ['RH y nomina completo','Checador, incidencias, pagos'],
+    ['Facturacion RFC','CFDI completo'],
+  ];
+  document.getElementById('planActualFeats').innerHTML = feats.map(([t,s])=>
+    `<div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px 14px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:2px">${t}</div>
+      <div style="font-size:11px;color:var(--t2)">${s}</div>
+    </div>`).join('');
+})();
+</script>
+<style>@keyframes spn{to{transform:rotate(360deg)}}</style>
+</body>
+</html>

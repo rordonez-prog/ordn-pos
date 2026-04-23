@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ORDN — Mi perfil</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.12);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#48484A;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Rounded','SF Pro Display',system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;}
+
+/* WIFI BLOCK */
+.wifi-block{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:16px;text-align:center;padding:32px;}
+.wifi-block.show{display:flex;}
+.wb-ico{width:80px;height:80px;border-radius:24px;background:rgba(255,69,58,.1);border:2px solid var(--red);display:flex;align-items:center;justify-content:center;}
+.wb-title{font-size:22px;font-weight:800;color:var(--red);}
+.wb-sub{font-size:14px;color:var(--t2);max-width:280px;line-height:1.6;}
+
+/* HEADER */
+.header{display:flex;align-items:center;gap:12px;padding:14px 16px 12px;background:var(--s1);border-bottom:1px solid var(--s2);flex-shrink:0;}
+.h-av{width:44px;height:44px;border-radius:13px;background:#FF8660;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex-shrink:0;}
+.h-info{flex:1;}
+.h-nombre{font-size:15px;font-weight:700;}
+.h-sub{font-size:12px;color:var(--t2);margin-top:1px;}
+.h-wifi{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--green);}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1.5px solid var(--s2);flex-shrink:0;overflow-x:auto;scrollbar-width:none;padding:8px 16px 0;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:9px 14px;font-size:13px;font-weight:600;color:var(--t2);border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;white-space:nowrap;font-family:inherit;flex-shrink:0;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent2);}
+
+/* CONTENIDO */
+.content{flex:1;overflow-y:auto;scrollbar-width:none;padding:16px 16px 32px;}
+.content::-webkit-scrollbar{display:none;}
+.sc{display:none;}
+.sc.on{display:block;}
+
+/* SECCION */
+.sec{margin-bottom:20px;}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;}
+
+/* TARJETA INFO */
+.info-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;}
+.ic-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--s2);}
+.ic-row:last-child{border-bottom:none;}
+.ic-lbl{font-size:12px;color:var(--t2);}
+.ic-val{font-size:13px;font-weight:600;text-align:right;max-width:60%;}
+
+/* TURNO HOY */
+.turno-card{background:var(--s1);border:1.5px solid rgba(48,209,88,.2);border-radius:16px;padding:16px;margin-bottom:16px;}
+.tc-status{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.tc-dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex-shrink:0;box-shadow:0 0 8px var(--green);}
+.tc-lbl{font-size:14px;font-weight:700;}
+.tc-hora{font-size:13px;color:var(--t2);}
+.tc-timer{font-size:36px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;margin-bottom:12px;}
+.tc-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.tc-row:last-child{border-bottom:none;}
+.tc-row .lbl{color:var(--t2);}
+
+/* SEMANA */
+.semana-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px;}
+.dia-cell{background:var(--s1);border:1.5px solid var(--s2);border-radius:10px;padding:8px 4px;text-align:center;}
+.dia-cell.hoy{border-color:var(--accent2);background:var(--ag);}
+.dia-cell.falta{border-color:rgba(255,69,58,.2);background:rgba(255,69,58,.04);}
+.dia-cell.descanso{border-color:var(--s3);}
+.dc-dia{font-size:9px;font-weight:700;color:var(--t2);text-transform:uppercase;}
+.dc-num{font-size:14px;font-weight:800;margin:2px 0;}
+.dc-horas{font-size:10px;font-weight:600;}
+.dc-horas.ok{color:var(--green);}
+.dc-horas.ret{color:var(--yellow);}
+.dc-horas.falta{color:var(--red);}
+.dc-horas.desc{color:var(--t3);}
+
+/* NOMINA */
+.nomina-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;margin-bottom:10px;}
+.nc-hd{padding:12px 16px;border-bottom:1px solid var(--s2);display:flex;justify-content:space-between;align-items:center;}
+.nc-periodo{font-size:13px;font-weight:700;}
+.nc-estado{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.ne-pagado{background:rgba(48,209,88,.1);color:var(--green);}
+.ne-pend{background:rgba(255,214,10,.1);color:var(--yellow);}
+.nc-body{padding:12px 16px;}
+.nr-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.nr-row:last-child{border-bottom:none;}
+.nr-row .lbl{color:var(--t2);}
+.nr-row.total .lbl{font-weight:700;color:var(--text);}
+.nr-row.total .val{font-size:18px;font-weight:800;color:var(--green);}
+
+/* INCIDENCIAS */
+.inc-row{background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:7px;}
+.inc-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.inc-info{flex:1;}
+.inc-tipo{font-size:13px;font-weight:700;}
+.inc-det{font-size:12px;color:var(--t2);margin-top:2px;line-height:1.4;}
+.inc-fecha{font-size:10px;color:var(--t3);margin-top:3px;}
+.inc-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;align-self:center;flex-shrink:0;}
+.ib-ap{background:rgba(48,209,88,.1);color:var(--green);}
+.ib-pe{background:rgba(255,214,10,.1);color:var(--yellow);}
+
+/* BTN SOLICITAR */
+.btn-solicitar{width:100%;height:48px;border-radius:13px;background:rgba(255,134,96,.1);border:1.5px solid rgba(255,134,96,.25);color:var(--accent);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;}
+.btn-solicitar:active{background:rgba(255,134,96,.18);}
+
+/* SEGURIDAD */
+.seg-opcion{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;cursor:pointer;margin-bottom:7px;}
+.seg-opcion:active{background:var(--s2);}
+.seg-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.seg-lbl{flex:1;font-size:14px;font-weight:600;}
+.seg-arrow{color:var(--t3);}
+
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--s1);border:1px solid var(--s2);border-radius:13px;padding:10px 18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- WIFI BLOCK -->
+<div class="wifi-block" id="wifiBlock">
+  <div class="wb-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+  <div class="wb-title">Fuera del restaurante</div>
+  <div class="wb-sub">Solo puedes acceder cuando estes conectado a la red WiFi del restaurante.</div>
+  <div style="font-size:12px;color:var(--t3);margin-top:4px;">Red actual: Mi-Casita-2.4G</div>
+  <button style="height:42px;padding:0 20px;border-radius:11px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;cursor:pointer;font-family:inherit;margin-top:8px" onclick="simWifi(true)">Demo: simular WiFi correcto</button>
+</div>
+
+<!-- APP (WiFi OK) -->
+<div id="appContent" style="display:flex;flex-direction:column;height:100dvh;overflow:hidden;">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="h-av">CM</div>
+  <div class="h-info">
+    <div class="h-nombre">Carlos Mendoza</div>
+    <div class="h-sub">Mesero · Piso · Turno matutino</div>
+  </div>
+  <div class="h-wifi">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+    OK
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" onclick="setTab('turno',this)">Mi turno</button>
+  <button class="tab" onclick="setTab('asistencias',this)">Asistencias</button>
+  <button class="tab" onclick="setTab('nomina',this)">Nomina</button>
+  <button class="tab" onclick="setTab('banco',this)">Mi banco</button>
+  <button class="tab" onclick="setTab('vacaciones',this)">Vacaciones</button>
+  <button class="tab" onclick="setTab('incidencias',this)">Reportar</button>
+  <button class="tab" onclick="setTab('seguridad',this)">Seguridad</button>
+</div>
+
+<!-- CONTENIDO -->
+<div class="content">
+
+  <!-- TURNO HOY -->
+  <div class="sc on" id="sc-turno">
+    <div class="turno-card">
+      <div class="tc-status">
+        <div class="tc-dot"></div>
+        <div>
+          <div class="tc-lbl">En turno</div>
+          <div class="tc-hora">Entrada: 08:02 a.m.</div>
+        </div>
+      </div>
+      <div class="tc-timer" id="timerDisplay">6:22</div>
+      <div class="tc-row"><span class="lbl">Inicio del turno</span><span>08:00 a.m.</span></div>
+      <div class="tc-row"><span class="lbl">Fin estimado</span><span>16:00 p.m.</span></div>
+      <div class="tc-row"><span class="lbl">Horas contratadas</span><span>8h</span></div>
+      <div class="tc-row"><span class="lbl">Mesas atendidas hoy</span><span style="color:var(--accent)">11</span></div>
+      <div class="tc-row"><span class="lbl">Propinas registradas</span><span style="color:var(--green)">$1,840</span></div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Datos del turno</div>
+      <div class="info-card">
+        <div class="ic-row"><span class="ic-lbl">Rol</span><span class="ic-val">Mesero</span></div>
+        <div class="ic-row"><span class="ic-lbl">Area</span><span class="ic-val">Salon principal</span></div>
+        <div class="ic-row"><span class="ic-lbl">Supervisor</span><span class="ic-val">Fernanda Cruz</span></div>
+        <div class="ic-row"><span class="ic-lbl">Proximas vacaciones</span><span class="ic-val" style="color:var(--blue)">10-20 Jun 2026</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASISTENCIAS -->
+  <div class="sc" id="sc-asistencias">
+    <div class="sec">
+      <div class="sec-lbl">Esta semana</div>
+      <div class="semana-grid">
+        <div class="dia-cell"><div class="dc-dia">LUN</div><div class="dc-num">13</div><div class="dc-horas ok">8.5h</div></div>
+        <div class="dia-cell falta"><div class="dc-dia">MAR</div><div class="dc-num">14</div><div class="dc-horas falta">Falta</div></div>
+        <div class="dia-cell"><div class="dc-dia">MIE</div><div class="dc-num">15</div><div class="dc-horas ret">7.75h</div></div>
+        <div class="dia-cell"><div class="dc-dia">JUE</div><div class="dc-num">16</div><div class="dc-horas ok">8.5h</div></div>
+        <div class="dia-cell hoy"><div class="dc-dia">VIE</div><div class="dc-num">17</div><div class="dc-horas ok" style="color:var(--accent)">6.4h</div></div>
+        <div class="dia-cell descanso"><div class="dc-dia">SAB</div><div class="dc-num">18</div><div class="dc-horas desc">Desc.</div></div>
+        <div class="dia-cell descanso"><div class="dc-dia">DOM</div><div class="dc-num">19</div><div class="dc-horas desc">Desc.</div></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Resumen del mes</div>
+      <div class="info-card">
+        <div class="ic-row"><span class="ic-lbl">Asistencia</span><span class="ic-val" style="color:var(--green)">87%</span></div>
+        <div class="ic-row"><span class="ic-lbl">Horas trabajadas</span><span class="ic-val">142h</span></div>
+        <div class="ic-row"><span class="ic-lbl">Retardos</span><span class="ic-val" style="color:var(--yellow)">3</span></div>
+        <div class="ic-row"><span class="ic-lbl">Faltas</span><span class="ic-val" style="color:var(--red)">1</span></div>
+        <div class="ic-row"><span class="ic-lbl">Horas extra</span><span class="ic-val" style="color:var(--accent)">4h</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOMINA -->
+  <div class="sc" id="sc-nomina">
+    <!-- Recibo pendiente de aceptar -->
+    <div style="background:rgba(255,134,96,.06);border:1.5px solid rgba(255,134,96,.25);border-radius:14px;padding:14px 16px;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div style="font-size:14px;font-weight:700;color:var(--accent)">Recibo pendiente de aceptar</div>
+      </div>
+      <div style="font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.5;">Periodo: 1-15 Abril 2026 · Neto: <strong style="color:var(--green)">$6,360.62</strong> · Via: Transferencia bancaria</div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="toast2('Recibo rechazado — se notifica a administracion')" style="flex:1;height:40px;border-radius:10px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">Reportar problema</button>
+        <button onclick="toast2('Pago confirmado de recibido — registrado')" style="flex:2;height:40px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--green),#25A244);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+          Confirmar de recibido
+        </button>
+      </div>
+      <div style="font-size:10px;color:var(--t3);margin-top:8px;text-align:center;">Este recibo no tiene validez fiscal. Es un comprobante interno del restaurante.</div>
+    </div>
+    <div class="nomina-card">
+      <div class="nc-hd">
+        <div class="nc-periodo">1-15 Abril 2026</div>
+        <span class="nc-estado ne-pagado">Pagado</span>
+      </div>
+      <div class="nc-body">
+        <div class="nr-row"><span class="lbl">Salario base</span><span>$6,500.00</span></div>
+        <div class="nr-row"><span class="lbl">Horas extra (4h x $85)</span><span style="color:var(--green)">+$340.00</span></div>
+        <div class="nr-row"><span class="lbl">IMSS trabajador</span><span style="color:var(--red)">-$154.38</span></div>
+        <div class="nr-row"><span class="lbl">ISR retenido</span><span style="color:var(--red)">-$325.00</span></div>
+        <div class="nr-row total"><span class="lbl">Neto recibido</span><span class="val">$6,360.62</span></div>
+      </div>
+    </div>
+    <div class="nomina-card">
+      <div class="nc-hd">
+        <div class="nc-periodo">16-31 Marzo 2026</div>
+        <span class="nc-estado ne-pagado">Pagado</span>
+      </div>
+      <div class="nc-body">
+        <div class="nr-row"><span class="lbl">Salario base</span><span>$6,500.00</span></div>
+        <div class="nr-row"><span class="lbl">Descuento prestamo</span><span style="color:var(--red)">-$500.00</span></div>
+        <div class="nr-row"><span class="lbl">IMSS + ISR</span><span style="color:var(--red)">-$479.38</span></div>
+        <div class="nr-row total"><span class="lbl">Neto recibido</span><span class="val">$5,520.62</span></div>
+      </div>
+    </div>
+    <div style="background:rgba(10,132,255,.05);border:1px solid rgba(10,132,255,.15);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--blue);line-height:1.6;">
+      Las propinas se reportan en el cierre de caja de cada turno y son adicionales a este comprobante.
+    </div>
+  </div>
+
+  <!-- CUENTA BANCARIA -->
+  <div class="sc" id="sc-banco">
+    <div class="sec">
+      <div class="sec-lbl">Mi cuenta bancaria</div>
+      <div style="background:rgba(48,209,88,.05);border:1px solid rgba(48,209,88,.12);border-radius:11px;padding:10px 13px;font-size:12px;color:var(--green);margin-bottom:12px;line-height:1.6;">
+        Puedes actualizar tus datos bancarios directamente. Los cambios aplican al siguiente periodo de pago.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Banco</div>
+          <select style="width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;">
+            <option>BBVA</option><option>Banorte</option><option>Santander</option>
+            <option>HSBC</option><option>Banamex</option><option>Azteca</option>
+            <option>Hey Banco</option><option>Nu Bank</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Numero de cuenta</div>
+          <input style="width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;font-variant-numeric:tabular-nums;" value="0123456789" placeholder="Numero de cuenta">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">CLABE interbancaria (18 digitos)</div>
+          <input style="width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:15px;font-family:inherit;outline:none;font-variant-numeric:tabular-nums;" value="012345678901234567" maxlength="18" placeholder="18 digitos">
+        </div>
+        <!-- NSS — solo visible si el admin lo activó -->
+        <div id="secNSS">
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Numero de seguro social (NSS)</div>
+          <input style="width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:15px;font-family:inherit;outline:none;font-variant-numeric:tabular-nums;" value="12345678901" readonly>
+          <div style="font-size:11px;color:var(--t3);margin-top:4px;">Solo lectura — contacta a administracion para cambios</div>
+        </div>
+        <!-- Infonavit — solo si admin lo activó -->
+        <div id="secInfonavit" style="display:none;">
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Credito Infonavit</div>
+          <div class="info-card">
+            <div class="ic-row"><span class="ic-lbl">Numero de credito</span><span class="ic-val">1234567890</span></div>
+            <div class="ic-row"><span class="ic-lbl">Descuento quincenal</span><span class="ic-val" style="color:var(--red)">-$800.00</span></div>
+          </div>
+        </div>
+        <!-- Fondo de ahorro — solo si admin lo activó -->
+        <div id="secFondo" style="display:none;">
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Fondo de ahorro</div>
+          <div class="info-card">
+            <div class="ic-row"><span class="ic-lbl">Descuento (5%)</span><span class="ic-val" style="color:var(--red)">-$325.00</span></div>
+            <div class="ic-row"><span class="ic-lbl">Aportacion empresa (5%)</span><span class="ic-val" style="color:var(--green)">+$325.00</span></div>
+            <div class="ic-row"><span class="ic-lbl">Acumulado total</span><span class="ic-val" style="color:var(--accent)">$3,900.00</span></div>
+          </div>
+        </div>
+        <button onclick="toast2('Datos bancarios actualizados')" style="width:100%;height:50px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--accent2),#E0603A);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:4px;">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VACACIONES -->
+  <div class="sc" id="sc-vacaciones">
+    <div class="sec">
+      <div class="sec-lbl">Mis vacaciones</div>
+      <div class="info-card" style="margin-bottom:14px;">
+        <div class="ic-row"><span class="ic-lbl">Antiguedad</span><span class="ic-val">2 anos, 1 mes</span></div>
+        <div class="ic-row"><span class="ic-lbl">Dias correspondientes (LFT)</span><span class="ic-val" style="color:var(--green)">14 dias</span></div>
+        <div class="ic-row"><span class="ic-lbl">Dias utilizados</span><span class="ic-val" style="color:var(--red)">0 dias</span></div>
+        <div class="ic-row"><span class="ic-lbl">Dias disponibles</span><span class="ic-val" style="color:var(--accent)">14 dias</span></div>
+      </div>
+      <div style="background:rgba(10,132,255,.05);border:1px solid rgba(10,132,255,.12);border-radius:11px;padding:10px 13px;font-size:12px;color:var(--blue);margin-bottom:14px;line-height:1.6;">
+        Debes solicitar con al menos 7 dias de anticipacion. Tu solicitud sera aprobada o rechazada por el administrador.
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Solicitar vacaciones</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Fecha de inicio</div>
+          <input type="date" style="width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;" min="2026-04-24">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Fecha de regreso</div>
+          <input type="date" style="width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;" min="2026-04-25">
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Notas (opcional)</div>
+          <textarea style="width:100%;padding:12px 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;resize:none;line-height:1.5;" rows="2" placeholder="Motivo o informacion adicional..."></textarea>
+        </div>
+        <button onclick="toast2('Solicitud enviada — pendiente de aprobacion')" style="width:100%;height:50px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--blue),#0060CC);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;">Solicitar vacaciones</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INCIDENCIAS / REPORTAR -->
+  <div class="sc" id="sc-incidencias">
+    <div class="sec">
+      <div class="sec-lbl">Mis incidencias registradas</div>
+      <div class="inc-row">
+        <div class="inc-ico" style="background:rgba(255,214,10,.1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div class="inc-info"><div class="inc-tipo">Retardo</div><div class="inc-det">35 minutos — 15 Abr 2026</div></div>
+        <span class="inc-badge ib-pe">Pendiente</span>
+      </div>
+      <div class="inc-row">
+        <div class="inc-ico" style="background:rgba(10,132,255,.1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div class="inc-info"><div class="inc-tipo">Vacaciones aprobadas</div><div class="inc-det">10-20 Junio 2026</div></div>
+        <span class="inc-badge ib-ap">Aprobado</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-lbl">Reportar una incidencia</div>
+      <div style="background:rgba(191,90,242,.05);border:1px solid rgba(191,90,242,.15);border-radius:11px;padding:10px 13px;font-size:12px;color:var(--purple,#BF5AF2);margin-bottom:14px;line-height:1.6;">
+        Puedes reportar de forma anonima. El administrador vera el reporte pero no tu nombre.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Tipo de incidencia</div>
+          <select style="width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;">
+            <option>Acoso laboral</option>
+            <option>Acoso sexual</option>
+            <option>Accidente de trabajo</option>
+            <option>Robo o hurto</option>
+            <option>Conflicto entre compañeros</option>
+            <option>Mal trato de supervisor</option>
+            <option>Condiciones inseguras</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Descripcion</div>
+          <textarea style="width:100%;padding:12px 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;resize:none;line-height:1.5;" rows="4" placeholder="Describe lo que ocurrio con el mayor detalle posible..."></textarea>
+        </div>
+        <!-- Toggle anonimato -->
+        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px 14px;">
+          <div>
+            <div style="font-size:14px;font-weight:600;">Reportar de forma anonima</div>
+            <div style="font-size:12px;color:var(--t2);margin-top:2px;">El administrador no vera tu nombre</div>
+          </div>
+          <div class="tsw on" id="tsAnonimo" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+        </div>
+        <button onclick="toast2('Reporte enviado a administracion')" style="width:100%;height:50px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--red),#C0392B);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;">Enviar reporte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGURIDAD -->
+  <div class="sc" id="sc-seguridad">
+    <div class="sec">
+      <div class="sec-lbl">Acceso al sistema</div>
+      <div class="info-card">
+        <div class="ic-row"><span class="ic-lbl">Usuario</span><span class="ic-val">carlos.mendoza</span></div>
+        <div class="ic-row"><span class="ic-lbl">Ultimo acceso</span><span class="ic-val" style="color:var(--green)">Hoy 14:22</span></div>
+        <div class="ic-row"><span class="ic-lbl">Dispositivos activos</span><span class="ic-val">2</span></div>
+        <div class="ic-row"><span class="ic-lbl">Red actual</span><span class="ic-val" style="color:var(--green)">ORDN-Restaurante-5G</span></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-lbl">Opciones</div>
+      <div class="seg-opcion" onclick="toast2('Ingresa tu PIN actual y el nuevo...')">
+        <div class="seg-ico" style="background:rgba(255,134,96,.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+        <span class="seg-lbl">Cambiar PIN del checador</span>
+        <svg class="seg-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+      <div class="seg-opcion" onclick="toast2('Abriendo cambio de contrasena...')">
+        <div class="seg-ico" style="background:rgba(10,132,255,.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <span class="seg-lbl">Cambiar contrasena</span>
+        <svg class="seg-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+      <div class="seg-opcion" onclick="toast2('Intentos bloqueados: 1 — Ayer 18:45, fuera de red')">
+        <div class="seg-ico" style="background:rgba(255,69,58,.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="seg-lbl">Ver intentos bloqueados</span>
+        <svg class="seg-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+      <div class="seg-opcion" onclick="toast2('Sesion cerrada')">
+        <div class="seg-ico" style="background:rgba(255,69,58,.08)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></div>
+        <span class="seg-lbl" style="color:var(--red)">Cerrar sesion</span>
+        <svg class="seg-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /appContent -->
+
+<div class="toast" id="tEl">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+  <span id="tTxt">Listo</span>
+</div>
+
+<script>
+// Timer turno
+let seg=((new Date().getHours()-8)*3600)+(new Date().getMinutes()-2)*60;
+function tickTimer(){
+  seg++;
+  const h=Math.floor(seg/3600);
+  const m=String(Math.floor((seg%3600)/60)).padStart(2,'0');
+  document.getElementById('timerDisplay').textContent=`${h}:${m}`;
+}
+setInterval(tickTimer,1000);
+
+// WiFi
+function simWifi(ok){
+  document.getElementById('wifiBlock').classList.toggle('show',!ok);
+  document.getElementById('appContent').style.display=ok?'flex':'none';
+}
+// Simular que empieza sin WiFi para mostrar el feature
+// simWifi(false); // descomentar para demo de bloqueo
+
+function setTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sc-'+id).classList.add('on');
+}
+
+let tt;
+function toast2(msg){clearTimeout(tt);document.getElementById('tTxt').textContent=msg;const t=document.getElementById('tEl');t.classList.add('on');tt=setTimeout(()=>t.classList.remove('on'),2400);}
+</script>
+</body>
+</html>

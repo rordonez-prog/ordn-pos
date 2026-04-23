@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crear cuenta — ORDN POS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;
+  --accent:#FFAB87;--accent2:#FF8660;
+  --text:#FFFFFF;--t2:#8E8E93;
+  --green:#30D158;--red:#FF453A;--yellow:#FFD60A;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.card{background:var(--s1);border:1px solid var(--s3);border-radius:20px;padding:36px 32px;width:100%;max-width:480px;}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:28px;}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#1a0800;}
+.logo-name{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+h1{font-size:22px;font-weight:800;margin-bottom:6px;letter-spacing:-.3px;}
+.sub{font-size:14px;color:var(--t2);margin-bottom:28px;line-height:1.5;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px;}
+.field label span{color:var(--accent2);}
+.field input,.field select{width:100%;background:var(--s2);border:1px solid var(--s3);border-radius:10px;padding:13px 14px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border .15s;}
+.field input:focus,.field select:focus{border-color:var(--accent2);}
+.field select option{background:#1C1C1E;}
+.field input::placeholder{color:var(--t2);}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.hint{font-size:11px;color:var(--t2);margin-top:5px;}
+.hint.ok{color:var(--green);}
+.hint.err{color:var(--red);}
+.sep{height:1px;background:var(--s3);margin:20px 0;}
+.btn{width:100%;height:52px;border-radius:13px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a0800;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .13s;margin-top:6px;}
+.btn:hover{opacity:.9;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-sec{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:10px;transition:all .13s;}
+.btn-sec:hover{border-color:var(--accent);color:var(--accent);}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--s1);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:500;border-left:4px solid var(--red);box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+.toast.ok{border-left-color:var(--green);}
+.success{text-align:center;padding:20px 0;}
+.success-icon{font-size:56px;margin-bottom:16px;}
+.success-title{font-size:22px;font-weight:800;margin-bottom:8px;}
+.success-sub{font-size:14px;color:var(--t2);line-height:1.6;margin-bottom:24px;}
+.success-data{background:var(--s2);border-radius:12px;padding:16px;text-align:left;margin-bottom:20px;}
+.sd-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--s3);font-size:13px;}
+.sd-row:last-child{border-bottom:none;}
+.sd-lbl{color:var(--t2);}
+.sd-val{font-weight:600;}
+.loading{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="card" id="formCard">
+  <div class="logo">
+    <div class="logo-mark">O</div>
+    <div class="logo-name">ORDN POS</div>
+  </div>
+
+  <h1>Crea tu cuenta</h1>
+  <p class="sub">Configura tu restaurante en menos de 2 minutos. 7 días gratis.</p>
+
+  <!-- DATOS DEL RESTAURANTE -->
+  <div class="field">
+    <label>Nombre del restaurante <span>*</span></label>
+    <input id="restNombre" type="text" placeholder="Ej: El Fogón, Tacos La Palma...">
+  </div>
+
+  <div class="field">
+    <label>RFC del negocio <span>*</span></label>
+    <input id="restRFC" type="text" placeholder="Ej: EFR950615AB3" maxlength="13" oninput="this.value=this.value.toUpperCase();validarRFC(this)">
+    <div class="hint" id="rfcHint"></div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Tipo de negocio <span>*</span></label>
+      <select id="tipoNeg">
+        <option value="restaurante">Restaurante</option>
+        <option value="bar">Bar / Cantina</option>
+        <option value="antro">Antro / Club</option>
+        <option value="cafeteria">Cafetería</option>
+        <option value="taqueria">Taquería</option>
+        <option value="marisqueria">Marisquería</option>
+        <option value="pizzeria">Pizzería</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Teléfono <span>*</span></label>
+      <input id="repTel" type="tel" placeholder="55 1234 5678">
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <!-- DATOS DEL TITULAR -->
+  <div class="row">
+    <div class="field">
+      <label>Tu nombre <span>*</span></label>
+      <input id="repNombre" type="text" placeholder="Nombre">
+    </div>
+    <div class="field">
+      <label>Tu apellido <span>*</span></label>
+      <input id="repApellido" type="text" placeholder="Apellido">
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Correo electrónico <span>*</span></label>
+    <input id="repMail" type="email" placeholder="tu@correo.com" style="text-transform:none">
+    <div class="hint">Este correo será tu usuario de acceso</div>
+  </div>
+
+  <div class="field">
+    <label>Contraseña <span>*</span></label>
+    <input id="repPass" type="password" placeholder="Mínimo 8 caracteres" oninput="checkPass(this)">
+    <div class="hint" id="passHint"></div>
+  </div>
+
+  <button class="btn" id="btnCrear" onclick="crearCuenta()">
+    Crear mi cuenta gratis
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </button>
+
+  <button class="btn-sec" onclick="window.location.href='ordn_login_web.html'">
+    Ya tengo cuenta — Iniciar sesión
+  </button>
+</div>
+
+<!-- ÉXITO -->
+<div class="card" id="successCard" style="display:none">
+  <div class="success">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">¡Cuenta creada!</div>
+    <div class="success-sub">Tu restaurante está listo en ORDN POS.<br>Revisa tu correo para confirmar tu cuenta.</div>
+
+    <div class="success-data">
+      <div class="sd-row"><span class="sd-lbl">Restaurante</span><span class="sd-val" id="scNombre">—</span></div>
+      <div class="sd-row"><span class="sd-lbl">Usuario</span><span class="sd-val" id="scMail">—</span></div>
+      <div class="sd-row"><span class="sd-lbl">Plan</span><span class="sd-val" style="color:var(--green)">Trial 7 días gratis</span></div>
+    </div>
+
+    <button class="btn" onclick="window.location.href='ordn_login_web.html'">
+      Ir al login
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Supabase ──
+const SUPABASE_URL = 'https://ftdlfuzmyltdgisaevlf.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZGxmdXpteWx0ZGdpc2FldmxmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1Nzc2MDksImV4cCI6MjA5MjE1MzYwOX0.hXrxatR_r0aMBwMFHerqcsisk-GSPxGWoI5z28IciTI';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── Validaciones ──
+function validarRFC(input) {
+  const val = input.value;
+  const re = /^([A-ZÑ&]{3,4})(\d{6})(([A-Z\d]{3}))$/;
+  const hint = document.getElementById('rfcHint');
+  if (!val) { hint.textContent = ''; return; }
+  if (val.length >= 12 && re.test(val)) {
+    hint.textContent = '✓ RFC válido';
+    hint.className = 'hint ok';
+  } else {
+    hint.textContent = 'Formato: 3-4 letras + 6 números + 3 caracteres (ej: EFR950615AB3)';
+    hint.className = 'hint err';
+  }
+}
+
+function checkPass(input) {
+  const hint = document.getElementById('passHint');
+  if (input.value.length === 0) { hint.textContent = ''; return; }
+  if (input.value.length < 8) {
+    hint.textContent = 'Mínimo 8 caracteres';
+    hint.className = 'hint err';
+  } else {
+    hint.textContent = '✓ Contraseña válida';
+    hint.className = 'hint ok';
+  }
+}
+
+function toSlug(str) {
+  return str.toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '')
+    .substring(0, 20) || 'restaurante';
+}
+
+// ── Crear cuenta ──
+async function crearCuenta() {
+  const restNombre  = document.getElementById('restNombre').value.trim();
+  const rfc         = document.getElementById('restRFC').value.trim().toUpperCase();
+  const tipoNeg     = document.getElementById('tipoNeg').value;
+  const repTel      = document.getElementById('repTel').value.trim();
+  const repNombre   = document.getElementById('repNombre').value.trim();
+  const repApellido = document.getElementById('repApellido').value.trim();
+  const email       = document.getElementById('repMail').value.trim().toLowerCase();
+  const pass        = document.getElementById('repPass').value;
+
+  // Validar
+  if (!restNombre) { toast('Escribe el nombre del restaurante'); return; }
+  if (!rfc || rfc.length < 12) { toast('RFC inválido — revisa el formato'); return; }
+  if (!repNombre)   { toast('Escribe tu nombre'); return; }
+  if (!repApellido) { toast('Escribe tu apellido'); return; }
+  if (!email || !email.includes('@')) { toast('Correo inválido'); return; }
+  if (pass.length < 8) { toast('La contraseña debe tener al menos 8 caracteres'); return; }
+  if (!repTel)      { toast('Escribe tu teléfono'); return; }
+
+  const btn = document.getElementById('btnCrear');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="loading"></div> Creando tu cuenta...';
+
+  try {
+    // PASO 1: Crear usuario en Supabase Auth
+    const { data: authData, error: authError } = await db.auth.signUp({
+      email,
+      password: pass,
+      options: { data: { full_name: `${repNombre} ${repApellido}`, role: 'owner' } }
+    });
+    if (authError) throw new Error(authError.message);
+    const userId = authData.user?.id;
+    if (!userId) throw new Error('No se pudo crear el usuario en Auth');
+
+    // PASO 2: Crear restaurante
+    const trialExpires = new Date();
+    trialExpires.setDate(trialExpires.getDate() + 7);
+    const slug = toSlug(restNombre);
+
+    const { data: restaurant, error: restError } = await db
+      .from('restaurants')
+      .insert({
+        name:         restNombre,
+        slug:         slug + '_' + Math.random().toString(36).substr(2, 4),
+        rfc,
+        phone:        repTel,
+        email,
+        plan:         'trial',
+        plan_expires: trialExpires.toISOString(),
+        is_active:    true
+      })
+      .select()
+      .single();
+    if (restError) throw new Error('Error al crear restaurante: ' + restError.message);
+
+    // PASO 3: Crear perfil de usuario
+    const { error: userError } = await db.from('users').insert({
+      id:            userId,
+      restaurant_id: restaurant.id,
+      full_name:     `${repNombre} ${repApellido}`,
+      email,
+      role:          'owner',
+      is_active:     true
+    });
+    if (userError) throw new Error('Error al crear perfil: ' + userError.message);
+
+    // PASO 4: Crear suscripción trial
+    await db.from('subscriptions').insert({
+      restaurant_id:        restaurant.id,
+      plan:                 'trial',
+      status:               'trial',
+      period:               '1m',
+      current_period_start: new Date().toISOString(),
+      current_period_end:   trialExpires.toISOString()
+    });
+
+    // PASO 5: Mostrar éxito
+    document.getElementById('scNombre').textContent = restNombre;
+    document.getElementById('scMail').textContent   = email;
+    document.getElementById('formCard').style.display  = 'none';
+    document.getElementById('successCard').style.display = 'block';
+
+  } catch(err) {
+    toast(err.message);
+    btn.disabled = false;
+    btn.innerHTML = 'Crear mi cuenta gratis <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+  }
+}
+
+// ── Toast ──
+let toastT;
+function toast(msg, type = 'error') {
+  clearTimeout(toastT);
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type === 'ok' ? ' ok' : '');
+  toastT = setTimeout(() => el.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>

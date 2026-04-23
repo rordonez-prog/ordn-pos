@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORDN — Super Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0A0A0C;--s1:#131315;--s2:#1E1E21;--s3:#2A2A2E;--s4:#38383D;
+  --accent:#FF8660;--accent2:#FFAB87;--ag:rgba(255,134,96,.08);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#3A3A3C;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;--purple:#BF5AF2;
+  --teal:#5AC8FA;--orange:#FF9F0A;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;display:flex;height:100vh;}
+
+/* ── SIDEBAR ── */
+.sb{width:230px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--s2);display:flex;flex-direction:column;}
+.sb-brand{padding:20px 18px 16px;border-bottom:1px solid var(--s2);}
+.sb-ordn{font-size:20px;font-weight:900;color:var(--accent);letter-spacing:-.5px;}
+.sb-tag{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.sb-admin-badge{margin:10px 18px 0;padding:8px 11px;border-radius:9px;background:rgba(191,90,242,.08);border:1px solid rgba(191,90,242,.2);display:flex;align-items:center;gap:8px;}
+.sab-dot{width:7px;height:7px;border-radius:50%;background:var(--purple);flex-shrink:0;}
+.sab-info{flex:1;}
+.sab-nombre{font-size:12px;font-weight:700;color:var(--purple);}
+.sab-rol{font-size:10px;color:var(--t2);margin-top:1px;}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;scrollbar-width:none;}
+.sb-sec{font-size:9px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;padding:10px 10px 5px;}
+.ni{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;margin-bottom:2px;transition:all .12s;}
+.ni:hover{background:var(--s2);}
+.ni.on{background:var(--ag);}
+.ni.on .nil{color:var(--accent);font-weight:700;}
+.ni.on .nii{color:var(--accent2);}
+.nii{width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--t2);}
+.nil{font-size:13px;font-weight:500;color:var(--t2);}
+.nb{margin-left:auto;font-size:10px;padding:1px 7px;border-radius:6px;}
+.nb-red{background:rgba(255,69,58,.12);color:var(--red);}
+.nb-yellow{background:rgba(255,214,10,.1);color:var(--yellow);}
+.nb-green{background:rgba(48,209,88,.1);color:var(--green);}
+.nb-gray{background:var(--s2);color:var(--t2);}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{display:flex;align-items:center;gap:12px;padding:0 24px;height:54px;background:var(--s1);border-bottom:1px solid var(--s2);flex-shrink:0;}
+.tbt{font-size:15px;font-weight:700;flex:1;}
+.tb-date{font-size:12px;color:var(--t2);}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;}
+.tb-btn:hover{background:var(--s2);color:var(--text);}
+.tb-btn.primary{background:linear-gradient(135deg,var(--accent),#E0603A);border:none;color:#fff;font-weight:700;}
+
+/* SECCIONES */
+.sc{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.sc.on{display:flex;}
+.sc-scroll{flex:1;overflow-y:auto;padding:22px 24px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px;}
+.kpi{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:16px;}
+.kpi-val{font-size:26px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;}
+.kpi-lbl{font-size:11px;color:var(--t2);margin-top:4px;}
+.kpi-delta{font-size:11px;font-weight:700;margin-top:6px;display:flex;align-items:center;gap:3px;}
+.up{color:var(--green);}
+.dn{color:var(--red);}
+
+/* ── TABLA RESTAURANTES ── */
+.fbar{display:flex;align-items:center;gap:8px;padding:10px 24px;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.sw{position:relative;flex:1;max-width:300px;}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t2);pointer-events:none;}
+.sinp{width:100%;height:34px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;padding:0 10px 0 30px;font-family:inherit;outline:none;}
+.sinp::placeholder{color:var(--t2);}
+.sinp:focus{border-color:var(--accent);}
+.fc{padding:5px 12px;border-radius:16px;background:var(--s2);border:1px solid var(--s3);color:var(--t2);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .12s;}
+.fc.on{background:var(--ag);border-color:var(--accent);color:var(--accent);}
+.fchips{display:flex;gap:6px;}
+
+.tabla-wrap{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.tabla{width:100%;border-collapse:collapse;}
+.tabla thead th{padding:9px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;background:var(--s1);border-bottom:1px solid var(--s2);position:sticky;top:0;z-index:10;white-space:nowrap;cursor:pointer;}
+.tabla thead th:hover{color:var(--text);}
+.tabla thead th:first-child{padding-left:24px;}
+.tabla tbody tr{border-bottom:1px solid rgba(255,255,255,.03);cursor:pointer;transition:background .1s;}
+.tabla tbody tr:hover{background:rgba(255,255,255,.02);}
+.tabla tbody td{padding:11px 14px;font-size:13px;vertical-align:middle;}
+.tabla tbody td:first-child{padding-left:24px;}
+.rest-nombre{font-size:13px;font-weight:600;}
+.rest-ciudad{font-size:11px;color:var(--t2);margin-top:1px;}
+.plan-badge{display:inline-flex;padding:3px 9px;border-radius:7px;font-size:11px;font-weight:700;}
+.pb-starter{background:rgba(142,142,147,.1);color:var(--t2);}
+.pb-pro{background:rgba(255,134,96,.1);color:var(--accent);}
+.pb-premium{background:rgba(255,214,10,.1);color:var(--yellow);}
+.pb-trial{background:rgba(48,209,88,.1);color:var(--green);}
+.pb-vencido{background:rgba(255,69,58,.1);color:var(--red);}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;}
+.venc-ok{color:var(--t2);font-size:12px;}
+.venc-warn{color:var(--yellow);font-size:12px;font-weight:600;}
+.venc-danger{color:var(--red);font-size:12px;font-weight:700;}
+.monto{font-variant-numeric:tabular-nums;font-weight:600;}
+.row-actions{display:flex;gap:5px;opacity:0;transition:opacity .1s;}
+.tabla tbody tr:hover .row-actions{opacity:1;}
+.ra-btn{width:28px;height:28px;border-radius:7px;border:none;background:var(--s2);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ra-btn:hover{background:var(--s3);}
+.ra-btn.red:hover{background:rgba(255,69,58,.15);color:var(--red);}
+
+/* ── PANEL DETALLE ── */
+.det-panel{width:420px;flex-shrink:0;background:var(--s1);border-left:1px solid var(--s2);display:flex;flex-direction:column;overflow:hidden;transition:all .22s;}
+.det-panel.closed{width:0;border:none;}
+.dp-hd{padding:16px 18px 12px;border-bottom:1px solid var(--s2);flex-shrink:0;display:flex;align-items:flex-start;gap:10px;}
+.dp-close{width:28px;height:28px;border-radius:8px;border:none;background:var(--s2);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dp-titulo{font-size:15px;font-weight:800;flex:1;}
+.dp-scroll{flex:1;overflow-y:auto;padding:16px 18px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.dp-sec{margin-bottom:16px;}
+.dp-sec-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.dp-line{flex:1;height:1px;background:var(--s2);}
+.dp-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;}
+.dp-row:last-child{border-bottom:none;}
+.dp-row .k{color:var(--t2);}
+.dp-row .v{font-weight:600;}
+.dp-ft{padding:12px 18px;border-top:1px solid var(--s2);flex-shrink:0;display:flex;gap:8px;}
+.dp-btn{flex:1;height:36px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.dp-btn.accent{background:linear-gradient(135deg,var(--accent),#E0603A);border:none;color:#fff;}
+.dp-btn.red{background:rgba(255,69,58,.08);border-color:rgba(255,69,58,.2);color:var(--red);}
+
+/* ── FACTURACION ── */
+.fact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.fact-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:16px;}
+.fc-titulo{font-size:11px;color:var(--t2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;}
+.fc-val{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;}
+.fc-sub{font-size:11px;color:var(--t2);margin-top:4px;}
+.mes-chart{display:flex;align-items:flex-end;gap:4px;height:60px;margin-top:10px;}
+.mc-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.mc-bar{width:100%;border-radius:3px 3px 0 0;background:var(--accent);opacity:.6;transition:opacity .1s;}
+.mc-bar:hover{opacity:1;}
+.mc-lbl{font-size:8px;color:var(--t2);}
+
+/* ── EQUIPO ── */
+.equipo-list{display:flex;flex-direction:column;gap:8px;}
+.eq-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:13px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.eq-avatar{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;}
+.eq-info{flex:1;}
+.eq-nombre{font-size:13px;font-weight:700;}
+.eq-email{font-size:11px;color:var(--t2);margin-top:1px;}
+.eq-rol{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;flex-shrink:0;}
+.rol-dueno{background:rgba(191,90,242,.1);color:var(--purple);}
+.rol-soporte{background:rgba(10,132,255,.1);color:var(--blue);}
+.eq-accesos{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.eq-acc{font-size:10px;padding:2px 7px;border-radius:5px;background:var(--s2);color:var(--t2);}
+.eq-acc.si{background:rgba(48,209,88,.08);color:var(--green);}
+.eq-acc.no{background:rgba(255,69,58,.06);color:var(--red);text-decoration:line-through;}
+
+/* ── ALERTAS ── */
+.alert-list{display:flex;flex-direction:column;gap:8px;}
+.alert-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;border:1.5px solid;}
+.alert-row.danger{background:rgba(255,69,58,.05);border-color:rgba(255,69,58,.2);}
+.alert-row.warn{background:rgba(255,214,10,.05);border-color:rgba(255,214,10,.15);}
+.ar-ico{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ar-info{flex:1;}
+.ar-titulo{font-size:13px;font-weight:600;}
+.ar-sub{font-size:11px;color:var(--t2);margin-top:2px;}
+.ar-accion{font-size:12px;font-weight:700;padding:5px 12px;border-radius:7px;border:none;cursor:pointer;font-family:inherit;}
+
+/* MODAL */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:200;}
+.mov.on{display:flex;animation:fi .18s;}
+.modal{background:var(--s1);border:1px solid var(--s2);border-radius:16px;padding:22px;width:440px;max-height:85vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.7);animation:pi .2s ease;}
+.mt{font-size:16px;font-weight:800;margin-bottom:14px;}
+.mf{margin-bottom:10px;}
+.ml{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.mi{width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;}
+.mi:focus{border-color:var(--accent);}
+.msel{width:100%;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;}
+.msel option{background:var(--s2);}
+.m-btns{display:flex;gap:8px;margin-top:14px;}
+.mbt{flex:1;height:40px;border-radius:10px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+.mbt.pr{background:linear-gradient(135deg,var(--accent),#E0603A);border:none;color:#fff;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--s1);border:1px solid var(--s2);border-radius:11px;padding:9px 16px;font-size:13px;font-weight:500;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes pi{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-brand">
+    <div class="sb-ordn">ORDN</div>
+    <div class="sb-tag">Super Admin</div>
+  </div>
+  <div class="sb-admin-badge">
+    <div class="sab-dot"></div>
+    <div class="sab-info">
+      <div class="sab-nombre">Carlos Reyes</div>
+      <div class="sab-rol">Dueno ORDN · Acceso total</div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Dashboard</div>
+    <div class="ni on" onclick="setSec('dashboard',this)">
+      <div class="nii"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+      <div class="nil">Resumen general</div>
+    </div>
+    <div class="ni" onclick="setSec('restaurantes',this)">
+      <div class="nii"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
+      <div class="nil">Restaurantes</div>
+      <span class="nb nb-gray">47</span>
+    </div>
+    <div class="ni" onclick="setSec('alertas',this)">
+      <div class="nii"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+      <div class="nil">Alertas</div>
+      <span class="nb nb-red">5</span>
+    </div>
+    <div class="sb-sec">Finanzas</div>
+    <div class="ni" onclick="setSec('facturacion',this)">
+      <div class="nii"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+      <div class="nil">Facturacion</div>
+    </div>
+    <div class="ni" onclick="setSec('pagos',this)">
+      <div class="nii"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+      <div class="nil">Pagos recibidos</div>
+    </div>
+    <div class="sb-sec">Sistema</div>
+    <div class="ni" onclick="setSec('cortesias',this)">
+      <div class="nii"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg></div>
+      <div class="nil">Cortesias</div>
+      <span class="nb nb-green">3</span>
+    </div>
+    <div class="ni" onclick="setSec('equipo',this)">
+      <div class="nii"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <div class="nil">Equipo ORDN</div>
+    </div>
+    <div class="ni" onclick="setSec('config',this)">
+      <div class="nii"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+      <div class="nil">Config ORDN</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══ DASHBOARD ══ -->
+<div class="sc on" id="sec-dashboard">
+  <div class="topbar">
+    <div class="tbt">Resumen general</div>
+    <div class="tb-date" id="fechaHoy"></div>
+    <button class="tb-btn" onclick="showToast('Exportando reporte mensual...')">Exportar PDF</button>
+  </div>
+  <div class="sc-scroll">
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <!-- Mini tabla vencimientos proximos -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--s2);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;">
+          Vencen en los proximos 7 dias
+          <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(255,214,10,.1);color:var(--yellow)">8 restaurantes</span>
+        </div>
+        <div id="vencProx" style="padding:8px 0;"></div>
+      </div>
+      <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--s2);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between;">
+          Registros recientes
+          <span style="font-size:11px;color:var(--accent);cursor:pointer" onclick="setSec('restaurantes',document.querySelectorAll('.ni')[1])">Ver todos</span>
+        </div>
+        <div id="recentReg" style="padding:8px 0;"></div>
+      </div>
+    </div>
+    <!-- Grafica facturacion mensual -->
+    <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:18px;margin-top:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">Facturacion mensual</div>
+          <div style="font-size:12px;color:var(--t2);margin-top:2px;">Ingresos recurrentes — ultimos 12 meses</div>
+        </div>
+        <div style="font-size:24px;font-weight:800;color:var(--accent)">$84,320 <span style="font-size:13px;color:var(--t2);font-weight:400">MXN</span></div>
+      </div>
+      <div id="chartFact" style="display:flex;align-items:flex-end;gap:6px;height:80px;"></div>
+      <div id="chartLbls" style="display:flex;gap:6px;margin-top:5px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESTAURANTES ══ -->
+<div class="sc" id="sec-restaurantes">
+  <div class="topbar">
+    <div class="tbt">Todos los restaurantes</div>
+    <button class="tb-btn" onclick="showToast('Exportando lista...')">Exportar CSV</button>
+    <button class="tb-btn primary" onclick="document.getElementById('newRestModal').classList.add('on')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Crear cuenta manual
+    </button>
+  </div>
+  <div class="fbar">
+    <div class="sw"><svg class="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input class="sinp" placeholder="Buscar restaurante, RFC, ciudad..."></div>
+    <div class="fchips">
+      <div class="fc on" onclick="filtrar('todos',this)">Todos</div>
+      <div class="fc" onclick="filtrar('trial',this)">En prueba</div>
+      <div class="fc" onclick="filtrar('activo',this)">Activos</div>
+      <div class="fc" onclick="filtrar('vencido',this)">Vencidos</div>
+      <div class="fc" onclick="filtrar('starter',this)">Starter</div>
+      <div class="fc" onclick="filtrar('pro',this)">Pro</div>
+      <div class="fc" onclick="filtrar('premium',this)">Premium</div>
+    </div>
+  </div>
+  <div style="display:flex;flex:1;overflow:hidden;">
+    <div class="tabla-wrap" id="tablaWrap">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Restaurante</th>
+            <th>Plan</th>
+            <th>Estado</th>
+            <th>Vencimiento</th>
+            <th>Factura / mes</th>
+            <th>RFC</th>
+            <th>Registro</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbRestaurantes"></tbody>
+      </table>
+    </div>
+    <div class="det-panel closed" id="detPanel"></div>
+  </div>
+</div>
+
+<!-- ══ ALERTAS ══ -->
+<div class="sc" id="sec-alertas">
+  <div class="topbar"><div class="tbt">Alertas del sistema</div></div>
+  <div class="sc-scroll"><div class="alert-list" id="alertasList"></div></div>
+</div>
+
+<!-- ══ FACTURACION ══ -->
+<div class="sc" id="sec-facturacion">
+  <div class="topbar">
+    <div class="tbt">Facturacion</div>
+    <select style="height:34px;padding:0 10px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;">
+      <option>Abril 2026</option><option>Marzo 2026</option><option>Febrero 2026</option>
+    </select>
+    <button class="tb-btn primary" onclick="showToast('Exportando reporte de facturacion...')">Exportar PDF</button>
+  </div>
+  <div class="sc-scroll">
+    <div class="fact-grid" id="factGrid"></div>
+    <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--s2);font-size:13px;font-weight:700;">Desglose por plan</div>
+      <table class="tabla">
+        <thead><tr><th>Plan</th><th>Restaurantes activos</th><th>Precio unitario</th><th>Total mensual</th><th>% del ingreso</th></tr></thead>
+        <tbody id="tbFactPlanes"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGOS ══ -->
+<div class="sc" id="sec-pagos">
+  <div class="topbar"><div class="tbt">Pagos recibidos</div>
+    <button class="tb-btn" onclick="showToast('Exportando...')">Exportar CSV</button>
+  </div>
+  <div style="flex:1;overflow:hidden;">
+    <table class="tabla" style="width:100%">
+      <thead><tr><th>Restaurante</th><th>Fecha</th><th>Plan</th><th>Periodo</th><th>Metodo</th><th>Monto</th><th>Estado</th></tr></thead>
+      <tbody id="tbPagos"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ EQUIPO ══ -->
+<div class="sc" id="sec-equipo">
+  <div class="topbar"><div class="tbt">Equipo ORDN</div>
+    <button class="tb-btn primary" onclick="document.getElementById('newMiembroModal').classList.add('on')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar miembro
+    </button>
+  </div>
+  <div class="sc-scroll">
+    <div style="background:rgba(191,90,242,.05);border:1px solid rgba(191,90,242,.15);border-radius:11px;padding:11px 14px;margin-bottom:16px;font-size:12px;color:var(--purple);line-height:1.6;">
+      El equipo de soporte puede ver restaurantes y responder tickets. NO pueden ver informacion financiera, cambiar planes ni eliminar cuentas.
+    </div>
+    <div class="equipo-list" id="equipoList"></div>
+  </div>
+</div>
+
+<!-- ══ CORTESIAS ══ -->
+<div class="sc" id="sec-cortesias">
+  <div class="topbar">
+    <div class="tbt">Cortesias y descuentos</div>
+    <button class="tb-btn primary" onclick="document.getElementById('newCortesiaModal').classList.add('on')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Nueva cortesia
+    </button>
+  </div>
+  <div class="sc-scroll">
+    <!-- Info -->
+    <div style="background:rgba(48,209,88,.05);border:1px solid rgba(48,209,88,.15);border-radius:12px;padding:12px 14px;margin-bottom:20px;font-size:12px;color:var(--green);line-height:1.6;display:flex;gap:10px;align-items:flex-start;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Puedes otorgar acceso 100% gratuito a cualquier restaurante en el plan que elijas, por el tiempo que definas. O aplicar un descuento porcentual sobre el precio del plan. Las cortesias no afectan el MRR reportado — se registran por separado.
+    </div>
+    <!-- Lista cortesias activas -->
+    <div style="font-size:12px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;align-items:center;gap:10px">Cortesias activas <div style="flex:1;height:1px;background:var(--s2)"></div></div>
+    <div id="cortesiasList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px;"></div>
+    <!-- Historial -->
+    <div style="font-size:12px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;align-items:center;gap:10px">Historial <div style="flex:1;height:1px;background:var(--s2)"></div></div>
+    <div id="cortesiasHist" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+
+<!-- ══ CONFIG ══ -->
+<div class="sc" id="sec-config">
+  <div class="topbar"><div class="tbt">Configuracion ORDN</div>
+    <button class="tb-btn primary" onclick="showToast('Configuracion guardada')">Guardar</button>
+  </div>
+  <div class="sc-scroll" id="configScroll" style="max-width:560px;"></div>
+</div>
+
+</div><!-- /main -->
+
+<!-- MODAL CORTESIA -->
+<div class="mov" id="newCortesiaModal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal">
+    <div class="mt">Nueva cortesia / descuento</div>
+    <div class="mf">
+      <div class="ml">Restaurante</div>
+      <select class="msel" id="cortRestSel">
+        <option value="">Selecciona un restaurante...</option>
+      </select>
+    </div>
+    <!-- Tipo -->
+    <div class="mf">
+      <div class="ml">Tipo de beneficio</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+        <div id="tipoCortesia" class="on" onclick="setTipoCortesia('cortesia')" style="padding:12px;border-radius:11px;border:1.5px solid var(--accent);background:var(--ag);cursor:pointer;text-align:center">
+          <div style="font-size:13px;font-weight:700;color:var(--accent)">100% Gratis</div>
+          <div style="font-size:11px;color:var(--t2);margin-top:2px">Sin costo total</div>
+        </div>
+        <div id="tipoDescuento" onclick="setTipoCortesia('descuento')" style="padding:12px;border-radius:11px;border:1.5px solid var(--s3);background:none;cursor:pointer;text-align:center">
+          <div style="font-size:13px;font-weight:700;color:var(--t2)">Descuento %</div>
+          <div style="font-size:11px;color:var(--t2);margin-top:2px">Precio reducido</div>
+        </div>
+      </div>
+    </div>
+    <!-- Campo descuento (se muestra solo si tipo=descuento) -->
+    <div class="mf" id="pctWrap" style="display:none">
+      <div class="ml">Porcentaje de descuento</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <input class="mi" id="cortPct" type="number" min="1" max="99" value="50" style="width:90px">
+        <div style="font-size:14px;font-weight:700;color:var(--accent)">%</div>
+        <div style="font-size:12px;color:var(--t2)" id="cortPrecioResult">El restaurante paga $0 MXN/mes</div>
+      </div>
+      <input type="range" id="cortSlider" min="1" max="99" value="50"
+        style="width:100%;margin-top:8px;accent-color:var(--accent)"
+        oninput="document.getElementById('cortPct').value=this.value;calcPrecioCort()">
+    </div>
+    <div class="mf">
+      <div class="ml">Plan a otorgar</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px" id="planCortBtns">
+        <button onclick="selPlanCort('starter',this)" style="height:36px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Starter</button>
+        <button onclick="selPlanCort('pro',this)" style="height:36px;border-radius:9px;border:1.5px solid var(--accent);background:var(--ag);color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">Pro</button>
+        <button onclick="selPlanCort('premium',this)" style="height:36px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">Premium</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="mf">
+        <div class="ml">Fecha inicio</div>
+        <input class="mi" type="date" id="cortFechaI" value="2026-04-19">
+      </div>
+      <div class="mf">
+        <div class="ml">Fecha fin</div>
+        <input class="mi" type="date" id="cortFechaF" value="2026-07-19">
+      </div>
+    </div>
+    <div class="mf">
+      <div class="ml">Motivo (interno — no lo ve el cliente)</div>
+      <input class="mi" id="cortMotivo" placeholder="ej: Cliente piloto, socio estrategico, compensacion...">
+    </div>
+    <!-- Resumen -->
+    <div id="cortResumen" style="background:var(--s2);border-radius:10px;padding:11px 14px;font-size:12px;color:var(--t2);line-height:1.7;margin-top:4px"></div>
+    <div class="m-btns">
+      <button class="mbt" onclick="document.getElementById('newCortesiaModal').classList.remove('on')">Cancelar</button>
+      <button class="mbt pr" onclick="guardarCortesia()">Aplicar cortesia</button>
+    </div>
+  </div>
+</div>
+<div class="mov" id="newRestModal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal">
+    <div class="mt">Crear cuenta de restaurante</div>
+    <div class="mf"><div class="ml">Nombre del restaurante</div><input class="mi" placeholder="El Fogon Restaurante"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="mf"><div class="ml">Plan</div><select class="msel"><option>Starter</option><option>Pro</option><option>Premium</option></select></div>
+      <div class="mf"><div class="ml">RFC</div><input class="mi" placeholder="EFR950615AB3" style="text-transform:uppercase"></div>
+      <div class="mf"><div class="ml">Nombre admin</div><input class="mi" placeholder="Nombre"></div>
+      <div class="mf"><div class="ml">Apellido admin</div><input class="mi" placeholder="Apellido"></div>
+    </div>
+    <div class="mf"><div class="ml">Email del admin</div><input class="mi" placeholder="admin@correo.com" type="email"></div>
+    <div class="mf"><div class="ml">Dias de prueba gratis</div><input class="mi" type="number" value="7"></div>
+    <div class="m-btns">
+      <button class="mbt" onclick="document.getElementById('newRestModal').classList.remove('on')">Cancelar</button>
+      <button class="mbt pr" onclick="showToast('Cuenta creada — credenciales enviadas por email');document.getElementById('newRestModal').classList.remove('on')">Crear cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVO MIEMBRO -->
+<div class="mov" id="newMiembroModal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal">
+    <div class="mt">Agregar miembro al equipo</div>
+    <div class="mf"><div class="ml">Nombre</div><input class="mi" placeholder="Nombre completo"></div>
+    <div class="mf"><div class="ml">Email</div><input class="mi" placeholder="soporte@ordn.app" type="email"></div>
+    <div class="mf"><div class="ml">Rol</div>
+      <select class="msel">
+        <option>Soporte — solo lectura de restaurantes</option>
+        <option>Soporte senior — puede editar plan y notas</option>
+        <option>Admin ORDN — acceso completo</option>
+      </select>
+    </div>
+    <div style="background:rgba(255,214,10,.06);border:1px solid rgba(255,214,10,.15);border-radius:9px;padding:9px 12px;font-size:12px;color:var(--yellow);margin-top:8px;line-height:1.5;">
+      El rol de Soporte no puede ver informacion financiera ni cambiar planes. Solo puede ver datos de restaurantes y responder tickets.
+    </div>
+    <div class="m-btns">
+      <button class="mbt" onclick="document.getElementById('newMiembroModal').classList.remove('on')">Cancelar</button>
+      <button class="mbt pr" onclick="showToast('Miembro agregado — invitacion enviada');document.getElementById('newMiembroModal').classList.remove('on')">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="tEl"></div>
+
+<script>
+// ══ DATOS DEMO ══
+const RESTAURANTES = [
+  {id:1,nombre:'El Fogon Restaurante',ciudad:'CDMX',plan:'pro',estado:'activo',vence:'2026-05-17',monto:999,rfc:'EFR950615AB3',registro:'2025-10-12',empleados:14,usuario:'admin@elfogon'},
+  {id:2,nombre:'Tacos La Palma',ciudad:'Guadalajara',plan:'starter',estado:'activo',vence:'2026-04-22',monto:599,rfc:'TLP880301XY2',registro:'2025-11-03',empleados:6,usuario:'admin@tacoslapalma'},
+  {id:3,nombre:'Sushi Akira',ciudad:'Monterrey',plan:'premium',estado:'activo',vence:'2026-07-01',monto:1799,rfc:'SAK970415ZQ1',registro:'2025-09-15',empleados:22,usuario:'admin@sushiakira'},
+  {id:4,nombre:'Marisqueria El Puerto',ciudad:'Veracruz',plan:'pro',estado:'trial',vence:'2026-04-25',monto:0,rfc:'MEP010203AB4',registro:'2026-04-18',empleados:3,usuario:'admin@mariselp'},
+  {id:5,nombre:'Pizzeria Napoli',ciudad:'CDMX',plan:'starter',estado:'vencido',vence:'2026-04-10',monto:599,rfc:'PNP920714CD5',registro:'2025-12-20',empleados:8,usuario:'admin@pizzerianapoli'},
+  {id:6,nombre:'Cantina La Barra',ciudad:'Puebla',plan:'pro',estado:'activo',vence:'2026-04-23',monto:999,rfc:'CLB850930EF6',registro:'2026-01-08',empleados:11,usuario:'admin@cantinabarra'},
+  {id:7,nombre:'Cafe Elefante',ciudad:'Oaxaca',plan:'starter',estado:'activo',vence:'2026-05-30',monto:599,rfc:'CEL991205GH7',registro:'2026-02-14',empleados:5,usuario:'admin@cafeelefante'},
+  {id:8,nombre:'Burger Bros',ciudad:'Monterrey',plan:'premium',estado:'activo',vence:'2026-06-15',monto:1799,rfc:'BBR011122IJ8',registro:'2025-08-22',empleados:18,usuario:'admin@burgerbros'},
+  {id:9,nombre:'La Hacienda Cocina',ciudad:'Queretaro',plan:'pro',estado:'activo',vence:'2026-04-24',monto:999,rfc:'LHC760618KL9',registro:'2026-03-01',empleados:9,usuario:'admin@lahacienda'},
+  {id:10,nombre:'Paleteria Michoacan',ciudad:'CDMX',plan:'starter',estado:'trial',vence:'2026-04-26',monto:0,rfc:'PMI930825MN0',registro:'2026-04-19',empleados:2,usuario:'admin@paleteriamich'},
+];
+
+const PAGOS_HIST = [
+  {rest:'El Fogon Restaurante',fecha:'17 Abr 2026',plan:'Pro',periodo:'1 mes',metodo:'Visa ••4242',monto:999,estado:'ok'},
+  {rest:'Sushi Akira',fecha:'16 Abr 2026',plan:'Premium',periodo:'6 meses',metodo:'Stripe',monto:9714,estado:'ok'},
+  {rest:'Burger Bros',fecha:'15 Abr 2026',plan:'Premium',periodo:'1 mes',metodo:'OXXO',monto:1799,estado:'ok'},
+  {rest:'Cantina La Barra',fecha:'14 Abr 2026',plan:'Pro',periodo:'1 mes',metodo:'SPEI',monto:999,estado:'ok'},
+  {rest:'Tacos La Palma',fecha:'13 Abr 2026',plan:'Starter',periodo:'3 meses',metodo:'Visa ••9901',monto:1707,estado:'ok'},
+  {rest:'Cafe Elefante',fecha:'11 Abr 2026',plan:'Starter',periodo:'1 mes',metodo:'OXXO',monto:599,estado:'ok'},
+  {rest:'Pizzeria Napoli',fecha:'10 Abr 2026',plan:'Starter',periodo:'1 mes',metodo:'Tarjeta',monto:599,estado:'fallido'},
+  {rest:'La Hacienda Cocina',fecha:'01 Mar 2026',plan:'Pro',periodo:'1 mes',metodo:'Visa ••3311',monto:999,estado:'ok'},
+];
+
+const EQUIPO = [
+  {nombre:'Carlos Reyes',email:'carlos@ordn.app',rol:'dueno',avatar:'CR',color:'#BF5AF2',accesos:['Restaurantes','Finanzas','Planes','Equipo','Config']},
+  {nombre:'Ana Martinez',email:'ana.martinez@ordn.app',rol:'soporte',avatar:'AM',color:'#0A84FF',accesos:['Restaurantes','Tickets'],bloqueados:['Finanzas','Planes','Config']},
+  {nombre:'Luis Torres',email:'luis.torres@ordn.app',rol:'soporte',avatar:'LT',color:'#30D158',accesos:['Restaurantes','Tickets'],bloqueados:['Finanzas','Planes','Config']},
+];
+
+const ALERTAS = [
+  {tipo:'danger',titulo:'3 restaurantes con plan vencido',sub:'Pizzeria Napoli, Tacos El Norte, Birria Don Carlos — sin pago desde hace mas de 3 dias',accion:'Ver cuentas',accionColor:'var(--red)'},
+  {tipo:'warn',titulo:'8 restaurantes vencen en 7 dias',sub:'Tacos La Palma (22 Abr), Cantina La Barra (23 Abr), La Hacienda (24 Abr) y 5 mas',accion:'Notificar',accionColor:'var(--yellow)'},
+  {tipo:'warn',titulo:'Pago fallido — Pizzeria Napoli',sub:'Intento de cobro rechazado el 10 Abr. Tarjeta declinada. Requiere actualizacion.',accion:'Contactar',accionColor:'var(--yellow)'},
+  {tipo:'danger',titulo:'RFC duplicado bloqueado',sub:'Intento de registro con RFC EFR950615AB3 (El Fogon ya existe). IP: 187.143.22.45',accion:'Ver log',accionColor:'var(--red)'},
+  {tipo:'warn',titulo:'2 nuevos registros en prueba gratuita',sub:'Marisqueria El Puerto y Paleteria Michoacan — periodo de prueba activo',accion:'Revisar',accionColor:'var(--yellow)'},
+];
+
+// ══ RENDER ══
+function renderKPIs(){
+  const activos   = RESTAURANTES.filter(r=>r.estado==='activo').length;
+  const trial     = RESTAURANTES.filter(r=>r.estado==='trial').length;
+  const vencidos  = RESTAURANTES.filter(r=>r.estado==='vencido').length;
+  const mrr       = RESTAURANTES.filter(r=>r.estado==='activo').reduce((a,r)=>a+r.monto,0);
+  const total     = RESTAURANTES.length;
+  const kpis = [
+    {lbl:'Restaurantes totales', val:total, color:'var(--text)', delta:'+3 este mes', up:true},
+    {lbl:'Activos', val:activos, color:'var(--green)', delta:'+2 esta semana', up:true},
+    {lbl:'En prueba', val:trial, color:'var(--accent)', delta:'2 nuevos hoy', up:true},
+    {lbl:'Vencidos', val:vencidos, color:'var(--red)', delta:'Requiere atencion', up:false},
+    {lbl:'MRR (ingresos/mes)', val:'$'+mrr.toLocaleString(), color:'var(--accent)', delta:'+$1,800 vs mes ant.', up:true},
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
+    <div class="kpi">
+      <div class="kpi-val" style="color:${k.color}">${k.val}</div>
+      <div class="kpi-lbl">${k.lbl}</div>
+      <div class="kpi-delta ${k.up?'up':'dn'}">
+        ${k.up?'↑':'↓'} ${k.delta}
+      </div>
+    </div>`).join('');
+}
+
+function renderChart(){
+  const meses=['May','Jun','Jul','Ago','Sep','Oct','Nov','Dic','Ene','Feb','Mar','Abr'];
+  const vals=[38200,41500,43000,46800,49200,52100,55400,58700,62000,67400,74800,84320];
+  const max=Math.max(...vals);
+  document.getElementById('chartFact').innerHTML = vals.map((v,i)=>`
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;">
+      <div style="font-size:8px;color:var(--t2);font-variant-numeric:tabular-nums">${i===vals.length-1?'$'+Math.round(v/1000)+'k':''}</div>
+      <div style="width:100%;border-radius:3px 3px 0 0;height:${Math.round((v/max)*68)}px;background:${i===vals.length-1?'var(--accent)':'var(--s3)'};transition:background .1s" onmouseover="this.style.background='var(--accent2)'" onmouseout="this.style.background='${i===vals.length-1?'var(--accent)':'var(--s3)'}'"></div>
+    </div>`).join('');
+  document.getElementById('chartLbls').innerHTML = meses.map((m,i)=>`
+    <div style="flex:1;text-align:center;font-size:8px;color:${i===meses.length-1?'var(--accent)':'var(--t2)'};font-weight:${i===meses.length-1?'700':'400'}">${m}</div>`).join('');
+}
+
+function renderVencProx(){
+  const prox = RESTAURANTES.filter(r=>r.estado!=='vencido').slice(0,5);
+  document.getElementById('vencProx').innerHTML = prox.map(r=>{
+    const dias = Math.round((new Date(r.vence)-new Date())/(1000*60*60*24));
+    const col = dias<=3?'var(--red)':dias<=7?'var(--yellow)':'var(--t2)';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:7px 16px;border-bottom:1px solid rgba(255,255,255,.03)">
+      <div style="flex:1;font-size:12px;font-weight:600">${r.nombre}</div>
+      <div class="plan-badge pb-${r.plan}" style="font-size:10px">${r.plan}</div>
+      <div style="font-size:11px;color:${col};font-weight:${dias<=7?'700':'400'};flex-shrink:0">${r.estado==='trial'?'Trial':''}${dias<=0?'Vencido':dias<=7?dias+'d':r.vence}</div>
+    </div>`;}).join('');
+}
+
+function renderRecentReg(){
+  const rec = [...RESTAURANTES].sort((a,b)=>new Date(b.registro)-new Date(a.registro)).slice(0,5);
+  document.getElementById('recentReg').innerHTML = rec.map(r=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 16px;border-bottom:1px solid rgba(255,255,255,.03)">
+      <div style="flex:1;font-size:12px;font-weight:600">${r.nombre}</div>
+      <div class="plan-badge pb-${r.estado==='trial'?'trial':r.plan}" style="font-size:10px">${r.estado==='trial'?'Trial':r.plan}</div>
+      <div style="font-size:11px;color:var(--t2);flex-shrink:0">${r.registro}</div>
+    </div>`).join('');
+}
+
+function renderTabla(lista){
+  document.getElementById('tbRestaurantes').innerHTML = lista.map(r=>{
+    const dias = Math.round((new Date(r.vence)-new Date())/(1000*60*60*24));
+    const vencCol = dias<0?'venc-danger':dias<=7?'venc-warn':'venc-ok';
+    const vencTxt = dias<0?'Vencido hace '+Math.abs(dias)+'d':dias===0?'Hoy':dias<=7?'En '+dias+' dias':r.vence;
+    const estDot = r.estado==='activo'?'var(--green)':r.estado==='trial'?'var(--accent)':r.estado==='vencido'?'var(--red)':'var(--t2)';
+    return `<tr onclick="abrirPanel(${r.id})">
+      <td><div class="rest-nombre">${r.nombre}</div><div class="rest-ciudad">${r.ciudad} · ${r.empleados} empleados</div></td>
+      <td><span class="plan-badge pb-${r.estado==='trial'?'trial':r.plan}">${r.estado==='trial'?'Trial':r.plan.charAt(0).toUpperCase()+r.plan.slice(1)}</span></td>
+      <td><span class="status-dot" style="background:${estDot}"></span>${r.estado.charAt(0).toUpperCase()+r.estado.slice(1)}</td>
+      <td><span class="${vencCol}">${vencTxt}</span></td>
+      <td class="monto">${r.estado==='trial'?'—':'$'+r.monto.toLocaleString()}</td>
+      <td style="color:var(--t2);font-size:12px">${r.rfc}</td>
+      <td style="color:var(--t2);font-size:12px">${r.registro}</td>
+      <td><div class="row-actions">
+        <button class="ra-btn" onclick="event.stopPropagation();abrirPanel(${r.id})" title="Ver detalle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></button>
+        <button class="ra-btn" onclick="event.stopPropagation();showToast('Enviando email a ${r.nombre}...')" title="Contactar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
+        <button class="ra-btn red" onclick="event.stopPropagation();showToast('Suspender cuenta: ${r.nombre}')" title="Suspender"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></button>
+      </div></td>
+    </tr>`;}).join('');
+}
+
+function abrirPanel(id){
+  const r = RESTAURANTES.find(x=>x.id===id);
+  const panel = document.getElementById('detPanel');
+  panel.classList.remove('closed');
+  const dias = Math.round((new Date(r.vence)-new Date())/(1000*60*60*24));
+  panel.innerHTML = `
+    <div class="dp-hd">
+      <button class="dp-close" onclick="document.getElementById('detPanel').classList.add('closed')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      <div>
+        <div class="dp-titulo">${r.nombre}</div>
+        <div style="font-size:11px;color:var(--t2);margin-top:2px">${r.ciudad} · ${r.usuario}</div>
+      </div>
+    </div>
+    <div class="dp-scroll">
+      <div class="dp-sec">
+        <div class="dp-sec-lbl">Cuenta <div class="dp-line"></div></div>
+        <div class="dp-row"><span class="k">Plan</span><span class="plan-badge pb-${r.plan}">${r.plan}</span></div>
+        <div class="dp-row"><span class="k">Estado</span><span class="v" style="color:${r.estado==='activo'?'var(--green)':r.estado==='trial'?'var(--accent)':'var(--red)'}">${r.estado}</span></div>
+        <div class="dp-row"><span class="k">Vencimiento</span><span class="v ${dias<0?'venc-danger':dias<=7?'venc-warn':''}">${r.vence}</span></div>
+        <div class="dp-row"><span class="k">Factura / mes</span><span class="v">${r.estado==='trial'?'En prueba':'$'+r.monto.toLocaleString()+' MXN'}</span></div>
+        <div class="dp-row"><span class="k">RFC</span><span class="v" style="font-size:12px">${r.rfc}</span></div>
+        <div class="dp-row"><span class="k">Registro</span><span class="v">${r.registro}</span></div>
+        <div class="dp-row"><span class="k">Empleados</span><span class="v">${r.empleados}</span></div>
+      </div>
+      <div class="dp-sec">
+        <div class="dp-sec-lbl">Cambiar plan <div class="dp-line"></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          ${['Starter','Pro','Premium'].map(p=>`<button onclick="showToast('Plan cambiado a ${p}')" style="height:34px;border-radius:9px;border:1.5px solid var(--s3);background:${r.plan===p.toLowerCase()?'var(--ag)':'none'};color:${r.plan===p.toLowerCase()?'var(--accent)':'var(--t2)'};font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">${p}</button>`).join('')}
+          <button onclick="showToast('Dias de prueba extendidos')" style="height:34px;border-radius:9px;border:1.5px dashed var(--s3);background:none;color:var(--t2);font-size:12px;cursor:pointer;font-family:inherit">+ Extender trial</button>
+        </div>
+      </div>
+      <div class="dp-sec">
+        <div class="dp-sec-lbl">Acciones <div class="dp-line"></div></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button onclick="showToast('Email enviado a ${r.nombre}')" style="height:36px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">Enviar recordatorio de pago</button>
+          <button onclick="showToast('Entrando como ${r.nombre}...')" style="height:36px;border-radius:9px;border:1.5px solid rgba(10,132,255,.3);background:rgba(10,132,255,.06);color:var(--blue);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">Acceder como este restaurante</button>
+          <button onclick="showToast('Cuenta suspendida')" style="height:36px;border-radius:9px;border:1.5px solid rgba(255,69,58,.2);background:rgba(255,69,58,.06);color:var(--red);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit">Suspender cuenta</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function filtrar(estado, btn){
+  document.querySelectorAll('.fchips .fc').forEach(f=>f.classList.remove('on'));
+  btn.classList.add('on');
+  const filtrados = estado==='todos' ? RESTAURANTES : RESTAURANTES.filter(r=>r.estado===estado||r.plan===estado);
+  renderTabla(filtrados);
+}
+
+function renderAlertas(){
+  document.getElementById('alertasList').innerHTML = ALERTAS.map(a=>`
+    <div class="alert-row ${a.tipo}">
+      <div class="ar-ico" style="background:${a.tipo==='danger'?'rgba(255,69,58,.1)':'rgba(255,214,10,.08)'}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${a.tipo==='danger'?'var(--red)':'var(--yellow)'}" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="ar-info">
+        <div class="ar-titulo">${a.titulo}</div>
+        <div class="ar-sub">${a.sub}</div>
+      </div>
+      <button class="ar-accion" style="background:${a.tipo==='danger'?'rgba(255,69,58,.1)':'rgba(255,214,10,.1)'};color:${a.accionColor}" onclick="showToast('${a.accion}: accion ejecutada')">${a.accion}</button>
+    </div>`).join('');
+}
+
+function renderFacturacion(){
+  const mrr = RESTAURANTES.filter(r=>r.estado==='activo').reduce((a,r)=>a+r.monto,0);
+  const arr = mrr*12;
+  const nc  = RESTAURANTES.filter(r=>r.estado==='trial').length;
+  document.getElementById('factGrid').innerHTML = [
+    {lbl:'MRR (este mes)',val:'$'+mrr.toLocaleString(),sub:'Ingresos recurrentes mensuales',col:'var(--accent)'},
+    {lbl:'ARR (proyectado)',val:'$'+arr.toLocaleString(),sub:'Basado en plan actual',col:'var(--yellow)'},
+    {lbl:'Cuentas en prueba',val:nc,sub:'Posibles conversiones prox. semana',col:'var(--green)'},
+  ].map(f=>`<div class="fact-card"><div class="fc-titulo">${f.lbl}</div><div class="fc-val" style="color:${f.col}">${f.val}</div><div class="fc-sub">${f.sub}</div></div>`).join('');
+
+  const planesData = [
+    {plan:'Starter',precio:599},{plan:'Pro',precio:999},{plan:'Premium',precio:1799}
+  ].map(p=>{
+    const activos = RESTAURANTES.filter(r=>r.plan===p.plan.toLowerCase()&&r.estado==='activo').length;
+    const total   = activos*p.precio;
+    const pct     = mrr>0?Math.round(total/mrr*100):0;
+    return {plan:p.plan,activos,precio:p.precio,total,pct};
+  });
+  document.getElementById('tbFactPlanes').innerHTML = planesData.map(p=>`
+    <tr>
+      <td><span class="plan-badge pb-${p.plan.toLowerCase()}">${p.plan}</span></td>
+      <td style="font-weight:700">${p.activos}</td>
+      <td style="color:var(--t2)">$${p.precio.toLocaleString()} MXN</td>
+      <td style="font-weight:700;color:var(--accent)">$${p.total.toLocaleString()} MXN</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="flex:1;height:5px;background:var(--s2);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${p.pct}%;background:var(--accent);border-radius:3px"></div>
+          </div>
+          <span style="font-size:11px;color:var(--t2);width:30px">${p.pct}%</span>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderPagos(){
+  document.getElementById('tbPagos').innerHTML = PAGOS_HIST.map(p=>`
+    <tr>
+      <td style="font-weight:600">${p.rest}</td>
+      <td style="color:var(--t2)">${p.fecha}</td>
+      <td><span class="plan-badge pb-${p.plan.toLowerCase()}">${p.plan}</span></td>
+      <td style="color:var(--t2)">${p.periodo}</td>
+      <td style="color:var(--t2)">${p.metodo}</td>
+      <td class="monto" style="color:var(--accent)">$${p.monto.toLocaleString()}</td>
+      <td><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:${p.estado==='ok'?'rgba(48,209,88,.1)':'rgba(255,69,58,.1)'};color:${p.estado==='ok'?'var(--green)':'var(--red)'}">${p.estado==='ok'?'Exitoso':'Fallido'}</span></td>
+    </tr>`).join('');
+}
+
+function renderEquipo(){
+  document.getElementById('equipoList').innerHTML = EQUIPO.map(m=>`
+    <div class="eq-card">
+      <div class="eq-avatar" style="background:${m.color}22;color:${m.color}">${m.avatar}</div>
+      <div class="eq-info">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="eq-nombre">${m.nombre}</div>
+          <span class="eq-rol ${m.rol==='dueno'?'rol-dueno':'rol-soporte'}">${m.rol==='dueno'?'Dueno ORDN':'Soporte'}</span>
+        </div>
+        <div class="eq-email">${m.email}</div>
+        <div class="eq-accesos">
+          ${(m.accesos||[]).map(a=>`<span class="eq-acc si">${a}</span>`).join('')}
+          ${(m.bloqueados||[]).map(a=>`<span class="eq-acc no">${a}</span>`).join('')}
+        </div>
+      </div>
+      ${m.rol!=='dueno'?`<button onclick="showToast('Editando permisos de ${m.nombre}')" style="height:30px;padding:0 12px;border-radius:8px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:11px;cursor:pointer;font-family:inherit">Editar</button>`:''}
+    </div>`).join('');
+}
+
+function setSec(id,nav){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(nav)nav.classList.add('on');
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  document.getElementById('detPanel')?.classList.add('closed');
+}
+
+let tt;
+function showToast(m){clearTimeout(tt);document.getElementById('tEl').textContent=m;document.getElementById('tEl').classList.add('on');tt=setTimeout(()=>document.getElementById('tEl').classList.remove('on'),2400);}
+
+// ══ CORTESIAS ══
+let CORTESIAS = [
+  {id:1, rest:'Sushi Akira',       plan:'premium', tipo:'cortesia',  pct:100, inicio:'2026-01-01', fin:'2026-06-30', motivo:'Cliente piloto — acuerdo inicial',         activa:true},
+  {id:2, rest:'Cafe Elefante',     plan:'pro',     tipo:'descuento', pct:50,  inicio:'2026-03-01', fin:'2026-05-31', motivo:'Compensacion por problema tecnico',        activa:true},
+  {id:3, rest:'Paleteria Michoacan',plan:'starter', tipo:'descuento', pct:25,  inicio:'2026-04-19', fin:'2026-07-19', motivo:'Restaurante pequeno — apoyo de arranque', activa:true},
+];
+const CORTESIAS_HIST = [
+  {rest:'Tacos La Palma',    plan:'pro',     tipo:'cortesia',  pct:100, inicio:'2025-06-01', fin:'2025-12-31', motivo:'Cliente de prueba version beta'},
+  {rest:'Burger Bros',       plan:'premium', tipo:'descuento', pct:30,  inicio:'2025-09-01', fin:'2026-02-28', motivo:'Negociacion contrato anual'},
+];
+
+let tipoCortSel = 'cortesia';
+let planCortSel = 'pro';
+
+function setTipoCortesia(tipo){
+  tipoCortSel = tipo;
+  const esDesc = tipo==='descuento';
+  document.getElementById('tipoCortesia').style.borderColor  = esDesc?'var(--s3)':'var(--accent)';
+  document.getElementById('tipoCortesia').style.background   = esDesc?'none':'var(--ag)';
+  document.getElementById('tipoCortesia').querySelector('div').style.color = esDesc?'var(--t2)':'var(--accent)';
+  document.getElementById('tipoDescuento').style.borderColor = esDesc?'var(--accent)':'var(--s3)';
+  document.getElementById('tipoDescuento').style.background  = esDesc?'var(--ag)':'none';
+  document.getElementById('tipoDescuento').querySelector('div').style.color = esDesc?'var(--accent)':'var(--t2)';
+  document.getElementById('pctWrap').style.display = esDesc?'block':'none';
+  calcPrecioCort();
+  actualizarResumenCort();
+}
+
+function selPlanCort(plan, btn){
+  planCortSel = plan;
+  document.querySelectorAll('#planCortBtns button').forEach(b=>{
+    b.style.borderColor='var(--s3)'; b.style.background='none'; b.style.color='var(--t2)'; b.style.fontWeight='600';
+  });
+  btn.style.borderColor='var(--accent)'; btn.style.background='var(--ag)'; btn.style.color='var(--accent)'; btn.style.fontWeight='700';
+  calcPrecioCort();
+  actualizarResumenCort();
+}
+
+function calcPrecioCort(){
+  const precios={starter:599,pro:999,premium:1799};
+  const pct = parseInt(document.getElementById('cortPct')?.value)||50;
+  const precio = precios[planCortSel];
+  const final = tipoCortSel==='cortesia'?0:Math.round(precio*(1-pct/100));
+  const el = document.getElementById('cortPrecioResult');
+  if(el) el.textContent = `El restaurante paga $${final.toLocaleString()} MXN/mes`;
+  document.getElementById('cortSlider') && (document.getElementById('cortSlider').value=pct);
+  actualizarResumenCort();
+}
+
+function actualizarResumenCort(){
+  const el = document.getElementById('cortResumen');
+  if(!el) return;
+  const precios={starter:599,pro:999,premium:1799};
+  const pct = parseInt(document.getElementById('cortPct')?.value)||50;
+  const precio = precios[planCortSel];
+  const rest = document.getElementById('cortRestSel')?.value||'(sin seleccionar)';
+  const fi = document.getElementById('cortFechaI')?.value||'';
+  const ff = document.getElementById('cortFechaF')?.value||'';
+  const final = tipoCortSel==='cortesia'?0:Math.round(precio*(1-pct/100));
+  const ahorro = precio-final;
+  el.innerHTML = tipoCortSel==='cortesia'
+    ? `<b style="color:var(--green)">${rest}</b> tendra acceso <b style="color:var(--green)">100% gratis</b> al plan <b>${planCortSel.charAt(0).toUpperCase()+planCortSel.slice(1)}</b> ($${precio}/mes) del <b>${fi}</b> al <b>${ff}</b>. Costo para ORDN: $${precio*calcMeses(fi,ff).toLocaleString()} MXN por el periodo.`
+    : `<b style="color:var(--accent)">${rest}</b> pagara <b style="color:var(--accent)">$${final.toLocaleString()} MXN/mes</b> en lugar de $${precio.toLocaleString()} (descuento ${pct}% — ahorra $${ahorro}/mes). Del <b>${fi}</b> al <b>${ff}</b>.`;
+}
+
+function calcMeses(fi,ff){
+  if(!fi||!ff) return 0;
+  const a=new Date(fi), b=new Date(ff);
+  return Math.max(1,Math.round((b-a)/(1000*60*60*24*30)));
+}
+
+function guardarCortesia(){
+  const rest = document.getElementById('cortRestSel').value;
+  const motivo = document.getElementById('cortMotivo').value.trim();
+  if(!rest){ showToast('Selecciona un restaurante'); return; }
+  if(!motivo){ showToast('Escribe el motivo (uso interno)'); return; }
+  const pct = tipoCortSel==='cortesia'?100:parseInt(document.getElementById('cortPct').value)||50;
+  CORTESIAS.push({
+    id: Date.now(), rest, plan:planCortSel, tipo:tipoCortSel, pct,
+    inicio:document.getElementById('cortFechaI').value,
+    fin:document.getElementById('cortFechaF').value,
+    motivo, activa:true
+  });
+  renderCortesias();
+  document.getElementById('newCortesiaModal').classList.remove('on');
+  showToast('Cortesia aplicada — '+(tipoCortSel==='cortesia'?'acceso gratis':pct+'% de descuento')+' en plan '+planCortSel);
+}
+
+function revocarCortesia(id){
+  CORTESIAS = CORTESIAS.map(c=>c.id===id?{...c,activa:false}:c);
+  renderCortesias();
+  showToast('Cortesia revocada');
+}
+
+function renderCortesias(){
+  const activas = CORTESIAS.filter(c=>c.activa);
+  document.getElementById('cortesiasList').innerHTML = activas.length ? activas.map(c=>`
+    <div style="background:var(--s1);border:1.5px solid ${c.tipo==='cortesia'?'rgba(48,209,88,.2)':'rgba(255,134,96,.2)'};border-radius:13px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <div style="width:42px;height:42px;border-radius:12px;background:${c.tipo==='cortesia'?'rgba(48,209,88,.1)':'rgba(255,134,96,.1)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c.tipo==='cortesia'?'var(--green)':'var(--accent)'}" stroke-width="2" stroke-linecap="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+      </div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+          <div style="font-size:14px;font-weight:700">${c.rest}</div>
+          <span class="plan-badge pb-${c.plan}" style="font-size:10px">${c.plan}</span>
+          <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:${c.tipo==='cortesia'?'rgba(48,209,88,.1)':'rgba(255,134,96,.1)'};color:${c.tipo==='cortesia'?'var(--green)':'var(--accent)'}">
+            ${c.tipo==='cortesia'?'100% GRATIS':c.pct+'% descuento'}
+          </span>
+        </div>
+        <div style="font-size:12px;color:var(--t2)">${c.inicio} — ${c.fin} · ${c.motivo}</div>
+      </div>
+      <button onclick="revocarCortesia(${c.id})" style="height:32px;padding:0 12px;border-radius:8px;border:1.5px solid rgba(255,69,58,.2);background:rgba(255,69,58,.06);color:var(--red);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0">Revocar</button>
+    </div>`).join('')
+  : '<div style="text-align:center;color:var(--t2);font-size:13px;padding:32px">No hay cortesias activas</div>';
+
+  document.getElementById('cortesiasHist').innerHTML = CORTESIAS_HIST.map(c=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--s1);border:1px solid var(--s2);border-radius:11px;opacity:.6">
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600">${c.rest} <span class="plan-badge pb-${c.plan}" style="font-size:10px">${c.plan}</span></div>
+        <div style="font-size:11px;color:var(--t2);margin-top:2px">${c.inicio} — ${c.fin} · ${c.motivo}</div>
+      </div>
+      <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--s2);color:var(--t2)">${c.tipo==='cortesia'?'Gratis':c.pct+'% off'} · Finalizado</span>
+    </div>`).join('');
+}
+
+function llenarSelectRestaurantes(){
+  const sel = document.getElementById('cortRestSel');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">Selecciona un restaurante...</option>' +
+    RESTAURANTES.map(r=>`<option value="${r.nombre}">${r.nombre} — ${r.plan} (${r.ciudad})</option>`).join('');
+  sel.addEventListener('change', actualizarResumenCort);
+  document.getElementById('cortFechaI').addEventListener('change', actualizarResumenCort);
+  document.getElementById('cortFechaF').addEventListener('change', actualizarResumenCort);
+  document.getElementById('cortPct').addEventListener('input', calcPrecioCort);
+}
+
+// ══ RENDER CONFIG (sin template literals en HTML) ══
+function renderConfig(){
+  const scroll = document.getElementById('configScroll');
+  if(!scroll) return;
+
+  // Precios
+  let htmlPrecios = '<div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:20px;margin-bottom:16px;"><div style="font-size:14px;font-weight:700;margin-bottom:14px;">Precios de los planes</div>';
+  [['Starter',599],['Pro',999],['Premium',1799]].forEach(([p,v])=>{
+    htmlPrecios += `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;"><div style="font-size:13px;font-weight:600;width:80px">${p}</div><input style="flex:1;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" value="${v}" type="number"><div style="font-size:12px;color:var(--t2)">MXN/mes</div></div>`;
+  });
+  htmlPrecios += '</div>';
+
+  // Descuentos
+  let htmlDesc = '<div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:20px;margin-bottom:16px;"><div style="font-size:14px;font-weight:700;margin-bottom:14px;">Descuentos por periodo</div>';
+  [['3 meses','5'],['6 meses','10'],['12 meses (anual)','20']].forEach(([p,d])=>{
+    htmlDesc += `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;"><div style="font-size:13px;font-weight:600;width:130px">${p}</div><input style="width:70px;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" value="${d}" type="number"><div style="font-size:12px;color:var(--t2)">% de descuento</div></div>`;
+  });
+  htmlDesc += '</div>';
+
+  // Trial
+  const htmlTrial = '<div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:20px;"><div style="font-size:14px;font-weight:700;margin-bottom:14px;">Periodo de prueba gratuita</div><div style="display:flex;align-items:center;gap:12px;"><input style="width:70px;height:38px;padding:0 12px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" value="7" type="number"><div style="font-size:13px;color:var(--t2)">dias gratis para nuevos restaurantes</div></div></div>';
+
+  scroll.innerHTML = htmlPrecios + htmlDesc + htmlTrial;
+}
+
+// INIT
+document.getElementById('fechaHoy').textContent = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+renderKPIs(); renderChart(); renderVencProx(); renderRecentReg();
+renderTabla(RESTAURANTES); renderAlertas(); renderFacturacion();
+renderPagos(); renderEquipo(); renderCortesias(); renderConfig();
+llenarSelectRestaurantes();
+</script>
+</body>
+</html>

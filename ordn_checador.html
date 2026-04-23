@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ORDN — Checador</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.12);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#48484A;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Rounded','SF Pro Display',system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px 12px;border-bottom:1px solid var(--s2);background:var(--s1);flex-shrink:0;}
+.h-logo{font-size:18px;font-weight:800;color:var(--accent);}
+.h-info{text-align:center;}
+.h-hora{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;}
+.h-fecha{font-size:12px;color:var(--t2);margin-top:2px;}
+.h-wifi{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;}
+.wifi-on{color:var(--green);}
+.wifi-off{color:var(--red);}
+
+/* MAIN */
+.chec-main{flex:1;display:flex;overflow:hidden;}
+
+/* PANEL IZQUIERDO — quien ficha */
+.panel-fichar{flex:1;display:flex;flex-direction:column;padding:24px;border-right:1px solid var(--s2);}
+
+/* Estado bloqueado por WiFi */
+.wifi-block{display:none;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:16px;text-align:center;padding:24px;}
+.wifi-block.show{display:flex;}
+.wb-ico{width:80px;height:80px;border-radius:24px;background:rgba(255,69,58,.1);border:2px solid var(--red);display:flex;align-items:center;justify-content:center;}
+.wb-title{font-size:22px;font-weight:800;color:var(--red);}
+.wb-sub{font-size:14px;color:var(--t2);max-width:320px;line-height:1.6;}
+.wb-red{font-size:13px;color:var(--t3);margin-top:4px;}
+
+/* Selector de empleado */
+.emp-selector{margin-bottom:20px;}
+.es-label{font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;}
+.emp-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.emp-chip{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--s1);border:1.5px solid var(--s2);cursor:pointer;transition:all .12s;}
+.emp-chip:active{transform:scale(.95);}
+.emp-chip.sel{border-color:var(--accent2);background:var(--ag);}
+.ec-av{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;}
+.ec-n{font-size:13px;font-weight:600;}
+.ec-r{font-size:11px;color:var(--t2);}
+
+/* Metodo identificacion */
+.metodo-selector{display:flex;gap:8px;margin-bottom:20px;}
+.met-btn{flex:1;padding:10px;border-radius:11px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .12s;}
+.met-btn:active{transform:scale(.95);}
+.met-btn.on{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+
+/* Panel PIN */
+.pin-section{display:none;flex-direction:column;align-items:center;gap:12px;}
+.pin-section.show{display:flex;}
+.pin-empname{font-size:16px;font-weight:700;text-align:center;}
+.pin-dots{display:flex;gap:12px;justify-content:center;margin:4px 0;}
+.pd{width:16px;height:16px;border-radius:50%;border:2px solid var(--s4);background:transparent;transition:all .15s;}
+.pd.on{background:var(--accent2);border-color:var(--accent2);}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:280px;}
+.pb{padding:16px;background:var(--s2);border:1px solid var(--s3);border-radius:13px;color:var(--text);font-size:20px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;transition:all .1s;}
+.pb:active{transform:scale(.9);background:var(--s3);}
+.pb.del{font-size:13px;color:var(--t2);}
+
+/* Acciones fichaje */
+.fichar-btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px;}
+.btn-entrada{height:56px;border-radius:16px;border:none;background:linear-gradient(135deg,var(--green),#25A244);color:#fff;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 20px rgba(48,209,88,.3);}
+.btn-entrada:active{transform:scale(.96);}
+.btn-salida{height:48px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--red),#C0392B);color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;}
+.btn-salida:active{transform:scale(.96);}
+.btn-descanso{height:44px;border-radius:12px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btn-descanso:active{background:var(--s2);}
+
+/* PANEL DERECHO — quiénes están */
+.panel-turno{width:360px;flex-shrink:0;display:flex;flex-direction:column;overflow:hidden;}
+.pt-header{padding:16px 18px 12px;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.pt-title{font-size:14px;font-weight:700;margin-bottom:2px;}
+.pt-sub{font-size:12px;color:var(--t2);}
+.pt-stats{display:flex;gap:8px;margin-top:10px;}
+.pts-item{flex:1;background:var(--s2);border-radius:9px;padding:8px;text-align:center;}
+.pts-val{font-size:18px;font-weight:800;}
+.pts-lbl{font-size:10px;color:var(--t2);margin-top:1px;}
+.turno-list{flex:1;overflow-y:auto;scrollbar-width:none;padding:8px 0;}
+.turno-list::-webkit-scrollbar{display:none;}
+.turno-row{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,.04);}
+.tr-av{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;}
+.tr-info{flex:1;}
+.tr-nombre{font-size:13px;font-weight:600;}
+.tr-rol{font-size:11px;color:var(--t2);margin-top:1px;}
+.tr-tiempo{text-align:right;}
+.tr-entrada{font-size:12px;color:var(--green);}
+.tr-horas{font-size:11px;color:var(--t2);margin-top:1px;}
+.tr-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:4px;display:inline-block;}
+.tb-activo{background:rgba(48,209,88,.1);color:var(--green);}
+.tb-retardo{background:rgba(255,214,10,.1);color:var(--yellow);}
+.tb-descanso{background:rgba(10,132,255,.1);color:var(--blue);}
+.tb-pend{background:rgba(255,214,10,.1);color:var(--yellow);}
+
+/* SUCCESS OVERLAY */
+.success-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:200;text-align:center;padding:32px;}
+.success-overlay.show{display:flex;animation:fadeIn .22s;}
+.sov-av{width:90px;height:90px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff;animation:popIn .3s .1s both;}
+.sov-nombre{font-size:26px;font-weight:800;animation:popIn .3s .15s both;}
+.sov-accion{font-size:16px;font-weight:600;animation:popIn .3s .2s both;}
+.sov-hora{font-size:40px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;animation:popIn .3s .25s both;}
+.sov-btn{height:50px;padding:0 32px;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:none;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px;animation:popIn .3s .3s both;}
+
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--s1);border:1px solid var(--s2);border-radius:13px;padding:10px 18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="h-logo">ORDN</div>
+  <div class="h-info">
+    <div class="h-hora" id="horaDisplay">14:22</div>
+    <div class="h-fecha" id="fechaDisplay">Viernes 17 de Abril, 2026</div>
+  </div>
+  <div class="h-wifi wifi-on" id="wifiStatus">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+    ORDN-Restaurante-5G
+  </div>
+</div>
+
+<div class="chec-main">
+
+  <!-- PANEL FICHAR -->
+  <div class="panel-fichar">
+
+    <!-- Bloqueado por WiFi (demo toggle) -->
+    <div class="wifi-block" id="wifiBlock">
+      <div class="wb-ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <div class="wb-title">Acceso bloqueado</div>
+      <div class="wb-sub">Este dispositivo no esta conectado a la red WiFi del restaurante. Solo puedes fichar desde las instalaciones.</div>
+      <div class="wb-red">Red actual: Mi-Casita-2.4G</div>
+      <button style="height:44px;padding:0 24px;border-radius:12px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:14px;cursor:pointer;font-family:inherit;margin-top:8px;" onclick="simWifi(true)">Demo: simular WiFi correcto</button>
+    </div>
+
+    <!-- Contenido normal (WiFi OK) -->
+    <div id="fichadorContent" style="display:flex;flex-direction:column;flex:1;">
+
+      <!-- Selector empleado -->
+      <div class="emp-selector">
+        <div class="es-label">Selecciona tu perfil</div>
+        <div class="emp-chips" id="empChips"></div>
+      </div>
+
+      <!-- Metodo -->
+      <div class="metodo-selector">
+        <button class="met-btn on" id="metPIN" onclick="setMetodo('pin',this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          PIN
+        </button>
+        <button class="met-btn" id="metUser" onclick="setMetodo('user',this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20v-2a4 4 0 014-4h8a4 4 0 014 4v2"/></svg>
+          Usuario
+        </button>
+        <button class="met-btn" id="metHuella" onclick="setMetodo('huella',this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22a9 9 0 01-9-9c0-2.8 1.1-5.3 2.8-7.2"/><path d="M12 22c1.9 0 3.6-.6 5-1.6"/><path d="M12 13v2"/><path d="M12 7a5 5 0 015 5"/><path d="M7 12a5 5 0 015-5"/></svg>
+          Huella
+        </button>
+      </div>
+
+      <!-- PIN -->
+      <div class="pin-section show" id="pinSection" style="flex:1;justify-content:center;">
+        <div class="pin-empname" id="pinEmpName">
+          Selecciona tu nombre arriba
+        </div>
+        <div class="pin-dots">
+          <div class="pd" id="d0"></div><div class="pd" id="d1"></div>
+          <div class="pd" id="d2"></div><div class="pd" id="d3"></div>
+        </div>
+        <div class="pinpad">
+          <button class="pb" onclick="pinP('1')">1</button>
+          <button class="pb" onclick="pinP('2')">2</button>
+          <button class="pb" onclick="pinP('3')">3</button>
+          <button class="pb" onclick="pinP('4')">4</button>
+          <button class="pb" onclick="pinP('5')">5</button>
+          <button class="pb" onclick="pinP('6')">6</button>
+          <button class="pb" onclick="pinP('7')">7</button>
+          <button class="pb" onclick="pinP('8')">8</button>
+          <button class="pb" onclick="pinP('9')">9</button>
+          <button class="pb" style="visibility:hidden"></button>
+          <button class="pb" onclick="pinP('0')">0</button>
+          <button class="pb del" onclick="pinDel()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="13" y2="14"/><line x1="13" y1="9" x2="18" y2="14"/></svg>
+          </button>
+        </div>
+        <div class="fichar-btns" id="ficharBtns" style="display:none;">
+          <button class="btn-entrada" onclick="fichar('entrada')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="display:inline;vertical-align:middle;margin-right:6px"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+            Registrar entrada
+          </button>
+          <button class="btn-descanso" onclick="fichar('descanso')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+            Iniciar descanso
+          </button>
+          <button class="btn-salida" onclick="fichar('salida')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="display:inline;vertical-align:middle;margin-right:6px"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            Registrar salida
+          </button>
+        </div>
+      </div>
+
+      <!-- Usuario/Contraseña -->
+      <div class="pin-section" id="userSection" style="flex:1;justify-content:center;gap:10px;">
+        <div style="width:100%;max-width:280px;">
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Usuario</div>
+          <input id="userInput" style="width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:15px;font-family:inherit;outline:none;" placeholder="tu.nombre">
+        </div>
+        <div style="width:100%;max-width:280px;">
+          <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;">Contraseña</div>
+          <input id="passInput" type="password" style="width:100%;height:46px;padding:0 14px;background:var(--s2);border:1.5px solid var(--s3);border-radius:12px;color:var(--text);font-size:15px;font-family:inherit;outline:none;" placeholder="••••••••">
+        </div>
+        <button style="width:100%;max-width:280px;height:50px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--accent2),#E0603A);color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;" onclick="loginUsuario()">Entrar</button>
+      </div>
+
+      <!-- Huella -->
+      <div class="pin-section" id="huellaSection" style="flex:1;justify-content:center;gap:16px;text-align:center;">
+        <div style="width:80px;height:80px;border-radius:24px;background:rgba(10,132,255,.1);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;" id="huellaIco">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linecap="round"><path d="M12 22a9 9 0 01-9-9c0-2.8 1.1-5.3 2.8-7.2"/><path d="M12 22c1.9 0 3.6-.6 5-1.6"/><path d="M12 7a5 5 0 015 5"/><path d="M7 12a5 5 0 015-5"/></svg>
+        </div>
+        <div style="font-size:16px;font-weight:700;" id="huellaMsg">Coloca tu dedo en el sensor</div>
+        <div style="font-size:13px;color:var(--t2);">Asegurate de tener el dedo limpio y seco</div>
+        <button style="height:42px;padding:0 24px;border-radius:11px;background:rgba(10,132,255,.1);border:1.5px solid rgba(10,132,255,.2);color:var(--blue);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;" onclick="simHuella()">Demo: simular huella</button>
+      </div>
+
+    </div><!-- /fichadorContent -->
+  </div><!-- /panel-fichar -->
+
+  <!-- PANEL TURNO -->
+  <div class="panel-turno">
+    <div class="pt-header">
+      <div class="pt-title">Turno de hoy</div>
+      <div class="pt-sub">Viernes 17 de Abril, 2026</div>
+      <div class="pt-stats">
+        <div class="pts-item"><div class="pts-val" style="color:var(--green)" id="statActivos">8</div><div class="pts-lbl">En turno</div></div>
+        <div class="pts-item"><div class="pts-val" style="color:var(--yellow)" id="statPend">2</div><div class="pts-lbl">Pendientes</div></div>
+        <div class="pts-item"><div class="pts-val" style="color:var(--blue)">0</div><div class="pts-lbl">Descanso</div></div>
+      </div>
+    </div>
+    <div class="turno-list" id="turnoList"></div>
+  </div>
+
+</div><!-- /chec-main -->
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOv">
+  <div class="sov-av" id="sovAv" style="background:#FF8660">CM</div>
+  <div class="sov-nombre" id="sovNombre">Carlos Mendoza</div>
+  <div class="sov-accion" id="sovAccion" style="color:var(--green)">Entrada registrada</div>
+  <div class="sov-hora" id="sovHora">14:22</div>
+  <button class="sov-btn" onclick="cerrarSuccess()">Continuar</button>
+</div>
+
+<div class="toast" id="tEl">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#30D158" stroke-width="2.5" stroke-linecap="round"><path d="M20 7l-8 8-4-4"/></svg>
+  <span id="tTxt">Listo</span>
+</div>
+
+<script>
+const EMPLEADOS=[
+  {id:1,n:'Carlos Mendoza',i:'CM',rol:'Mesero',col:'#FF8660',pin:'1234',entrada:'08:02',status:'activo',turnoHora:'08:00',salidaHora:'16:00',tolerancia:10},
+  {id:2,n:'Laura Reyes',i:'LR',rol:'Mesero',col:'#BF5AF2',pin:'2345',entrada:'08:05',status:'activo',turnoHora:'08:00',salidaHora:'16:00',tolerancia:10},
+  {id:3,n:'Jorge Gutierrez',i:'JG',rol:'Mesero',col:'#0A84FF',pin:'3456',entrada:'10:00',status:'activo',turnoHora:'10:00',salidaHora:'18:00',tolerancia:10},
+  {id:4,n:'Ana Torres',i:'AT',rol:'Cajera',col:'#FFD60A',pin:'4567',entrada:'07:58',status:'activo',turnoHora:'08:00',salidaHora:'16:00',tolerancia:10},
+  {id:5,n:'Miguel Sanchez',i:'MS',rol:'Cocinero',col:'#30D158',pin:'5678',entrada:'07:00',status:'activo',turnoHora:'07:00',salidaHora:'15:00',tolerancia:5},
+  {id:6,n:'Patricia Lopez',i:'PL',rol:'Hostess',col:'#FF453A',pin:'6789',entrada:'09:00',status:'activo',turnoHora:'09:00',salidaHora:'17:00',tolerancia:10},
+  {id:7,n:'Roberto Diaz',i:'RD',rol:'Bartender',col:'#FF9F0A',pin:'7890',entrada:null,status:'pendiente',turnoHora:'15:00',salidaHora:'23:00',tolerancia:15},
+  {id:8,n:'Diego Morales',i:'DM',rol:'Garrotero',col:'#5E5CE6',pin:'8901',entrada:'08:30',status:'activo',turnoHora:'08:00',salidaHora:'16:00',tolerancia:10},
+  {id:9,n:'Fernanda Cruz',i:'FC',rol:'Admin',col:'#BF5AF2',pin:'9012',entrada:'09:00',status:'activo',turnoHora:'09:00',salidaHora:'18:00',tolerancia:10},
+  {id:10,n:'Sofia Herrera',i:'SH',rol:'Cocinero',col:'#64D2FF',pin:'0123',entrada:null,status:'pendiente',turnoHora:'07:00',salidaHora:'15:00',tolerancia:5},
+];
+
+// Calcular estado de puntualidad
+function calcEstadoEntrada(emp){
+  if(!emp.entrada) return null;
+  const [eh,em]=emp.turnoHora.split(':').map(Number);
+  const [ah,am]=emp.entrada.split(':').map(Number);
+  const diffMin=(ah*60+am)-(eh*60+em);
+  if(diffMin<=emp.tolerancia) return 'puntual';
+  return 'retardo'; // minutos de retardo
+}
+function calcMinRetardo(emp){
+  if(!emp.entrada) return 0;
+  const [eh,em]=emp.turnoHora.split(':').map(Number);
+  const [ah,am]=emp.entrada.split(':').map(Number);
+  return Math.max(0,(ah*60+am)-(eh*60+em)-emp.tolerancia);
+}
+
+let empSel=null, pinVal='', metodo='pin', wifiOk=true;
+
+// Reloj
+function tick(){
+  const n=new Date();
+  const h=String(n.getHours()).padStart(2,'0');
+  const m=String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('horaDisplay').textContent=h+':'+m;
+}
+tick(); setInterval(tick,5000);
+
+// WiFi check (simulado)
+function simWifi(estado){
+  wifiOk=estado;
+  document.getElementById('wifiBlock').classList.toggle('show',!estado);
+  document.getElementById('fichadorContent').style.display=estado?'flex':'none';
+  const ws=document.getElementById('wifiStatus');
+  ws.className='h-wifi '+(estado?'wifi-on':'wifi-off');
+  ws.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>${estado?'ORDN-Restaurante-5G':'Sin red autorizada'}`;
+}
+
+// Chips empleados
+function renderEmps(){
+  document.getElementById('empChips').innerHTML=EMPLEADOS.map(e=>`
+    <div class="emp-chip ${empSel?.id===e.id?'sel':''}" onclick="selEmp(${e.id})">
+      <div class="ec-av" style="background:${e.col}">${e.i}</div>
+      <div><div class="ec-n">${e.n.split(' ')[0]}</div><div class="ec-r">${e.rol}</div></div>
+    </div>`).join('');
+}
+
+function selEmp(id){
+  empSel=EMPLEADOS.find(e=>e.id===id);
+  pinVal='';
+  updDots();
+  document.getElementById('pinEmpName').textContent=empSel.n;
+  document.getElementById('ficharBtns').style.display='none';
+  renderEmps();
+}
+
+// PIN
+function pinP(d){
+  if(pinVal.length>=4) return;
+  pinVal+=d;
+  updDots();
+  if(pinVal.length===4) validarPIN();
+}
+function pinDel(){pinVal=pinVal.slice(0,-1);updDots();}
+function updDots(){
+  for(let i=0;i<4;i++){
+    const el=document.getElementById('d'+i);
+    el.classList.toggle('on',i<pinVal.length);
+  }
+}
+function validarPIN(){
+  if(!empSel){toast2('Selecciona tu nombre primero');pinVal='';updDots();return;}
+  setTimeout(()=>{
+    if(pinVal===empSel.pin){
+      document.getElementById('ficharBtns').style.display='flex';
+      toast2('PIN correcto');
+    } else {
+      toast2('PIN incorrecto');
+      pinVal='';updDots();
+    }
+  },300);
+}
+
+// Metodo
+function setMetodo(m,btn){
+  metodo=m;
+  document.querySelectorAll('.met-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('pinSection').classList.toggle('show',m==='pin');
+  document.getElementById('userSection').classList.toggle('show',m==='user');
+  document.getElementById('huellaSection').classList.toggle('show',m==='huella');
+}
+
+// Login usuario
+function loginUsuario(){
+  const u=document.getElementById('userInput').value;
+  const p=document.getElementById('passInput').value;
+  if(!u||!p){toast2('Ingresa usuario y contrasena');return;}
+  const emp=EMPLEADOS.find(e=>e.n.toLowerCase().replace(' ','.')=== u.toLowerCase());
+  if(emp){empSel=emp;document.getElementById('ficharBtns').style.display='flex';toast2('Bienvenido '+emp.n.split(' ')[0]);}
+  else toast2('Usuario no encontrado');
+}
+
+// Huella simulada
+function simHuella(){
+  document.getElementById('huellaMsg').textContent='Procesando...';
+  document.getElementById('huellaIco').style.borderColor='var(--accent2)';
+  setTimeout(()=>{
+    empSel=EMPLEADOS[0];
+    document.getElementById('huellaMsg').textContent='Huella reconocida — '+empSel.n.split(' ')[0];
+    document.getElementById('ficharBtns').style.display='flex';
+  },1200);
+}
+
+// Fichar
+function fichar(tipo){
+  if(!empSel){toast2('Selecciona tu nombre primero');return;}
+  const n=new Date();
+  const hora=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const sov=document.getElementById('successOv');
+  document.getElementById('sovAv').textContent=empSel.i;
+  document.getElementById('sovAv').style.background=empSel.col;
+  document.getElementById('sovNombre').textContent=empSel.n;
+  const labels={entrada:{lbl:'Entrada registrada',col:'var(--green)'},salida:{lbl:'Salida registrada',col:'var(--red)'},descanso:{lbl:'Descanso iniciado',col:'var(--blue)'}};
+  document.getElementById('sovAccion').textContent=labels[tipo].lbl;
+  document.getElementById('sovAccion').style.color=labels[tipo].col;
+  document.getElementById('sovHora').textContent=hora;
+  sov.classList.add('show');
+  // Actualizar turno
+  const emp=EMPLEADOS.find(e=>e.id===empSel.id);
+  if(tipo==='entrada') emp.entrada=hora;
+  renderTurno();
+}
+function cerrarSuccess(){
+  document.getElementById('successOv').classList.remove('show');
+  empSel=null; pinVal=''; updDots();
+  document.getElementById('pinEmpName').textContent='Selecciona tu nombre arriba';
+  document.getElementById('ficharBtns').style.display='none';
+  document.getElementById('userInput').value='';
+  document.getElementById('passInput').value='';
+  document.getElementById('huellaMsg').textContent='Coloca tu dedo en el sensor';
+  document.getElementById('huellaIco').style.borderColor='var(--blue)';
+  renderEmps();
+}
+
+// Turno list
+function renderTurno(){
+  const activos=EMPLEADOS.filter(e=>e.entrada);
+  const pendientes=EMPLEADOS.filter(e=>!e.entrada);
+  const retardos=activos.filter(e=>calcEstadoEntrada(e)==='retardo').length;
+  document.getElementById('statActivos').textContent=activos.length;
+  document.getElementById('statPend').textContent=pendientes.length;
+  document.getElementById('turnoList').innerHTML=[...activos,...pendientes].map(e=>{
+    const estado=e.entrada?calcEstadoEntrada(e):null;
+    const minRet=e.entrada&&estado==='retardo'?calcMinRetardo(e):0;
+    const badgeColor=estado==='puntual'?'tb-activo':estado==='retardo'?'tb-retardo':'tb-pend';
+    const badgeTxt=estado==='puntual'?'Puntual':estado==='retardo'?`Retardo ${minRet}min`:e.turnoHora?`Turno ${e.turnoHora}`:'Sin fichar';
+    return `<div class="turno-row">
+      <div class="tr-av" style="background:${e.col}">${e.i}</div>
+      <div class="tr-info">
+        <div class="tr-nombre">${e.n}</div>
+        <div class="tr-rol">${e.rol} · Turno ${e.turnoHora}–${e.salidaHora}</div>
+        <span class="tr-badge ${badgeColor}">${badgeTxt}</span>
+      </div>
+      <div class="tr-tiempo">
+        <div class="tr-entrada">${e.entrada?'Entrada '+e.entrada:'—'}</div>
+        <div class="tr-horas">${e.entrada?calcHoras(e.entrada):'Sin fichar'}</div>
+      </div>
+    </div>`;}).join('');
+}
+
+function calcHoras(entrada){
+  const ahora=new Date();
+  const [h,m]=entrada.split(':').map(Number);
+  const mins=(ahora.getHours()-h)*60+(ahora.getMinutes()-m);
+  if(mins<0) return '—';
+  return `${Math.floor(mins/60)}h ${mins%60}m`;
+}
+
+// Toast
+let tt;
+function toast2(msg){clearTimeout(tt);document.getElementById('tTxt').textContent=msg;const t=document.getElementById('tEl');t.classList.add('on');tt=setTimeout(()=>t.classList.remove('on'),2400);}
+
+// Init
+renderEmps();
+renderTurno();
+</script>
+</body>
+</html>

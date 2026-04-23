@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORDN — Perfiles Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0F0F11;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--s4:#48484A;
+  --accent:#FFAB87;--accent2:#FF8660;--ag:rgba(255,134,96,.10);
+  --text:#FFFFFF;--t2:#8E8E93;--t3:#3A3A3C;
+  --green:#30D158;--yellow:#FFD60A;--red:#FF453A;--blue:#0A84FF;--purple:#BF5AF2;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{color:var(--text);font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;display:flex;height:100vh;}
+
+/* SIDEBAR */
+.sb{width:220px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--s2);display:flex;flex-direction:column;}
+.sb-hd{padding:18px 16px 14px;border-bottom:1px solid var(--s2);}
+.sb-back{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);cursor:pointer;margin-bottom:12px;}
+.sb-back:hover{color:var(--text);}
+.sb-title{font-size:16px;font-weight:800;}
+.sb-sub{font-size:11px;color:var(--t2);margin-top:2px;}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.sb-sec{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;padding:10px 8px 5px;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:2px;transition:all .12s;}
+.ni:hover{background:var(--s2);}
+.ni.on{background:var(--ag);}
+.ni.on .nil{color:var(--accent);font-weight:700;}
+.ni.on .nii{color:var(--accent2);}
+.nii{width:18px;height:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--t2);}
+.nil{font-size:13px;font-weight:500;color:var(--t2);}
+.nic{margin-left:auto;font-size:10px;background:var(--s2);color:var(--t2);padding:1px 6px;border-radius:8px;}
+.ni.on .nic{background:rgba(255,134,96,.15);color:var(--accent);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{display:flex;align-items:center;gap:10px;padding:0 20px;height:54px;background:var(--s1);border-bottom:1px solid var(--s2);flex-shrink:0;}
+.tbt{font-size:15px;font-weight:700;flex:1;}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;}
+.tb-btn:hover{background:var(--s2);color:var(--text);}
+.tb-btn.primary{background:linear-gradient(135deg,var(--accent2),#E0603A);border:none;color:#fff;font-weight:700;}
+
+/* SECCIONES */
+.sc{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.sc.on{display:flex;}
+
+/* FILTROS */
+.fbar{display:flex;align-items:center;gap:8px;padding:10px 20px;border-bottom:1px solid var(--s2);flex-shrink:0;background:var(--bg);}
+.sw{flex:1;position:relative;max-width:280px;}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t2);pointer-events:none;}
+.sinp{width:100%;height:34px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;padding:0 10px 0 30px;font-family:inherit;outline:none;}
+.sinp:focus{border-color:var(--accent2);}
+.sinp::placeholder{color:var(--t2);}
+.fchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.fchips::-webkit-scrollbar{display:none;}
+.fc{padding:5px 12px;border-radius:16px;background:var(--s2);border:1px solid var(--s3);color:var(--t2);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .12s;}
+.fc.on{background:var(--ag);border-color:var(--accent2);color:var(--accent);}
+
+/* DIRECTORIO GRID */
+.dir-wrap{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:20px;}
+.dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.emp-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:16px;cursor:pointer;transition:all .13s;position:relative;}
+.emp-card:hover{border-color:var(--s3);transform:translateY(-1px);}
+.emp-card.selected{border-color:var(--accent2);background:var(--ag);}
+.ec-status{position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;}
+.ec-online{background:var(--green);}
+.ec-turno{background:var(--yellow);}
+.ec-off{background:var(--s4);}
+.ec-av{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;margin-bottom:10px;flex-shrink:0;}
+.ec-nombre{font-size:14px;font-weight:700;margin-bottom:2px;}
+.ec-rol{font-size:11px;color:var(--t2);}
+.ec-area{font-size:11px;margin-top:4px;}
+.ec-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;}
+.ec-badge{padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700;}
+.eb-activo{background:rgba(48,209,88,.1);color:var(--green);}
+.eb-vacaciones{background:rgba(255,214,10,.1);color:var(--yellow);}
+.eb-baja{background:rgba(255,69,58,.1);color:var(--red);}
+.eb-permiso{background:rgba(10,132,255,.1);color:var(--blue);}
+.ec-turno-info{font-size:11px;color:var(--t2);margin-top:6px;display:flex;align-items:center;gap:4px;}
+
+/* PANEL EXPEDIENTE */
+.exp-panel{width:520px;flex-shrink:0;background:var(--s1);border-left:1px solid var(--s2);display:flex;flex-direction:column;overflow:hidden;transform:translateX(100%);transition:transform .22s ease;position:absolute;right:0;top:0;bottom:0;}
+.exp-panel.open{transform:translateX(0);position:relative;}
+.ep-hd{padding:14px 18px 0;border-bottom:1px solid var(--s2);flex-shrink:0;}
+.ep-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.ep-av{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0;}
+.ep-info{flex:1;}
+.ep-nombre{font-size:17px;font-weight:800;}
+.ep-rol{font-size:12px;color:var(--t2);margin-top:2px;}
+.ep-close{width:28px;height:28px;border-radius:8px;border:none;background:var(--s2);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ep-close:hover{background:var(--s3);}
+.ep-tabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:2px;padding-bottom:0;}
+.ep-tabs::-webkit-scrollbar{display:none;}
+.ep-tab{padding:9px 14px;font-size:12px;font-weight:600;color:var(--t2);border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;font-family:inherit;flex-shrink:0;}
+.ep-tab.on{color:var(--accent);border-bottom-color:var(--accent2);}
+.ep-body{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:16px 18px 20px;}
+.ep-sec{margin-bottom:20px;}
+.ep-sec-lbl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.ep-sec-lbl-line{flex:1;height:1px;background:var(--s2);}
+.ep-r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ep-r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.ef{margin-bottom:8px;}
+.efl{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.efi{width:100%;height:36px;padding:0 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;}
+.efi:focus{border-color:var(--accent2);}
+.efi::placeholder{color:var(--t2);}
+.efta{width:100%;padding:9px 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;resize:none;line-height:1.5;}
+.efta:focus{border-color:var(--accent2);}
+.efta::placeholder{color:var(--t2);}
+.efsel{width:100%;height:36px;padding:0 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;}
+.efsel option{background:var(--s2);}
+.ep-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;}
+.etr-lbl{font-size:13px;font-weight:500;}
+.etr-sub{font-size:11px;color:var(--t2);margin-top:1px;}
+.tsw{width:36px;height:20px;background:var(--s3);border-radius:10px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.tsw.on{background:var(--green);}
+.tk{position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left .2s;}
+.tsw.on .tk{left:18px;}
+
+/* DOCS */
+.docs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.doc-card{background:var(--s2);border:1.5px solid var(--s3);border-radius:11px;padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:all .12s;}
+.doc-card:hover{border-color:var(--s4);}
+.doc-card.ok{border-color:rgba(48,209,88,.2);background:rgba(48,209,88,.04);}
+.doc-card.miss{border-color:rgba(255,69,58,.2);background:rgba(255,69,58,.04);}
+.doc-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.doc-nombre{font-size:12px;font-weight:700;}
+.doc-estado{font-size:10px;font-weight:700;}
+.doc-ok{color:var(--green);}
+.doc-miss{color:var(--red);}
+.doc-vence{font-size:10px;color:var(--t2);}
+.btn-upload-doc{width:100%;height:30px;border-radius:7px;border:1px dashed var(--s4);background:none;color:var(--t2);font-size:11px;cursor:pointer;font-family:inherit;}
+.btn-upload-doc:hover{border-color:var(--accent2);color:var(--accent);}
+
+/* PERMISOS MATRIZ */
+.perm-matrix{display:flex;flex-direction:column;gap:4px;}
+.pm-module{background:var(--s2);border-radius:10px;overflow:hidden;}
+.pm-hd{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;}
+.pm-expand{width:16px;height:16px;color:var(--t2);transition:transform .15s;}
+.pm-expand.open{transform:rotate(90deg);}
+.pm-nombre{font-size:13px;font-weight:600;flex:1;}
+.pm-quick{display:flex;gap:4px;}
+.pm-q-btn{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid transparent;}
+.pm-q-todo{background:rgba(48,209,88,.1);color:var(--green);border-color:rgba(48,209,88,.2);}
+.pm-q-nada{background:rgba(255,69,58,.1);color:var(--red);border-color:rgba(255,69,58,.2);}
+.pm-q-solo{background:rgba(10,132,255,.1);color:var(--blue);border-color:rgba(10,132,255,.2);}
+.pm-perms{display:none;padding:0 12px 10px;display:flex;flex-direction:column;gap:4px;}
+.pm-perm{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.pm-perm:last-child{border-bottom:none;}
+.pm-perm-lbl{flex:1;font-size:12px;color:var(--t2);}
+.pm-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--s4);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .12s;}
+.pm-check.on{background:var(--green);border-color:var(--green);}
+
+/* ASISTENCIAS */
+.asist-resumen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+.ar-card{background:var(--s2);border-radius:10px;padding:10px 12px;text-align:center;}
+.ar-val{font-size:20px;font-weight:800;}
+.ar-lbl{font-size:10px;color:var(--t2);margin-top:2px;}
+.asist-list{display:flex;flex-direction:column;gap:5px;}
+.asist-row{background:var(--s2);border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:10px;}
+.asist-fecha{font-size:12px;font-weight:600;width:80px;flex-shrink:0;}
+.asist-entrada{font-size:12px;color:var(--green);width:58px;}
+.asist-salida{font-size:12px;color:var(--red);width:58px;}
+.asist-horas{font-size:12px;font-weight:700;width:48px;text-align:right;}
+.asist-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;flex-shrink:0;}
+.ab-ok{background:rgba(48,209,88,.1);color:var(--green);}
+.ab-ret{background:rgba(255,214,10,.1);color:var(--yellow);}
+.ab-falta{background:rgba(255,69,58,.1);color:var(--red);}
+.ab-descanso{background:rgba(10,132,255,.1);color:var(--blue);}
+
+/* NOMINA */
+.nomina-periodo{background:var(--s2);border-radius:12px;padding:14px;margin-bottom:12px;}
+.np-titulo{font-size:13px;font-weight:700;margin-bottom:10px;}
+.np-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.np-row:last-child{border-bottom:none;}
+.np-row .lbl{color:var(--t2);}
+.np-row.total{padding-top:8px;margin-top:4px;border-top:2px solid var(--s3);}
+.np-row.total .lbl{font-weight:700;color:var(--text);}
+.np-row.total .val{font-size:17px;font-weight:800;color:var(--green);}
+.np-row .val.red{color:var(--red);}
+
+/* INCIDENCIAS */
+.inc-list{display:flex;flex-direction:column;gap:6px;}
+.inc-row{background:var(--s2);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;}
+.inc-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.inc-info{flex:1;}
+.inc-tipo{font-size:12px;font-weight:700;}
+.inc-detalle{font-size:11px;color:var(--t2);margin-top:2px;line-height:1.4;}
+.inc-fecha{font-size:10px;color:var(--t3);margin-top:3px;}
+.inc-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;flex-shrink:0;align-self:center;}
+.ib-aprobado{background:rgba(48,209,88,.1);color:var(--green);}
+.ib-pendiente{background:rgba(255,214,10,.1);color:var(--yellow);}
+.ib-rechazado{background:rgba(255,69,58,.1);color:var(--red);}
+.btn-nueva-inc{width:100%;height:36px;border-radius:9px;background:var(--s2);border:1.5px dashed var(--s3);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;}
+.btn-nueva-inc:hover{border-color:var(--accent2);color:var(--accent);}
+
+/* SEGURIDAD */
+.seg-card{background:var(--s2);border-radius:11px;padding:12px 14px;margin-bottom:8px;}
+.seg-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px;}
+.seg-row .lbl{color:var(--t2);}
+.seg-row .val{font-weight:600;}
+.seg-intentos{display:flex;flex-direction:column;gap:5px;margin-top:10px;}
+.seg-intento{background:var(--s1);border-radius:8px;padding:8px 10px;display:flex;gap:8px;align-items:center;}
+.si-dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;}
+.si-info{flex:1;font-size:11px;color:var(--t2);}
+.si-hora{font-size:10px;color:var(--t3);}
+.wifi-badge{display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(48,209,88,.06);border:1px solid rgba(48,209,88,.15);border-radius:9px;font-size:12px;color:var(--green);font-weight:600;}
+
+/* PANEL FOOTER */
+.ep-ft{padding:12px 18px;border-top:1px solid var(--s2);display:flex;gap:8px;flex-shrink:0;}
+.ep-save{flex:2;height:38px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--accent2),#E0603A);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;}
+.ep-can{flex:1;height:38px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;cursor:pointer;font-family:inherit;}
+
+/* CHECADOR SCREEN */
+.chec-wrap{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;padding:20px;}
+.chec-hoy{background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:16px;margin-bottom:16px;}
+.chec-hoy-t{font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.chec-hoy-t span{font-size:12px;color:var(--t2);font-weight:400;}
+.chec-turno-list{display:flex;flex-direction:column;gap:6px;}
+.ct-row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--s2);border-radius:10px;}
+.ct-av{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;}
+.ct-nombre{font-size:13px;font-weight:600;flex:1;}
+.ct-entry{font-size:12px;color:var(--green);}
+.ct-exit{font-size:12px;color:var(--red);}
+.ct-dur{font-size:12px;font-weight:700;color:var(--accent);width:52px;text-align:right;}
+.ct-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;}
+
+/* ROLES SCREEN */
+.roles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
+.rol-card{background:var(--s1);border:1.5px solid var(--s2);border-radius:13px;padding:14px;cursor:pointer;transition:all .12s;}
+.rol-card:hover{border-color:var(--s3);}
+.rc-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.rc-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rc-nombre{font-size:14px;font-weight:700;}
+.rc-emps{font-size:11px;color:var(--t2);margin-top:2px;}
+.rc-perms{display:flex;flex-direction:column;gap:3px;}
+.rc-perm{font-size:11px;color:var(--t2);display:flex;align-items:center;gap:5px;}
+.rc-perm-dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0;}
+
+/* ACCESOS */
+.acceso-list{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.acc-row{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid rgba(255,255,255,.04);}
+.acc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.acc-emp{flex:1;}
+.acc-nombre{font-size:13px;font-weight:600;}
+.acc-device{font-size:11px;color:var(--t2);margin-top:1px;}
+.acc-hora{font-size:12px;color:var(--t2);}
+.acc-estado{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.acc-ok{background:rgba(48,209,88,.1);color:var(--green);}
+.acc-fail{background:rgba(255,69,58,.1);color:var(--red);}
+.acc-wifi{background:rgba(255,214,10,.1);color:var(--yellow);}
+
+/* MODAL */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:200;}
+.mov.on{display:flex;animation:fi .18s;}
+.modal{background:var(--s1);border:1px solid var(--s2);border-radius:16px;padding:22px;width:420px;box-shadow:0 24px 64px rgba(0,0,0,.6);animation:pi .2s ease;max-height:85vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;}
+.mt{font-size:16px;font-weight:800;margin-bottom:14px;}
+.mf{margin-bottom:10px;}
+.ml{font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.mi{width:100%;height:36px;padding:0 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;}
+.mi:focus{border-color:var(--accent2);}
+.msel{width:100%;height:36px;padding:0 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;}
+.mta{width:100%;padding:9px 11px;background:var(--s2);border:1.5px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;resize:none;}
+.m-btns{display:flex;gap:8px;margin-top:14px;}
+.mbt{flex:1;height:38px;border-radius:9px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+.mbt.pr{background:linear-gradient(135deg,var(--accent2),#E0603A);border:none;color:#fff;}
+.mbt.gr{background:linear-gradient(135deg,var(--green),#25A244);border:none;color:#fff;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--s1);border:1px solid var(--s2);border-radius:11px;padding:9px 16px;font-size:13px;font-weight:500;z-index:500;opacity:0;transition:all .22s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes pi{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-hd">
+    <div class="sb-back" onclick="toast2('Dashboard')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Dashboard</div>
+    <div class="sb-title">Perfiles</div>
+    <div class="sb-sub">RH y Operacion</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Empleados</div>
+    <div class="ni on" onclick="setSec('directorio',this)"><div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div><div class="nil">Directorio</div><div class="nic">14</div></div>
+    <div class="ni" onclick="setSec('roles',this)"><div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="nil">Roles y permisos</div><div class="nic">8</div></div>
+    <div class="sb-sec">Control</div>
+    <div class="ni" onclick="setSec('checador',this)"><div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="nil">Checador hoy</div><div class="nic">9</div></div>
+    <div class="ni" onclick="setSec('asistencias',this)"><div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="nil">Asistencias</div></div>
+    <div class="sb-sec">RH</div>
+    <div class="ni" onclick="setSec('incidencias',this)"><div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="nil">Incidencias</div><div class="nic" style="background:rgba(255,69,58,.15);color:var(--red)">3</div></div>
+    <div class="ni" onclick="setSec('nomina',this)"><div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 100 7h5a3.5 3.5 0 110 7H6"/></svg></div><div class="nil">Nomina</div></div>
+    <div class="sb-sec">Seguridad</div>
+    <div class="ni" onclick="setSec('accesos',this)"><div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div><div class="nil">Log de accesos</div></div>
+    <div class="ni" onclick="setSec('wifi',this)"><div class="nii"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div><div class="nil">Redes WiFi</div></div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ══ DIRECTORIO ══ -->
+<div class="sc on" id="sec-directorio">
+  <div class="topbar">
+    <div class="tbt">Directorio de empleados</div>
+    <button class="tb-btn" onclick="setSec('checador',document.querySelectorAll('.ni')[3])">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Ver checador hoy
+    </button>
+    <button class="tb-btn primary" onclick="abrirNuevoEmp()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Nuevo empleado
+    </button>
+  </div>
+  <div class="fbar">
+    <div class="sw"><svg class="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input class="sinp" placeholder="Buscar empleado..." oninput="filtrarEmps(this.value)"></div>
+    <div class="fchips">
+      <div class="fc on" onclick="filtroArea('todos',this)">Todos</div>
+      <div class="fc" onclick="filtroArea('Piso',this)">Piso</div>
+      <div class="fc" onclick="filtroArea('Cocina',this)">Cocina</div>
+      <div class="fc" onclick="filtroArea('Barra',this)">Barra</div>
+      <div class="fc" onclick="filtroArea('Caja',this)">Caja</div>
+      <div class="fc" onclick="filtroArea('Admin',this)">Admin</div>
+      <div class="fc" onclick="filtroEstado('activo',this)">Activos</div>
+      <div class="fc" onclick="filtroEstado('vacaciones',this)">Vacaciones</div>
+    </div>
+  </div>
+  <div style="display:flex;flex:1;overflow:hidden;">
+    <div class="dir-wrap" id="dirGrid">
+      <div class="dir-grid" id="empGrid"></div>
+    </div>
+    <!-- Panel expediente -->
+    <div class="exp-panel" id="expPanel">
+      <div class="ep-hd">
+        <div class="ep-top">
+          <div class="ep-av" id="epAv" style="background:#FF8660">CM</div>
+          <div class="ep-info">
+            <div class="ep-nombre" id="epNombre">Carlos Mendoza</div>
+            <div class="ep-rol" id="epRol">Mesero · Piso · Activo</div>
+          </div>
+          <button class="ep-close" onclick="cerrarExp()"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="ep-tabs">
+          <button class="ep-tab on" onclick="setEpTab('datos',this)">Datos personales</button>
+          <button class="ep-tab" onclick="setEpTab('contrato',this)">Contrato</button>
+          <button class="ep-tab" onclick="setEpTab('docs',this)">Documentos</button>
+          <button class="ep-tab" onclick="setEpTab('permisos',this)">Permisos</button>
+          <button class="ep-tab" onclick="setEpTab('asistencias',this)">Asistencias</button>
+          <button class="ep-tab" onclick="setEpTab('incidencias',this)">Incidencias</button>
+          <button class="ep-tab" onclick="setEpTab('seguridad',this)">Seguridad</button>
+        </div>
+      </div>
+      <div class="ep-body" id="epBody"></div>
+      <div class="ep-ft">
+        <button class="ep-can" onclick="cerrarExp()">Cancelar</button>
+        <button class="ep-save" onclick="toast2('Cambios guardados')">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ROLES ══ -->
+<div class="sc" id="sec-roles">
+  <div class="topbar"><div class="tbt">Roles y permisos base</div><button class="tb-btn primary" onclick="toast2('Abriendo nuevo rol...')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuevo rol</button></div>
+  <div class="fbar"><div class="sw"><svg class="si" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><input class="sinp" placeholder="Buscar rol..."></div></div>
+  <div style="flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;">
+    <div class="roles-grid" id="rolesGrid"></div>
+  </div>
+</div>
+
+<!-- ══ CHECADOR HOY ══ -->
+<div class="sc" id="sec-checador">
+  <div class="topbar"><div class="tbt">Checador — hoy</div>
+    <div style="font-size:12px;color:var(--t2)">Viernes 17 de Abril 2026</div>
+    <button class="tb-btn primary" onclick="toast2('Exportando reporte...')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar</button>
+  </div>
+  <div class="chec-wrap" id="checWrap"></div>
+</div>
+
+<!-- ══ ASISTENCIAS ══ -->
+<div class="sc" id="sec-asistencias">
+  <div class="topbar"><div class="tbt">Reporte de asistencias</div>
+    <select style="height:34px;padding:0 10px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;">
+      <option>Abril 2026</option><option>Marzo 2026</option><option>Febrero 2026</option>
+    </select>
+    <button class="tb-btn primary" onclick="toast2('Exportando reporte...')">Exportar CSV</button>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;">
+    <div class="asist-list" id="asistList"></div>
+  </div>
+</div>
+
+<!-- ══ INCIDENCIAS ══ -->
+<div class="sc" id="sec-incidencias">
+  <div class="topbar"><div class="tbt">Incidencias RH</div>
+    <button class="tb-btn primary" onclick="document.getElementById('incModal').classList.add('on')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nueva incidencia</button>
+  </div>
+  <div class="fbar"><div class="fchips"><div class="fc on">Todas</div><div class="fc">Falta</div><div class="fc">Retardo</div><div class="fc">Permiso</div><div class="fc">Vacaciones</div><div class="fc">Prestamo</div><div class="fc">Sancion</div></div></div>
+  <div style="flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;">
+    <div class="inc-list" id="incList"></div>
+  </div>
+</div>
+
+<!-- ══ NOMINA ══ -->
+<div class="sc" id="sec-nomina">
+  <div class="topbar"><div class="tbt">Nomina del periodo</div>
+    <select style="height:34px;padding:0 10px;background:var(--s2);border:1px solid var(--s3);border-radius:9px;color:var(--text);font-size:13px;font-family:inherit;outline:none;">
+      <option>1-15 Abril 2026</option><option>16-30 Marzo 2026</option><option>1-15 Marzo 2026</option>
+    </select>
+    <button class="tb-btn primary" onclick="toast2('Enviando a contabilidad...')">Cerrar periodo</button>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;" id="nominaWrap"></div>
+</div>
+
+<!-- ══ LOG ACCESOS ══ -->
+<div class="sc" id="sec-accesos">
+  <div class="topbar"><div class="tbt">Log de accesos al sistema</div>
+    <div style="font-size:12px;color:var(--t2)">Ultimas 24 horas</div>
+    <button class="tb-btn primary" onclick="toast2('Exportando log...')">Exportar</button>
+  </div>
+  <div class="fbar"><div class="fchips"><div class="fc on">Todos</div><div class="fc">Accesos OK</div><div class="fc" style="color:var(--red)">Bloqueados (fuera de red)</div><div class="fc" style="color:var(--yellow)">PIN fallido</div></div></div>
+  <div class="acceso-list" id="accesoList"></div>
+</div>
+
+<!-- ══ REDES WIFI ══ -->
+<div class="sc" id="sec-wifi">
+  <div class="topbar"><div class="tbt">Redes WiFi autorizadas</div><button class="tb-btn primary" onclick="document.getElementById('wifiModal').classList.add('on')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Agregar red</button></div>
+  <div style="flex:1;overflow-y:auto;padding:20px;scrollbar-width:thin;scrollbar-color:var(--s3) transparent;">
+    <div style="background:rgba(255,214,10,.05);border:1px solid rgba(255,214,10,.15);border-radius:12px;padding:12px 16px;font-size:12px;color:var(--yellow);margin-bottom:16px;line-height:1.6;">
+      Solo los dispositivos conectados a estas redes pueden acceder al sistema y fichar en el checador. Agrega todas las redes del restaurante incluyendo la de respaldo.
+    </div>
+    <div id="wifiList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- MODAL NUEVA INCIDENCIA -->
+<div class="mov" id="incModal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal">
+    <div class="mt">Nueva incidencia</div>
+    <div class="mf"><div class="ml">Empleado</div><select class="msel"><option>Carlos Mendoza — Mesero</option><option>Laura Reyes — Mesero</option><option>Jorge Gutierrez — Mesero</option><option>Ana Torres — Cajera</option><option>Miguel Sanchez — Cocinero</option></select></div>
+    <div class="mf"><div class="ml">Tipo de incidencia</div><select class="msel" id="incTipo" onchange="setIncTipo(this.value)"><option value="falta">Falta</option><option value="retardo">Retardo</option><option value="permiso">Permiso</option><option value="vacaciones">Vacaciones</option><option value="prestamo">Prestamo / Anticipo</option><option value="sancion">Sancion / Amonestacion</option></select></div>
+    <div class="mf"><div class="ml">Fecha</div><input class="mi" type="date" value="2026-04-17"></div>
+    <div id="incExtra">
+      <div class="mf"><div class="ml">Motivo</div><textarea class="mta" rows="2" placeholder="Describe el motivo de la incidencia..."></textarea></div>
+    </div>
+    <div class="mf"><div class="ml">Estatus</div><select class="msel"><option>Pendiente de aprobacion</option><option>Aprobada</option><option>Rechazada</option></select></div>
+    <div class="m-btns"><button class="mbt" onclick="cerrarM('incModal')">Cancelar</button><button class="mbt gr" onclick="toast2('Incidencia registrada');cerrarM('incModal')">Registrar</button></div>
+  </div>
+</div>
+
+<!-- MODAL WIFI -->
+<div class="mov" id="wifiModal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal">
+    <div class="mt">Agregar red WiFi autorizada</div>
+    <div class="mf"><div class="ml">Nombre de la red (SSID)</div><input class="mi" placeholder="ej: ORDN-Restaurante-5G"></div>
+    <div class="mf"><div class="ml">Descripcion</div><input class="mi" placeholder="ej: Red principal del salon"></div>
+    <div class="mf"><div class="ml">Sucursal</div><select class="msel"><option>Sucursal principal</option><option>Sucursal Polanco</option><option>Sucursal Santa Fe</option></select></div>
+    <div style="background:rgba(10,132,255,.06);border:1px solid rgba(10,132,255,.15);border-radius:9px;padding:10px 12px;font-size:12px;color:var(--blue);margin-top:8px;line-height:1.5;">
+      El sistema verifica el SSID de la red conectada. Asegurate de escribir el nombre exactamente como aparece en la configuracion del router.
+    </div>
+    <div class="m-btns"><button class="mbt" onclick="cerrarM('wifiModal')">Cancelar</button><button class="mbt pr" onclick="toast2('Red WiFi agregada');cerrarM('wifiModal')">Guardar red</button></div>
+  </div>
+</div>
+
+<div class="toast" id="tEl"></div>
+
+<script>
+// ══ DATOS ══
+const ROLES_SISTEMA=[
+  {id:1,nombre:'Dueno / Propietario',color:'#FF8660',perms:['Todo el sistema','Sin restricciones'],emps:1},
+  {id:2,nombre:'Administrador',color:'#BF5AF2',perms:['Productos','Perfiles','Reportes','Configuracion'],emps:2},
+  {id:3,nombre:'Jefe de Cocina',color:'#30D158',perms:['Comanda cocina','Recetas','Ingredientes'],emps:1},
+  {id:4,nombre:'Jefe de Cajas',color:'#FFD60A',perms:['Caja','Cobro','Reportes de caja'],emps:1},
+  {id:5,nombre:'Cajero',color:'#0A84FF',perms:['Caja','Cobro','Ver productos'],emps:2},
+  {id:6,nombre:'Mesero',color:'#FF8660',perms:['Tomar pedido','Ver mesas','Cobro basico'],emps:5},
+  {id:7,nombre:'Bartender',color:'#FF453A',perms:['Tomar pedido barra','Ver comanda barra'],emps:1},
+  {id:8,nombre:'Hostess',color:'#BF5AF2',perms:['Apertura de mesa','Ver plano'],emps:1},
+];
+
+const EMPLEADOS=[
+  {id:1,nombre:'Carlos Mendoza',iniciales:'CM',rol:'Mesero',area:'Piso',color:'#FF8660',status:'activo',turno:'Mañana',entrada:'08:02',salida:null,horas:'6h 14m'},
+  {id:2,nombre:'Laura Reyes',iniciales:'LR',rol:'Mesero',area:'Piso',color:'#BF5AF2',status:'activo',turno:'Mañana',entrada:'08:05',salida:null,horas:'6h 11m'},
+  {id:3,nombre:'Jorge Gutierrez',iniciales:'JG',rol:'Mesero',area:'Piso',color:'#0A84FF',status:'activo',turno:'Mañana',entrada:'10:00',salida:null,horas:'4h 15m'},
+  {id:4,nombre:'Ana Torres',iniciales:'AT',rol:'Cajera',area:'Caja',color:'#FFD60A',status:'activo',turno:'Mañana',entrada:'07:58',salida:null,horas:'6h 18m'},
+  {id:5,nombre:'Miguel Sanchez',iniciales:'MS',rol:'Cocinero',area:'Cocina',color:'#30D158',status:'activo',turno:'Mañana',entrada:'07:00',salida:null,horas:'7h 15m'},
+  {id:6,nombre:'Patricia Lopez',iniciales:'PL',rol:'Hostess',area:'Piso',color:'#FF453A',status:'activo',turno:'Mañana',entrada:'09:00',salida:null,horas:'5h 15m'},
+  {id:7,nombre:'Roberto Diaz',iniciales:'RD',rol:'Bartender',area:'Barra',color:'#FF9F0A',status:'activo',turno:'Tarde',entrada:null,salida:null,horas:'—'},
+  {id:8,nombre:'Sofia Herrera',iniciales:'SH',rol:'Cocinero',area:'Cocina',color:'#64D2FF',status:'vacaciones',turno:'—',entrada:null,salida:null,horas:'—'},
+  {id:9,nombre:'Diego Morales',iniciales:'DM',rol:'Garrotero',area:'Piso',color:'#5E5CE6',status:'activo',turno:'Mañana',entrada:'08:30',salida:null,horas:'5h 45m'},
+  {id:10,nombre:'Fernanda Cruz',iniciales:'FC',rol:'Administradora',area:'Admin',color:'#BF5AF2',status:'activo',turno:'Fijo',entrada:'09:00',salida:null,horas:'5h 15m'},
+];
+
+const MODULOS_PERMISOS=[
+  {id:'mesas',nombre:'Plano de mesas',perms:['Ver plano','Abrir mesa','Cerrar mesa','Mover mesas']},
+  {id:'pedidos',nombre:'Tomar pedido',perms:['Crear pedido','Editar pedido','Cancelar items','Aplicar descuentos']},
+  {id:'cobro',nombre:'Cobro',perms:['Procesar cobro','Aplicar descuentos','Facturacion','Cortesias']},
+  {id:'caja',nombre:'Caja',perms:['Apertura de caja','Cierre de caja','Ver reportes caja','Registrar retiros']},
+  {id:'productos',nombre:'Productos',perms:['Ver catalogo','Editar productos','Crear productos','Importar con AI']},
+  {id:'perfiles',nombre:'Perfiles RH',perms:['Ver empleados','Editar empleados','Gestionar incidencias','Ver nomina']},
+  {id:'reportes',nombre:'Reportes',perms:['Ver ventas','Exportar reportes','Ver costos','Ver propinas']},
+  {id:'config',nombre:'Configuracion',perms:['Configuracion general','Redes WiFi','Roles y permisos','Integraciones']},
+];
+
+const INCIDENCIAS=[
+  {tipo:'Falta',emp:'Carlos Mendoza',fecha:'15 Abr 2026',detalle:'Inasistencia sin justificacion',estatus:'pendiente',color:'#FF453A',ico:'falta'},
+  {tipo:'Permiso',emp:'Laura Reyes',fecha:'14 Abr 2026',detalle:'Cita medica — 3 horas',estatus:'aprobado',color:'#0A84FF',ico:'permiso'},
+  {tipo:'Vacaciones',emp:'Sofia Herrera',fecha:'10-20 Abr 2026',detalle:'Vacaciones anuales programadas',estatus:'aprobado',color:'#30D158',ico:'vacaciones'},
+  {tipo:'Retardo',emp:'Jorge Gutierrez',fecha:'12 Abr 2026',detalle:'35 minutos tarde — sin aviso previo',estatus:'pendiente',color:'#FFD60A',ico:'retardo'},
+  {tipo:'Prestamo',emp:'Miguel Sanchez',fecha:'10 Abr 2026',detalle:'Anticipo de $2,000 — 4 quincenas',estatus:'aprobado',color:'#BF5AF2',ico:'prestamo'},
+  {tipo:'Sancion',emp:'Diego Morales',fecha:'08 Abr 2026',detalle:'Primera amonestacion escrita — llegada tarde recurrente',estatus:'aprobado',color:'#FF453A',ico:'sancion'},
+];
+
+const LOG_ACCESOS=[
+  {emp:'Carlos Mendoza',device:'iPhone 13 — iOS 17',hora:'14:22',tipo:'ok',red:'ORDN-Restaurante-5G'},
+  {emp:'Laura Reyes',device:'Samsung Galaxy S23',hora:'14:18',tipo:'ok',red:'ORDN-Restaurante-5G'},
+  {emp:'Diego Morales',device:'Moto G Power',hora:'13:45',tipo:'ok',red:'ORDN-Restaurante-5G'},
+  {emp:'Ana Torres',device:'iPad Air — iOS 17',hora:'13:40',tipo:'ok',red:'ORDN-Caja-2.4G'},
+  {emp:'Roberto Diaz',device:'iPhone 12',hora:'12:30',tipo:'wifi',red:'Red desconocida — Mi-Casita-2.4G',motivo:'Fuera del restaurante'},
+  {emp:'Carlos Mendoza',device:'iPhone 13 — iOS 17',hora:'08:02',tipo:'ok',red:'ORDN-Restaurante-5G'},
+  {emp:'Miguel Sanchez',device:'Xiaomi Redmi 10',hora:'07:02',tipo:'ok',red:'ORDN-Cocina-2.4G'},
+  {emp:'Unknown',device:'Navegador Chrome — Windows 10',hora:'03:14',tipo:'fail',red:'Desconocida',motivo:'PIN incorrecto x3 — cuenta bloqueada temporalmente'},
+];
+
+const WIFI_REDES=[
+  {ssid:'ORDN-Restaurante-5G',desc:'Red principal del salon',sucursal:'Principal',activa:true,devices:6},
+  {ssid:'ORDN-Caja-2.4G',desc:'Red dedicada caja y TPV',sucursal:'Principal',activa:true,devices:2},
+  {ssid:'ORDN-Cocina-2.4G',desc:'Red de cocina y barra',sucursal:'Principal',activa:true,devices:3},
+];
+
+let empSeleccionado=null, tabActual='datos';
+
+// ══ RENDER DIRECTORIO ══
+function renderDirectorio(lista){
+  document.getElementById('empGrid').innerHTML=lista.map(e=>`
+    <div class="emp-card" id="ec-${e.id}" onclick="abrirExpediente(${e.id})">
+      <div class="ec-status ${e.status==='activo'?(e.entrada?'ec-online':'ec-turno'):'ec-off'}"></div>
+      <div class="ec-av" style="background:${e.color}">${e.iniciales}</div>
+      <div class="ec-nombre">${e.nombre}</div>
+      <div class="ec-rol">${e.rol}</div>
+      <div class="ec-badges">
+        <span class="ec-badge ${e.status==='activo'?'eb-activo':e.status==='vacaciones'?'eb-vacaciones':'eb-baja'}">
+          ${e.status==='activo'?'Activo':e.status==='vacaciones'?'Vacaciones':'Baja'}
+        </span>
+        <span class="ec-badge" style="background:rgba(255,255,255,.06);color:var(--t2)">${e.area}</span>
+      </div>
+      ${e.entrada?`<div class="ec-turno-info"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Entrada ${e.entrada} · ${e.horas}</div>`:''}
+    </div>`).join('');
+}
+
+function filtrarEmps(q){renderDirectorio(EMPLEADOS.filter(e=>e.nombre.toLowerCase().includes(q.toLowerCase())||e.rol.toLowerCase().includes(q.toLowerCase())));}
+function filtroArea(a,btn){document.querySelectorAll('.fchips .fc').forEach(f=>f.classList.remove('on'));btn.classList.add('on');renderDirectorio(a==='todos'?EMPLEADOS:EMPLEADOS.filter(e=>e.area===a));}
+function filtroEstado(s,btn){document.querySelectorAll('.fchips .fc').forEach(f=>f.classList.remove('on'));btn.classList.add('on');renderDirectorio(EMPLEADOS.filter(e=>e.status===s));}
+
+// ══ EXPEDIENTE ══
+function abrirExpediente(id){
+  empSeleccionado=EMPLEADOS.find(e=>e.id===id);
+  const e=empSeleccionado;
+  document.getElementById('epAv').textContent=e.iniciales;
+  document.getElementById('epAv').style.background=e.color;
+  document.getElementById('epNombre').textContent=e.nombre;
+  document.getElementById('epRol').textContent=`${e.rol} · ${e.area} · ${e.status==='activo'?'Activo':'Vacaciones'}`;
+  document.querySelectorAll('.ep-tab').forEach((t,i)=>t.classList.toggle('on',i===0));
+  tabActual='datos';
+  renderEpTab('datos');
+  document.getElementById('expPanel').classList.add('open');
+  document.getElementById('dirGrid').style.paddingRight='0';
+}
+function abrirNuevoEmp(){
+  empSeleccionado=null;
+  document.getElementById('epAv').textContent='NE';
+  document.getElementById('epAv').style.background='var(--s3)';
+  document.getElementById('epNombre').textContent='Nuevo empleado';
+  document.getElementById('epRol').textContent='Completa los datos para crear el perfil';
+  document.querySelectorAll('.ep-tab').forEach((t,i)=>t.classList.toggle('on',i===0));
+  tabActual='datos';
+  renderEpTab('datos');
+  document.getElementById('expPanel').classList.add('open');
+}
+function cerrarExp(){document.getElementById('expPanel').classList.remove('open');}
+function setEpTab(t,btn){document.querySelectorAll('.ep-tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');tabActual=t;renderEpTab(t);}
+
+function renderEpTab(t){
+  const body=document.getElementById('epBody');
+  const e=empSeleccionado;
+  if(t==='datos') body.innerHTML=`
+    <div class="ep-sec"><div class="ep-sec-lbl">Datos personales <div class="ep-sec-lbl-line"></div></div>
+      <div class="ep-r2"><div class="ef"><div class="efl">Nombre completo</div><input class="efi" value="${e?.nombre||''}" placeholder="Nombre y apellidos"></div>
+      <div class="ef"><div class="efl">Fecha de nacimiento</div><input class="efi" type="date" value="1995-06-15"></div></div>
+      <div class="ep-r2"><div class="ef"><div class="efl">RFC</div><input class="efi" value="${e?'MECM950615AB3':''}" placeholder="RFC con homoclave"></div>
+      <div class="ef"><div class="efl">CURP</div><input class="efi" value="${e?'MECM950615HDFNDM01':''}" placeholder="CURP"></div></div>
+      <div class="ep-r2"><div class="ef"><div class="efl">Telefono</div><input class="efi" value="${e?'55 1234 5678':''}" placeholder="Numero de contacto"></div>
+      <div class="ef"><div class="efl">Correo electronico</div><input class="efi" value="${e?e.nombre.toLowerCase().replace(' ','.')+'@gmail.com':''}" placeholder="correo@ejemplo.com"></div></div>
+      <div class="ef"><div class="efl">Domicilio</div><input class="efi" value="${e?'Calle Insurgentes 240, Col. Roma, CDMX':''}" placeholder="Calle, numero, colonia, ciudad"></div>
+    </div>
+    <div class="ep-sec"><div class="ep-sec-lbl">Emergencias <div class="ep-sec-lbl-line"></div></div>
+      <div class="ep-r2"><div class="ef"><div class="efl">Contacto de emergencia</div><input class="efi" value="${e?'Maria Mendoza':''}" placeholder="Nombre completo"></div>
+      <div class="ef"><div class="efl">Telefono de emergencia</div><input class="efi" value="${e?'55 9876 5432':''}" placeholder="Numero"></div></div>
+      <div class="ef"><div class="efl">Parentesco</div><select class="efsel"><option>Madre</option><option>Padre</option><option>Conyugue</option><option>Hermano/a</option><option>Otro</option></select></div>
+    </div>
+    <div class="ep-sec"><div class="ep-sec-lbl">Historial medico <div class="ep-sec-lbl-line"></div></div>
+      <div class="ef"><div class="efl">Tipo de sangre</div><select class="efsel"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>AB+</option></select></div>
+      <div class="ef"><div class="efl">Alergias conocidas</div><input class="efi" value="${e?'Ninguna conocida':''}" placeholder="Medicamentos, alimentos, etc."></div>
+      <div class="ef"><div class="efl">Padecimientos o condiciones</div><textarea class="efta" rows="2" placeholder="Condiciones medicas relevantes para el trabajo...">${e?'Ninguno':''}</textarea></div>
+      <div class="ef"><div class="efl">Numero de seguridad social (IMSS)</div><input class="efi" value="${e?'12345678901':''}" placeholder="NSS IMSS"></div>
+    </div>`;
+
+  else if(t==='contrato') body.innerHTML=`
+    <div class="ep-sec"><div class="ep-sec-lbl">Puesto y area <div class="ep-sec-lbl-line"></div></div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Puesto / Rol</div><select class="efsel"><option>Mesero</option><option>Cajero</option><option>Bartender</option><option>Cocinero</option><option>Jefe de cocina</option><option>Hostess</option><option>Capitan</option><option>Garrotero</option><option>Administrador</option></select></div>
+        <div class="ef"><div class="efl">Area</div><select class="efsel"><option>Piso</option><option>Cocina</option><option>Barra</option><option>Caja</option><option>Admin</option></select></div>
+      </div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Fecha de ingreso</div><input class="efi" type="date" value="${e?'2023-03-15':''}"></div>
+        <div class="ef"><div class="efl">Tipo de contrato</div><select class="efsel"><option>Indefinido</option><option>Por tiempo determinado</option><option>Por obra</option><option>Prueba 30 dias</option></select></div>
+      </div>
+      <div class="ef"><div class="efl">Antiguedad calculada</div><input class="efi" value="${e?'2 anos, 1 mes':''}" placeholder="Auto calculado" readonly style="color:var(--t2)"></div>
+    </div>
+
+    <div class="ep-sec"><div class="ep-sec-lbl">Checador — configuracion de turno <div class="ep-sec-lbl-line"></div></div>
+      <div style="background:rgba(255,214,10,.05);border:1px solid rgba(255,214,10,.12);border-radius:10px;padding:9px 13px;font-size:12px;color:var(--yellow);margin-bottom:10px;">
+        El sistema marcara retardo o falta automaticamente segun esta configuracion. No puede fallar.
+      </div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Hora de entrada</div><input class="efi" type="time" value="08:00"></div>
+        <div class="ef"><div class="efl">Hora de salida</div><input class="efi" type="time" value="16:00"></div>
+      </div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Tolerancia retardo (min)</div><input class="efi" type="number" value="10" min="0" max="60" placeholder="ej: 10"></div>
+        <div class="ef"><div class="efl">Marcar falta si no ficha en</div><input class="efi" type="number" value="60" min="15" placeholder="minutos"></div>
+      </div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Tipo de turno</div><select class="efsel"><option>Matutino (6-14h)</option><option>Vespertino (14-22h)</option><option>Nocturno (22-6h)</option><option>Partido</option><option>Variable</option></select></div>
+        <div class="ef"><div class="efl">Dia(s) de descanso</div><select class="efsel"><option>Lunes</option><option>Martes</option><option>Miercoles</option><option>Jueves</option><option>Viernes</option><option>Sabado</option><option>Domingo</option></select></div>
+      </div>
+    </div>
+
+    <div class="ep-sec"><div class="ep-sec-lbl">Salario <div class="ep-sec-lbl-line"></div></div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Salario base quincenal</div><input class="efi" type="number" value="${e?'6500':''}" placeholder="$0.00"></div>
+        <div class="ef"><div class="efl">Pago de horas extra (x hora)</div><input class="efi" type="number" value="${e?'85':''}" placeholder="$ por hora"></div>
+      </div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Forma de pago</div><select class="efsel"><option>Transferencia bancaria</option><option>Efectivo</option><option>Cheque</option></select></div>
+        <div class="ef"><div class="efl">Periodo de pago</div><select class="efsel"><option>Quincenal</option><option>Semanal</option><option>Mensual</option></select></div>
+      </div>
+      <div class="ep-toggle-row" style="padding:8px 0;border-top:1px solid var(--s2);margin-top:4px;">
+        <div><div class="etr-lbl">Generar recibo virtual al pagar</div><div class="etr-sub">El empleado debe confirmar de recibido. Queda registrado en gastos del sistema.</div></div>
+        <div class="tsw on" id="tsReciboEmp" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+      </div>
+      <div class="ep-toggle-row" style="padding:8px 0;">
+        <div><div class="etr-lbl">Auto-registrar pago en gastos</div><div class="etr-sub">El pago se registra automaticamente en el modulo de gastos al liquidarlo.</div></div>
+        <div class="tsw on" id="tsGastosEmp" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+      </div>
+    </div>
+
+    <div class="ep-sec"><div class="ep-sec-lbl">Datos bancarios <div class="ep-sec-lbl-line"></div></div>
+      <div style="background:rgba(48,209,88,.05);border:1px solid rgba(48,209,88,.12);border-radius:9px;padding:8px 12px;font-size:12px;color:var(--green);margin-bottom:10px;">
+        El empleado puede editar su propia cuenta bancaria desde su perfil movil.
+      </div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Banco</div><select class="efsel"><option>BBVA</option><option>Banorte</option><option>Santander</option><option>HSBC</option><option>Banamex</option><option>Azteca</option><option>Hey Banco</option><option>Nu Bank</option></select></div>
+        <div class="ef"><div class="efl">Numero de cuenta</div><input class="efi" value="${e?'0123456789':''}" placeholder="Numero de cuenta"></div>
+      </div>
+      <div class="ef"><div class="efl">CLABE interbancaria (18 digitos)</div><input class="efi" value="${e?'012345678901234567':''}" placeholder="18 digitos"></div>
+    </div>
+
+    <div class="ep-sec"><div class="ep-sec-lbl">Seguridad social y beneficios <div class="ep-sec-lbl-line"></div></div>
+      <div style="background:rgba(191,90,242,.05);border:1px solid rgba(191,90,242,.12);border-radius:9px;padding:8px 12px;font-size:12px;color:var(--purple);margin-bottom:10px;">
+        Activa los campos que apliquen a este empleado. Solo los campos activos seran visibles en el perfil del empleado.
+      </div>
+
+      <div class="ep-toggle-row" style="border-bottom:1px solid var(--s2);padding-bottom:10px;">
+        <div>
+          <div class="etr-lbl">Numero de seguro social (NSS)</div>
+          <div class="etr-sub">Visible para el empleado si esta activo</div>
+        </div>
+        <div class="tsw on" id="tsNSS" onclick="this.classList.toggle('on');document.getElementById('fieldNSS').style.display=this.classList.contains('on')?'block':'none'"><div class="tk"></div></div>
+      </div>
+      <div id="fieldNSS" style="padding:8px 0 10px;border-bottom:1px solid var(--s2);">
+        <div class="ef"><div class="efl">NSS IMSS</div><input class="efi" value="${e?'12345678901':''}" placeholder="11 digitos"></div>
+      </div>
+
+      <div class="ep-toggle-row" style="border-bottom:1px solid var(--s2);padding-bottom:10px;margin-top:4px;">
+        <div>
+          <div class="etr-lbl">Infonavit</div>
+          <div class="etr-sub">Descuento de credito Infonavit activo</div>
+        </div>
+        <div class="tsw" id="tsInfonavit" onclick="this.classList.toggle('on');document.getElementById('fieldInfonavit').style.display=this.classList.contains('on')?'block':'none'"><div class="tk"></div></div>
+      </div>
+      <div id="fieldInfonavit" style="display:none;padding:8px 0 10px;border-bottom:1px solid var(--s2);">
+        <div class="ep-r2">
+          <div class="ef"><div class="efl">Numero de credito</div><input class="efi" placeholder="Numero de credito Infonavit"></div>
+          <div class="ef"><div class="efl">Descuento quincenal</div><input class="efi" type="number" placeholder="$0.00"></div>
+        </div>
+      </div>
+
+      <div class="ep-toggle-row" style="padding-bottom:4px;margin-top:4px;">
+        <div>
+          <div class="etr-lbl">Fondo de ahorro</div>
+          <div class="etr-sub">Descuento y aportacion de fondo de ahorro</div>
+        </div>
+        <div class="tsw" id="tsFondoAhorro" onclick="this.classList.toggle('on');document.getElementById('fieldFondo').style.display=this.classList.contains('on')?'block':'none'"><div class="tk"></div></div>
+      </div>
+      <div id="fieldFondo" style="display:none;padding:8px 0 0;">
+        <div class="ep-r2">
+          <div class="ef"><div class="efl">% descuento empleado</div><input class="efi" type="number" placeholder="ej: 5" min="0" max="13"></div>
+          <div class="ef"><div class="efl">% aportacion empresa</div><input class="efi" type="number" placeholder="ej: 5" min="0" max="13"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ep-sec"><div class="ep-sec-lbl">Vacaciones — reglas LFT <div class="ep-sec-lbl-line"></div></div>
+      <div style="background:rgba(10,132,255,.05);border:1px solid rgba(10,132,255,.12);border-radius:9px;padding:9px 13px;font-size:12px;color:var(--blue);margin-bottom:10px;line-height:1.6;">
+        Los dias se calculan automaticamente segun la Ley Federal del Trabajo. El empleado puede solicitar vacaciones desde su perfil movil con los dias de anticipacion que configures.
+      </div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Antiguedad actual</div><input class="efi" value="${e?'2 anos':''}" readonly style="color:var(--t2)"></div>
+        <div class="ef"><div class="efl">Dias de vacaciones LFT</div><input class="efi" value="${e?'14 dias':''}" readonly style="color:var(--green)"></div>
+      </div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Dias de anticipacion min. para solicitar</div><input class="efi" type="number" value="7" min="1"></div>
+        <div class="ef"><div class="efl">Dias pendientes disponibles</div><input class="efi" value="${e?'14 dias':''}" readonly style="color:var(--accent)"></div>
+      </div>
+    </div>`;
+
+  else if(t==='docs') body.innerHTML=`
+    <div class="ep-sec"><div class="ep-sec-lbl">Documentos del empleado <div class="ep-sec-lbl-line"></div></div>
+      <div class="docs-grid">
+        <div class="doc-card ok"><div style="display:flex;align-items:center;gap:8px"><div class="doc-ico" style="background:rgba(48,209,88,.1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="doc-nombre">INE / IFE</div><div class="doc-estado doc-ok">Cargado</div><div class="doc-vence">Vence: Jun 2027</div></div></div><button class="btn-upload-doc">Ver documento</button></div>
+        <div class="doc-card ok"><div style="display:flex;align-items:center;gap:8px"><div class="doc-ico" style="background:rgba(48,209,88,.1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="doc-nombre">CURP</div><div class="doc-estado doc-ok">Cargado</div><div class="doc-vence">Sin vencimiento</div></div></div><button class="btn-upload-doc">Ver documento</button></div>
+        <div class="doc-card ok"><div style="display:flex;align-items:center;gap:8px"><div class="doc-ico" style="background:rgba(48,209,88,.1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="doc-nombre">Comprobante domicilio</div><div class="doc-estado doc-ok">Cargado</div><div class="doc-vence">Ago 2025</div></div></div><button class="btn-upload-doc">Ver documento</button></div>
+        <div class="doc-card miss"><div style="display:flex;align-items:center;gap:8px"><div class="doc-ico" style="background:rgba(255,69,58,.1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="doc-nombre">Contrato firmado</div><div class="doc-estado doc-miss">Faltante</div><div class="doc-vence">Requerido</div></div></div><button class="btn-upload-doc" style="border-color:rgba(255,69,58,.3);color:var(--red)">Subir documento</button></div>
+        <div class="doc-card ok"><div style="display:flex;align-items:center;gap:8px"><div class="doc-ico" style="background:rgba(48,209,88,.1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="doc-nombre">Examen medico</div><div class="doc-estado doc-ok">Cargado</div><div class="doc-vence">Ene 2026</div></div></div><button class="btn-upload-doc">Ver documento</button></div>
+        <div class="doc-card miss"><div style="display:flex;align-items:center;gap:8px"><div class="doc-ico" style="background:rgba(255,69,58,.1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div class="doc-nombre">Alta IMSS</div><div class="doc-estado doc-miss">Faltante</div><div class="doc-vence">Requerido</div></div></div><button class="btn-upload-doc" style="border-color:rgba(255,69,58,.3);color:var(--red)">Subir documento</button></div>
+      </div>
+    </div>`;
+
+  else if(t==='permisos') body.innerHTML=`
+    <div style="background:rgba(255,69,58,.06);border:1px solid rgba(255,69,58,.15);border-radius:10px;padding:10px 13px;font-size:12px;color:var(--red);margin-bottom:14px;line-height:1.6;display:flex;align-items:flex-start;gap:8px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>El empleado <strong>no puede ver</strong> ni acceder a esta seccion. Solo el administrador puede ver y modificar los permisos del sistema.</span>
+    </div>
+    <div class="ep-sec"><div class="ep-sec-lbl">Puesto base <div class="ep-sec-lbl-line"></div></div>
+      <div class="ep-r2">
+        <div class="ef"><div class="efl">Rol en el sistema</div>
+          <select class="efsel" onchange="toast2('Permisos del rol base aplicados automaticamente')">
+            <option>Mesero</option><option>Cajero</option><option>Bartender</option>
+            <option>Cocinero</option><option>Jefe de cocina</option><option>Hostess</option>
+            <option>Capitan</option><option>Garrotero</option><option>Administrador</option>
+            <option>Dueno / Propietario</option>
+          </select>
+        </div>
+        <div class="ef"><div class="efl">Nivel de acceso general</div>
+          <select class="efsel">
+            <option>Operativo — solo su area</option>
+            <option>Supervisor — su area + reportes</option>
+            <option>Administrador — todo excepto configuracion</option>
+            <option>Dueno — acceso total</option>
+          </select>
+        </div>
+      </div>
+      <div style="background:rgba(10,132,255,.05);border:1px solid rgba(10,132,255,.12);border-radius:9px;padding:8px 12px;font-size:12px;color:var(--blue);margin-top:4px;">
+        Los permisos del rol base se aplican automaticamente. Puedes sobrescribir modulo por modulo abajo.
+      </div>
+    </div>
+    <div class="ep-sec"><div class="ep-sec-lbl">Permisos por modulo <div class="ep-sec-lbl-line"></div></div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+        <button style="padding:5px 12px;border-radius:8px;background:rgba(48,209,88,.1);border:1.5px solid rgba(48,209,88,.2);color:var(--green);font-size:11px;font-weight:700;cursor:pointer" onclick="setAllPerms(true)">Dar todo</button>
+        <button style="padding:5px 12px;border-radius:8px;background:rgba(255,69,58,.1);border:1.5px solid rgba(255,69,58,.2);color:var(--red);font-size:11px;font-weight:700;cursor:pointer" onclick="setAllPerms(false)">Quitar todo</button>
+        <button style="padding:5px 12px;border-radius:8px;background:rgba(255,134,96,.1);border:1.5px solid rgba(255,134,96,.2);color:var(--accent);font-size:11px;font-weight:700;cursor:pointer" onclick="toast2('Permisos del rol base restaurados')">Restaurar rol base</button>
+      </div>
+      <div class="perm-matrix" id="permMatrix"></div>
+    </div>`;
+    if(t==='permisos') renderPermMatrix();
+
+  else if(t==='asistencias') body.innerHTML=`
+    <div class="asist-resumen">
+      <div class="ar-card"><div class="ar-val" style="color:var(--green)">87%</div><div class="ar-lbl">Asistencia</div></div>
+      <div class="ar-card"><div class="ar-val" style="color:var(--yellow)">3</div><div class="ar-lbl">Retardos</div></div>
+      <div class="ar-card"><div class="ar-val" style="color:var(--red)">1</div><div class="ar-lbl">Faltas</div></div>
+      <div class="ar-card"><div class="ar-val" style="color:var(--accent)">142h</div><div class="ar-lbl">Horas mes</div></div>
+    </div>
+    <div class="asist-list">
+      ${[
+        {f:'Hoy 17 Abr',en:'08:02',sal:'—',h:'6h 14m',tipo:'ok'},
+        {f:'Jue 16 Abr',en:'08:15',sal:'16:45',h:'8h 30m',tipo:'ok'},
+        {f:'Mie 15 Abr',en:'08:45',sal:'16:30',h:'7h 45m',tipo:'ret'},
+        {f:'Mar 14 Abr',en:'—',sal:'—',h:'0h',tipo:'falta'},
+        {f:'Lun 13 Abr',en:'08:05',sal:'16:50',h:'8h 45m',tipo:'ok'},
+        {f:'Dom 12 Abr',en:'—',sal:'—',h:'Descanso',tipo:'descanso'},
+        {f:'Sab 11 Abr',en:'08:00',sal:'16:00',h:'8h',tipo:'ok'},
+      ].map(r=>`<div class="asist-row">
+        <div class="asist-fecha">${r.f}</div>
+        <div class="asist-entrada">${r.en!=='—'?r.en:'—'}</div>
+        <div class="asist-salida">${r.sal!=='—'?r.sal:'—'}</div>
+        <div class="asist-horas">${r.h}</div>
+        <span class="asist-badge ab-${r.tipo}">${r.tipo==='ok'?'Completo':r.tipo==='ret'?'Retardo':r.tipo==='falta'?'Falta':'Descanso'}</span>
+      </div>`).join('')}
+    </div>`;
+
+  else if(t==='incidencias') body.innerHTML=`
+    <div class="inc-list">
+      ${INCIDENCIAS.filter(i=>!e||i.emp===e.nombre).map(i=>`
+        <div class="inc-row">
+          <div class="inc-ico" style="background:${i.color}22"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${i.color}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div class="inc-info">
+            <div class="inc-tipo">${i.tipo}</div>
+            <div class="inc-detalle">${i.detalle}</div>
+            <div class="inc-fecha">${i.fecha} · ${i.emp}</div>
+          </div>
+          <span class="inc-badge ib-${i.estatus}">${i.estatus==='aprobado'?'Aprobado':i.estatus==='pendiente'?'Pendiente':'Rechazado'}</span>
+        </div>`).join('')||'<div style="color:var(--t2);font-size:13px;padding:20px 0;text-align:center">Sin incidencias registradas</div>'}
+    </div>
+    <button class="btn-nueva-inc" onclick="document.getElementById('incModal').classList.add('on')">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Registrar incidencia
+    </button>`;
+
+  else if(t==='seguridad') body.innerHTML=`
+    <div class="ep-sec"><div class="ep-sec-lbl">Acceso al sistema <div class="ep-sec-lbl-line"></div></div>
+      <div class="seg-card">
+        <div class="seg-row"><span class="lbl">Usuario</span><span class="val">${e?.nombre.toLowerCase().replace(' ','.')||'nuevo.empleado'}</span></div>
+        <div class="seg-row"><span class="lbl">PIN checador</span><span class="val">••••</span></div>
+        <div class="seg-row"><span class="lbl">Ultimo acceso</span><span class="val" style="color:var(--green)">Hoy 14:22</span></div>
+        <div class="seg-row"><span class="lbl">Dispositivos registrados</span><span class="val">2</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button style="flex:1;height:34px;border-radius:8px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:12px;cursor:pointer;font-family:inherit" onclick="toast2('PIN reseteado — se enviara al empleado')">Resetear PIN</button>
+        <button style="flex:1;height:34px;border-radius:8px;border:1.5px solid rgba(255,69,58,.2);background:rgba(255,69,58,.06);color:var(--red);font-size:12px;cursor:pointer;font-family:inherit" onclick="toast2('Acceso bloqueado temporalmente')">Bloquear acceso</button>
+      </div>
+    </div>
+    <div class="ep-sec"><div class="ep-sec-lbl">Red WiFi <div class="ep-sec-lbl-line"></div></div>
+      <div class="wifi-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>Ultimo acceso desde ORDN-Restaurante-5G</div>
+    </div>
+    <div class="ep-sec"><div class="ep-sec-lbl">Intentos de acceso bloqueados <div class="ep-sec-lbl-line"></div></div>
+      <div class="seg-intentos">
+        <div class="seg-intento"><div class="si-dot"></div><div class="si-info">Acceso rechazado — fuera de red WiFi del restaurante<br><span style="color:var(--t3)">iPhone 13 · Red: Mi-Casita-2.4G</span></div><div class="si-hora">Ayer 18:45</div></div>
+        <div style="font-size:11px;color:var(--t3);padding:4px 0">Sin mas intentos en los ultimos 7 dias</div>
+      </div>
+    </div>`;
+}
+
+// ══ PERMISOS MATRIZ ══
+function renderPermMatrix(){
+  document.getElementById('permMatrix').innerHTML=MODULOS_PERMISOS.map(m=>`
+    <div class="pm-module">
+      <div class="pm-hd" onclick="toggleMod(this)">
+        <svg class="pm-expand" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        <span class="pm-nombre">${m.nombre}</span>
+        <div class="pm-quick">
+          <div class="pm-q-btn pm-q-todo" onclick="event.stopPropagation();setModPerms(this,'on')">Todo</div>
+          <div class="pm-q-btn pm-q-nada" onclick="event.stopPropagation();setModPerms(this,'off')">Nada</div>
+          <div class="pm-q-btn pm-q-solo" onclick="event.stopPropagation();setModPerms(this,'solo')">Solo ver</div>
+        </div>
+      </div>
+      <div class="pm-perms" style="display:none">${m.perms.map((p,i)=>`
+        <div class="pm-perm">
+          <span class="pm-perm-lbl">${p}</span>
+          <div class="pm-check ${i<2?'on':''}" onclick="this.classList.toggle('on')">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" style="display:${i<2?'block':'none'}"><path d="M20 7l-8 8-4-4"/></svg>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+function toggleMod(hd){const pp=hd.nextElementSibling;const exp=hd.querySelector('.pm-expand');const isOpen=pp.style.display!=='none';pp.style.display=isOpen?'none':'flex';exp.classList.toggle('open',!isOpen);}
+function setModPerms(btn,mode){const mod=btn.closest('.pm-module');const pp=mod.querySelector('.pm-perms');const checks=pp.querySelectorAll('.pm-check');pp.style.display='flex';mod.querySelector('.pm-expand').classList.add('open');checks.forEach((c,i)=>{const on=mode==='on'||(mode==='solo'&&i===0);c.classList.toggle('on',on);c.querySelector('svg').style.display=on?'block':'none';});}
+function setAllPerms(on){document.querySelectorAll('.pm-check').forEach(c=>{c.classList.toggle('on',on);c.querySelector('svg').style.display=on?'block':'none';});}
+
+// ══ ROLES ══
+function renderRoles(){
+  document.getElementById('rolesGrid').innerHTML=ROLES_SISTEMA.map(r=>`
+    <div class="rol-card" onclick="toast2('Editando rol: ${r.nombre}')">
+      <div class="rc-hd">
+        <div class="rc-ico" style="background:${r.color}22"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${r.color}" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div><div class="rc-nombre">${r.nombre}</div><div class="rc-emps">${r.emps} empleado${r.emps!==1?'s':''}</div></div>
+      </div>
+      <div class="rc-perms">${r.perms.map(p=>`<div class="rc-perm"><div class="rc-perm-dot"></div>${p}</div>`).join('')}</div>
+    </div>`).join('');
+}
+
+// ══ CHECADOR HOY ══
+function renderChecador(){
+  const activos=EMPLEADOS.filter(e=>e.entrada);
+  const pendientes=EMPLEADOS.filter(e=>!e.entrada&&e.status==='activo');
+  document.getElementById('checWrap').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;">
+      <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--green)">${activos.length}</div><div style="font-size:11px;color:var(--t2);margin-top:2px">En turno</div></div>
+      <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--yellow)">${pendientes.length}</div><div style="font-size:11px;color:var(--t2);margin-top:2px">Sin fichar</div></div>
+      <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--blue)">0</div><div style="font-size:11px;color:var(--t2);margin-top:2px">En descanso</div></div>
+      <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:22px;font-weight:800;color:var(--red)">1</div><div style="font-size:11px;color:var(--t2);margin-top:2px">Faltas hoy</div></div>
+    </div>
+    <div class="chec-hoy"><div class="chec-hoy-t">Empleados en turno <span>${activos.length} de ${EMPLEADOS.filter(e=>e.status==='activo').length}</span></div>
+      <div class="chec-turno-list">
+        ${EMPLEADOS.filter(e=>e.status==='activo').map(e=>`
+          <div class="ct-row">
+            <div class="ct-av" style="background:${e.color}">${e.iniciales}</div>
+            <div style="flex:1"><div class="ct-nombre">${e.nombre}</div><div style="font-size:11px;color:var(--t2)">${e.rol} · ${e.area}</div></div>
+            <div style="text-align:right">
+              ${e.entrada?`<div class="ct-entry">Entrada ${e.entrada}</div>`:'<div style="font-size:12px;color:var(--t3)">Sin fichar</div>'}
+              <div class="ct-dur">${e.horas}</div>
+            </div>
+            <span class="ct-badge ${e.entrada?'ab-ok':'ab-falta'}">${e.entrada?'Activo':'Pendiente'}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ══ ASISTENCIAS ══
+function renderAsistencias(){
+  document.getElementById('asistList').innerHTML=EMPLEADOS.slice(0,5).map(e=>`
+    <div class="asist-row">
+      <div style="display:flex;align-items:center;gap:8px;width:160px"><div style="width:28px;height:28px;border-radius:8px;background:${e.color};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0">${e.iniciales}</div><div><div style="font-size:13px;font-weight:600">${e.nombre}</div><div style="font-size:11px;color:var(--t2)">${e.rol}</div></div></div>
+      <div class="asist-entrada">${e.entrada||'—'}</div>
+      <div class="asist-salida">—</div>
+      <div class="asist-horas">${e.horas}</div>
+      <span class="asist-badge ${e.entrada?'ab-ok':'ab-falta'}">${e.entrada?'En turno':'Sin fichar'}</span>
+    </div>`).join('');
+}
+
+// ══ INCIDENCIAS ══
+function renderIncidencias(){
+  document.getElementById('incList').innerHTML=INCIDENCIAS.map(i=>`
+    <div class="inc-row">
+      <div class="inc-ico" style="background:${i.color}22"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${i.color}" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+      <div class="inc-info">
+        <div class="inc-tipo">${i.tipo} — ${i.emp}</div>
+        <div class="inc-detalle">${i.detalle}</div>
+        <div class="inc-fecha">${i.fecha}</div>
+      </div>
+      <span class="inc-badge ib-${i.estatus}">${i.estatus==='aprobado'?'Aprobado':i.estatus==='pendiente'?'Pendiente':'Rechazado'}</span>
+    </div>`).join('');
+}
+
+// ══ NOMINA ══
+function renderNomina(){
+  document.getElementById('nominaWrap').innerHTML=`
+    <!-- Config global nómina -->
+    <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;padding:16px;margin-bottom:16px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+        Configuracion de nomina
+        <span style="font-size:11px;color:var(--t2);font-weight:400">1-15 Abril 2026</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--s2);">
+        <div><div style="font-size:13px;font-weight:500">Generar recibo virtual al pagar</div><div style="font-size:11px;color:var(--t2);margin-top:2px">El empleado confirma de recibido en su movil</div></div>
+        <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;">
+        <div><div style="font-size:13px;font-weight:500">Auto-registrar pagos en gastos</div><div style="font-size:11px;color:var(--t2);margin-top:2px">Cada pago se suma automaticamente al modulo de gastos</div></div>
+        <div class="tsw on" onclick="this.classList.toggle('on')"><div class="tk"></div></div>
+      </div>
+    </div>
+    ${EMPLEADOS.slice(0,6).map(e=>`
+    <div style="background:var(--s1);border:1.5px solid var(--s2);border-radius:14px;overflow:hidden;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--s2);">
+        <div style="width:36px;height:36px;border-radius:10px;background:${e.color};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0">${e.iniciales}</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:700">${e.nombre}</div><div style="font-size:11px;color:var(--t2)">${e.rol} · ${e.area}</div></div>
+        <div style="text-align:right">
+          <div style="font-size:16px;font-weight:800;color:var(--green)">$6,105</div>
+          <div style="font-size:10px;color:var(--t2)">neto a pagar</div>
+        </div>
+      </div>
+      <div style="padding:10px 16px;border-bottom:1px solid var(--s2);">
+        <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span style="color:var(--t2)">Salario base</span><span>$6,500.00</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span style="color:var(--t2)">Horas extra</span><span style="color:var(--green)">+$${(Math.floor(Math.random()*5)*85).toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span style="color:var(--t2)">IMSS + ISR</span><span style="color:var(--red)">-$479.38</span></div>
+      </div>
+      <div style="padding:10px 16px;display:flex;align-items:center;gap:8px;">
+        <select style="flex:1;height:34px;padding:0 10px;background:var(--s2);border:1px solid var(--s3);border-radius:8px;color:var(--text);font-size:12px;font-family:inherit;outline:none;">
+          <option>Transferencia bancaria</option><option>Efectivo</option><option>Cheque</option>
+        </select>
+        <button onclick="pagarEmpleado('${e.nombre}')" style="height:34px;padding:0 16px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--green),#25A244);color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0;">
+          Pagar y generar recibo
+        </button>
+      </div>
+    </div>`).join('')}`;
+}
+
+// ══ LOG ACCESOS ══
+function renderAccesos(){
+  document.getElementById('accesoList').innerHTML=LOG_ACCESOS.map(a=>`
+    <div class="acc-row">
+      <div class="acc-dot" style="background:${a.tipo==='ok'?'var(--green)':a.tipo==='fail'?'var(--red)':'var(--yellow)'}"></div>
+      <div class="acc-emp">
+        <div class="acc-nombre">${a.emp}</div>
+        <div class="acc-device">${a.device}</div>
+        ${a.motivo?`<div style="font-size:10px;color:var(--red);margin-top:1px">${a.motivo}</div>`:''}
+      </div>
+      <div style="text-align:right">
+        <div class="acc-hora">${a.hora}</div>
+        <div style="font-size:10px;color:var(--t3)">${a.red}</div>
+      </div>
+      <span class="acc-estado ${a.tipo==='ok'?'acc-ok':a.tipo==='fail'?'acc-fail':'acc-wifi'}">${a.tipo==='ok'?'OK':a.tipo==='fail'?'Bloqueado':'Fuera de red'}</span>
+    </div>`).join('');
+}
+
+// ══ WIFI ══
+function renderWifi(){
+  document.getElementById('wifiList').innerHTML=WIFI_REDES.map(r=>`
+    <div style="background:var(--s1);border:1.5px solid ${r.activa?'rgba(48,209,88,.2)':'var(--s2)'};border-radius:13px;padding:14px 16px;display:flex;align-items:center;gap:14px">
+      <div style="width:40px;height:40px;border-radius:11px;background:${r.activa?'rgba(48,209,88,.1)':'var(--s2)'};display:flex;align-items:center;justify-content:center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${r.activa?'var(--green)':'var(--t2)'}" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700">${r.ssid}</div>
+        <div style="font-size:11px;color:var(--t2);margin-top:2px">${r.desc} · ${r.sucursal}</div>
+        <div style="font-size:11px;color:var(--t2);margin-top:1px">${r.devices} dispositivos activos</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;background:${r.activa?'rgba(48,209,88,.1)':'var(--s2)'};color:${r.activa?'var(--green)':'var(--t2)'}">${r.activa?'Activa':'Inactiva'}</span>
+        <button style="padding:5px 12px;border-radius:7px;border:1.5px solid var(--s3);background:none;color:var(--t2);font-size:11px;cursor:pointer;font-family:inherit" onclick="toast2('Editando red ${r.ssid}')">Editar</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══ NAV ══
+function pagarEmpleado(nombre){
+  toast2(`Recibo generado para ${nombre} — pendiente de confirmacion`);
+}
+
+function setSec(id,nav){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(nav)nav.classList.add('on');
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  cerrarExp();
+}
+function cerrarM(id){document.getElementById(id).classList.remove('on');}
+function setIncTipo(v){
+  const ex=document.getElementById('incExtra');
+  const extra=v==='prestamo'?`<div class="mf"><div class="ml">Monto</div><input class="mi" type="number" placeholder="$0.00"></div><div class="mf"><div class="ml">Descuento por quincena</div><input class="mi" type="number" placeholder="$0.00"></div>`:
+  v==='sancion'?`<div class="mf"><div class="ml">Tipo de amonestacion</div><select class="msel"><option>Primera amonestacion verbal</option><option>Primera amonestacion escrita</option><option>Segunda amonestacion escrita</option><option>Acta administrativa</option></select></div>`:
+  `<div class="mf"><div class="ml">Motivo</div><textarea class="mta" rows="2" placeholder="Describe el motivo..."></textarea></div>`;
+  ex.innerHTML=extra;
+}
+let tt;
+function toast2(msg){clearTimeout(tt);document.getElementById('tEl').textContent=msg;document.getElementById('tEl').classList.add('on');tt=setTimeout(()=>document.getElementById('tEl').classList.remove('on'),2400);}
+
+// INIT
+renderDirectorio(EMPLEADOS);
+renderRoles();
+renderChecador();
+renderAsistencias();
+renderIncidencias();
+renderNomina();
+renderAccesos();
+renderWifi();
+</script>
+</body>
+</html>

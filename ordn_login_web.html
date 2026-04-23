@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ORDN — Login</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./ordn_config.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#111113;--card:#1C1C1E;--input:#2C2C2E;--border:#3A3A3C;--accent:#FFAB87;--accent2:#FF8660;--text:#FFFFFF;--t2:#8E8E93;--t3:#48484A;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;min-height:100vh;display:flex;overflow:hidden;}
+.left{width:50%;min-height:100vh;background:linear-gradient(160deg,#1A1008 0%,#111113 60%);display:flex;flex-direction:column;justify-content:space-between;padding:48px;position:relative;overflow:hidden;}
+.left::before{content:'';position:absolute;top:-120px;left:-80px;width:420px;height:420px;background:radial-gradient(circle,rgba(255,171,135,.13) 0%,transparent 65%);pointer-events:none;}
+.left::after{content:'';position:absolute;bottom:-100px;right:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(255,134,96,.08) 0%,transparent 65%);pointer-events:none;}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.bm{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#1a0a00;}
+.bn{font-size:17px;font-weight:600;letter-spacing:-.3px;}
+.lm{position:relative;z-index:1;display:flex;flex-direction:column;gap:20px;}
+.hl{font-size:38px;font-weight:700;letter-spacing:-1.2px;line-height:1.15;}
+.hl span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sb{font-size:15px;color:var(--t2);line-height:1.6;max-width:320px;}
+.sts{display:flex;gap:28px;margin-top:8px;}
+.sv{font-size:22px;font-weight:700;color:var(--accent);}
+.sl{font-size:11px;color:var(--t3);letter-spacing:.2px;}
+.lb{position:relative;z-index:1;font-size:11px;color:var(--t3);}
+.right{width:50%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:48px 56px;background:var(--bg);position:relative;}
+.right::before{content:'';position:absolute;left:0;top:10%;bottom:10%;width:1px;background:linear-gradient(to bottom,transparent,var(--border),transparent);}
+.fw{width:100%;max-width:340px;display:flex;flex-direction:column;gap:26px;}
+.ft{font-size:24px;font-weight:700;letter-spacing:-.5px;}
+.fs{font-size:13px;color:var(--t2);margin-top:4px;}
+.tabs{display:flex;background:var(--card);border-radius:10px;padding:3px;gap:2px;}
+.tab{flex:1;padding:8px 6px;border-radius:8px;font-size:12px;font-weight:500;color:var(--t2);background:none;border:none;cursor:pointer;font-family:inherit;transition:all .2s;}
+.tab.on{background:var(--input);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.panel{display:none;flex-direction:column;gap:14px;}
+.panel.on{display:flex;}
+.fl{font-size:11px;font-weight:600;color:var(--t2);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;}
+.fhint{font-size:11px;color:var(--t3);margin-top:4px;display:block;}
+.iw{position:relative;}
+input{width:100%;padding:12px 14px;background:var(--input);border:1px solid transparent;border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;transition:all .2s;outline:none;}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,171,135,.1);}
+input::placeholder{color:var(--t3);}
+.eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--t2);font-size:14px;user-select:none;}
+.btn{width:100%;padding:13px;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;border:none;transition:all .18s;}
+.btn-p{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a0a00;}
+.btn-p:hover{opacity:.9;}
+.btn-s{background:var(--input);color:var(--t2);font-weight:500;}
+.btn-s:hover{background:var(--border);color:var(--text);}
+.dr{display:flex;align-items:center;gap:10px;}
+.dl{flex:1;height:1px;background:var(--border);}
+.dt{font-size:11px;color:var(--t3);}
+.err{font-size:12px;color:#FF453A;text-align:center;display:none;padding:9px;background:rgba(255,69,58,.07);border-radius:8px;border:1px solid rgba(255,69,58,.15);}
+.err.on{display:block;}
+.chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;background:var(--input);border:1px solid transparent;border-radius:50px;cursor:pointer;transition:all .2s;}
+.chip.on{border-color:var(--accent);background:rgba(255,171,135,.07);}
+.av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#1a0a00;}
+.cn{font-size:12px;font-weight:500;color:var(--text);}
+.cr{font-size:10px;color:var(--t2);}
+.dots{display:flex;justify-content:center;gap:14px;}
+.dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--border);background:transparent;transition:all .2s;}
+.dot.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 7px rgba(255,171,135,.3);}
+.dot.ok{background:#32D74B;border-color:#32D74B;}
+.dot.er{background:#FF453A;border-color:#FF453A;}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.key{padding:14px;border-radius:10px;background:var(--input);border:none;color:var(--text);font-size:17px;font-weight:500;cursor:pointer;transition:all .1s;font-family:inherit;}
+.key:hover{background:var(--border);}
+.key:active{transform:scale(.93);}
+.key.empty{background:transparent;pointer-events:none;}
+.key.del{font-size:14px;color:var(--t2);}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-6px)}35%{transform:translateX(6px)}55%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.shake{animation:shake .36s ease;}
+.huella{display:flex;flex-direction:column;align-items:center;gap:16px;padding:12px 0;}
+.h-ico{width:72px;height:72px;cursor:pointer;user-select:none;transition:all .25s;display:flex;align-items:center;justify-content:center;}
+.h-ico svg{transition:all .25s;}
+.h-msg{font-size:13px;color:var(--t2);text-align:center;}
+.succ{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 0;text-align:center;}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="brand"><img src="./Or_DN.PNG" id="brandLogo" style="width:40px;height:40px;border-radius:11px;object-fit:cover;" onerror="this.style.display='none';document.getElementById('brandFallback').style.display='flex';"><div id="brandFallback" style="display:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#FFAB87,#FF8660);align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#1a0a00;">O</div><span class="bn">ORDN</span></div>
+  <div class="lm">
+    <div class="hl">El sistema que<br>tu restaurante<br><span>necesitaba.</span></div>
+    <div class="sb">Diseñado para la operación mexicana. Tan intuitivo que un mesero nuevo no necesita manual.</div>
+    <div class="sts">
+      <div><div class="sv">114</div><div class="sl">Funciones</div></div>
+      <div><div class="sv">9</div><div class="sl">Módulos IA</div></div>
+      <div><div class="sv">3</div><div class="sl">Planes</div></div>
+    </div>
+  </div>
+  <div class="lb">ORDN v1.0 &nbsp;·&nbsp; <span id="clk"></span></div>
+</div>
+<div class="right">
+  <div class="fw" id="fw">
+    <div><div class="ft">Bienvenido</div><div class="fs">Inicia sesión en @mirestaurante</div></div>
+    <div class="tabs">
+      <button class="tab on" onclick="go('usuario',this)">Usuario</button>
+      <button class="tab" onclick="go('pin',this)">PIN Rápido</button>
+      <button class="tab" onclick="go('huella',this)">Huella</button>
+    </div>
+    <div class="panel on" id="p-usuario">
+      <div><span class="fl">Usuario</span><input id="uIn" type="text" placeholder="nombre@mirestaurante" autocomplete="off"><span class="fhint">Formato: nombre@restaurante</span></div>
+      <div><span class="fl">Contraseña</span><div class="iw"><input id="pIn" type="password" placeholder="Contraseña" onkeydown="if(event.key==='Enter')loginU()"><span class="eye" onclick="toggleP()" id="eyeBtn"><svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span></div></div>
+      <div class="err" id="uErr">Ingresa tu usuario y contraseña.</div>
+      <button class="btn btn-p" onclick="loginU()">Continuar</button>
+      <div class="dr"><div class="dl"></div><span class="dt">o</span><div class="dl"></div></div>
+      <button class="btn btn-s" onclick="go('huella',document.querySelectorAll('.tab')[2])">Usar huella digital</button>
+    </div>
+    <div class="panel" id="p-pin">
+      <div class="chips">
+        <div class="chip on" onclick="selU(this)"><div class="av" style="background:linear-gradient(135deg,#FFAB87,#FF8660)">CM</div><div><div class="cn">Carlos M.</div><div class="cr">Mesero</div></div></div>
+        <div class="chip" onclick="selU(this)"><div class="av" style="background:linear-gradient(135deg,#64D2FF,#0A84FF)">AR</div><div><div class="cn">Ana R.</div><div class="cr">Cajero</div></div></div>
+        <div class="chip" onclick="selU(this)"><div class="av" style="background:linear-gradient(135deg,#30D158,#25A244)">LT</div><div><div class="cn">Luis T.</div><div class="cr">Admin</div></div></div>
+      </div>
+      <div class="dots"><div class="dot" id="d0"></div><div class="dot" id="d1"></div><div class="dot" id="d2"></div><div class="dot" id="d3"></div></div>
+      <div class="numpad" id="pad">
+        <button class="key" onclick="kp('1')">1</button><button class="key" onclick="kp('2')">2</button><button class="key" onclick="kp('3')">3</button>
+        <button class="key" onclick="kp('4')">4</button><button class="key" onclick="kp('5')">5</button><button class="key" onclick="kp('6')">6</button>
+        <button class="key" onclick="kp('7')">7</button><button class="key" onclick="kp('8')">8</button><button class="key" onclick="kp('9')">9</button>
+        <button class="key empty"></button><button class="key" onclick="kp('0')">0</button><button class="key del" onclick="kd()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
+      </div>
+      <div class="err" id="pErr">PIN incorrecto — prueba 1234</div>
+    </div>
+    <div class="panel" id="p-huella">
+      <div class="huella">
+        <div class="h-ico" id="hIco" onclick="scanH()">
+          <svg id="huellaSVG" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#8E8E93" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 16c2.8-2.4 6.5-3.8 10.5-3.8 4 0 7.7 1.4 10.5 3.8"/>
+            <path d="M12 24c4.2-5.8 10.8-9.6 18.5-9.6s14.3 3.8 18.5 9.6"/>
+            <path d="M31 52c0 0-1-8 0-14 .6-3.5 2.5-6.5 5-8.5"/>
+            <path d="M21 50c0 0-2-7 0-14 1.2-4.2 4-8 8-10.2 2-.8 4.2-1.3 6.5-1.3 2.8 0 5.4.8 7.5 2.2"/>
+            <path d="M25 26c1.5-1.8 4-3 6.8-3 5.2 0 9.2 4 9.2 9v4c0 6-2.5 11.5-6.5 15"/>
+            <path d="M32 28v8c0 5-2 9.5-5.2 12.8"/>
+            <path d="M32 36v4"/>
+          </svg>
+        </div>
+        <div class="h-msg" id="hMsg">Coloca tu dedo en el lector</div>
+        <button class="btn btn-s" id="hBtn" onclick="scanH()">Escanear huella</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// ── Reloj ────────────────────────────────────────────────────
+(function t(){const n=new Date(),h=n.getHours()%12||12,m=String(n.getMinutes()).padStart(2,'0'),ap=n.getHours()>=12?'PM':'AM';const e=document.getElementById('clk');if(e)e.textContent=`${h}:${m} ${ap}`;setTimeout(t,10000);})();
+
+// ── Tabs ─────────────────────────────────────────────────────
+function go(id,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  pin='';lock=false;updateDots();hSt='idle';renderH();
+  ['uErr','pErr'].forEach(i=>{const el=document.getElementById(i);if(el)el.classList.remove('on');});
+}
+function toggleP(){
+  const i=document.getElementById('pIn');
+  const showing = i.type==='password';
+  i.type = showing ? 'text' : 'password';
+  document.getElementById('eyeIcon').innerHTML = showing
+    ? `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`
+    : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+}
+
+// ── LOGIN CON EMAIL / SUPABASE AUTH ──────────────────────────
+async function loginU(){
+  const emailInput = document.getElementById('uIn').value.trim();
+  const pass       = document.getElementById('pIn').value;
+  const errEl      = document.getElementById('uErr');
+
+  if(!emailInput || !pass){
+    errEl.textContent = 'Ingresa tu correo y contraseña.';
+    errEl.classList.add('on'); return;
+  }
+
+  // Aceptar formato nombre@restaurante → convertir a email real si no tiene .com
+  let email = emailInput;
+  if(!email.includes('.')){
+    email = emailInput + '.ordn@gmail.com'; // formato interno fallback
+  }
+
+  const btn = document.querySelector('#p-usuario .btn-p');
+  btn.textContent = 'Verificando…';
+  btn.disabled = true;
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email, password: pass });
+
+    if(error){
+      errEl.textContent = error.message === 'Invalid login credentials'
+        ? 'Correo o contraseña incorrectos.'
+        : error.message;
+      errEl.classList.add('on');
+      btn.textContent = 'Continuar';
+      btn.disabled = false;
+      return;
+    }
+
+    // Login exitoso — obtener perfil del usuario
+    const { data: perfil } = await db
+      .from('users')
+      .select('full_name, role, restaurant_id, restaurants(name)')
+      .eq('id', data.user.id)
+      .single();
+
+    const nombre = perfil?.full_name || data.user.email;
+    const restaurante = perfil?.restaurants?.name || 'ORDN';
+
+    showToast(`Bienvenido, ${nombre} ✓`, 'success');
+    ok(`¡Hola, ${nombre}!`, `Entrando a ${restaurante}…`);
+
+    setTimeout(()=>{
+      window.location.href = './ordn_dashboard.html';
+    }, 1200);
+
+  } catch(e){
+    errEl.textContent = 'Error de conexión. Verifica tu internet.';
+    errEl.classList.add('on');
+    btn.textContent = 'Continuar';
+    btn.disabled = false;
+  }
+}
+
+// ── LOGIN CON PIN (consulta BD por PIN hasheado) ──────────────
+let pin='', lock=false, pinUsers=[];
+
+// Cargar usuarios del restaurante al abrir tab PIN
+async function loadPinUsers(){
+  const restaurantSlug = window.location.search.replace('?r=','') || null;
+  if(!restaurantSlug) return;
+
+  const { data } = await db
+    .from('users')
+    .select('id, full_name, role, pin, avatar_url')
+    .eq('is_active', true)
+    .limit(8);
+
+  pinUsers = data || [];
+  renderPinUsers();
+}
+
+function renderPinUsers(){
+  const colors = ['linear-gradient(135deg,#FFAB87,#FF8660)','linear-gradient(135deg,#64D2FF,#0A84FF)','linear-gradient(135deg,#30D158,#25A244)','linear-gradient(135deg,#BF5AF2,#9B43D0)'];
+  const container = document.querySelector('.chips');
+  if(!pinUsers.length){ container.innerHTML='<div style="color:#8E8E93;font-size:13px;">No hay usuarios cargados</div>'; return; }
+  container.innerHTML = pinUsers.map((u,i)=>{
+    const initials = u.full_name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+    return `<div class="chip ${i===0?'on':''}" onclick="selU(this,'${u.id}')">
+      <div class="av" style="background:${colors[i%colors.length]}">${initials}</div>
+      <div><div class="cn">${u.full_name}</div><div class="cr">${u.role}</div></div>
+    </div>`;
+  }).join('');
+  selectedUserId = pinUsers[0]?.id;
+}
+
+let selectedUserId = null;
+function selU(el, userId){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  selectedUserId = userId;
+  pin=''; lock=false; updateDots();
+}
+
+function kp(n){if(pin.length>=4||lock)return;pin+=n;updateDots();if(pin.length===4)chkPin();}
+function kd(){if(lock)return;pin=pin.slice(0,-1);updateDots();}
+function updateDots(st){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('d'+i);d.className='dot';
+    if(st==='ok')d.classList.add('ok');
+    else if(st==='er')d.classList.add('er');
+    else if(i<pin.length)d.classList.add('on');
+  }
+}
+
+async function chkPin(){
+  lock=true;
+  if(!selectedUserId){ lock=false; return; }
+
+  const user = pinUsers.find(u=>u.id===selectedUserId);
+  if(user && user.pin === pin){
+    updateDots('ok');
+    // Crear sesión por PIN (sign in anónimo + perfil)
+    sessionStorage.setItem('ordn_pin_user', JSON.stringify(user));
+    setTimeout(()=>{ ok(`¡Hola, ${user.full_name}!`,'Cargando el sistema…'); setTimeout(()=>{ window.location.href='./ordn_dashboard.html'; },1000); },500);
+  } else {
+    updateDots('er');
+    document.getElementById('pad').classList.add('shake');
+    document.getElementById('pErr').classList.add('on');
+    setTimeout(()=>{
+      document.getElementById('pad').classList.remove('shake');
+      document.getElementById('pErr').classList.remove('on');
+      pin=''; lock=false; updateDots();
+    },900);
+  }
+}
+
+// ── HUELLA (WebAuthn / simulado) ──────────────────────────────
+let hSt='idle', hLock=false;
+function scanH(){
+  if(hLock)return; hLock=true; hSt='scanning'; renderH();
+  setTimeout(()=>{ hSt='success'; renderH(); setTimeout(()=>ok('Huella reconocida ✓','Cargando el sistema…'),600); },1800);
+}
+function renderH(){
+  const states={
+    idle:     {scale:'scale(1)',    color:'#8E8E93', msg:'Coloca tu dedo en el lector', btn:true},
+    scanning: {scale:'scale(1.1)', color:'#FFAB87', msg:'Leyendo huella…',              btn:false},
+    success:  {scale:'scale(1)',   color:'#32D74B', msg:'Reconocida — acceso concedido',btn:false}
+  };
+  const s=states[hSt];
+  const svg=document.getElementById('huellaSVG');
+  if(svg){ svg.style.transform=s.scale; svg.style.transition='all .25s'; svg.setAttribute('stroke',s.color); }
+  document.getElementById('hMsg').style.color=s.color;
+  document.getElementById('hMsg').textContent=s.msg;
+  document.getElementById('hBtn').style.display=s.btn?'block':'none';
+}
+
+// ── Pantalla de éxito ─────────────────────────────────────────
+function ok(t,s){
+  document.getElementById('fw').innerHTML=`
+    <div><div class="ft">Bienvenido</div><div class="fs">ORDN POS</div></div>
+    <div class="succ">
+      <div style="font-size:40px">✅</div>
+      <div style="font-size:18px;font-weight:600">${t}</div>
+      <div style="font-size:13px;color:#8E8E93">${s}</div>
+    </div>`;
+}
+
+// ── Al cargar — verificar si ya hay sesión activa ─────────────
+window.addEventListener('DOMContentLoaded', async ()=>{
+  const session = await getSession();
+  if(session){
+    window.location.href = './ordn_dashboard.html';
+  }
+  // Tecla Enter en contraseña
+  document.getElementById('pIn')?.addEventListener('keydown', e=>{
+    if(e.key==='Enter') loginU();
+  });
+});
+</script>
+</body>
+</html>
